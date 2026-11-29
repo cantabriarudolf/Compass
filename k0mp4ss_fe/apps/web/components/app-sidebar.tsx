@@ -19,6 +19,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 
 import { useComunidadActual } from "@/lib/api/use-configuracion"
+import { normalizaRol } from "@/lib/authz"
 import {
   Sidebar,
   SidebarContent,
@@ -331,7 +332,24 @@ export function AppSidebar({ roles = [], ...props }: React.ComponentProps<typeof
   // Roles reales de la sesión (unión de membresías vía Auth.js jwt/session callbacks, lib/auth.ts).
   // Filtrado por intersección: grupo/item visible si algún rol del usuario está en roles declarados.
   // Items sin `roles` heredan visibilidad del grupo.
+  //
+  // Se normaliza antes de comparar: lo que llega en la sesión es el valor CRUDO de
+  // `membresia.rol`, y `puede()` acepta alias (`admin`, `directiva`, `personal`…). Comparar
+  // crudo contra el rol canónico dejaba la barra VACÍA en una cuenta que el resto del
+  // sistema autoriza —el dashboard se pintaba igual porque resuelve el perfil con
+  // `puede()`— y no había forma de volver al menú. Un solo lugar, la misma regla.
   const userRoles = roles
+  const rolesDeLaCuenta = React.useMemo(() => {
+    const normalizados = new Set<string>()
+    for (const rol of userRoles) {
+      const canonico = normalizaRol(rol)
+      if (canonico) normalizados.add(canonico)
+    }
+    return normalizados
+  }, [userRoles])
+  const alcanzaElRol = (declarado: string) =>
+    rolesDeLaCuenta.has(normalizaRol(declarado) ?? declarado)
+  const gruposVisibles = data.navMain.filter((group) => group.roles.some(alcanzaElRol))
 
   return (
     <Sidebar collapsible="icon" {...props}>
@@ -366,8 +384,24 @@ export function AppSidebar({ roles = [], ...props }: React.ComponentProps<typeof
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        {data.navMain
-          .filter((group) => group.roles.some((r: string) => userRoles.includes(r)))
+        {gruposVisibles.length === 0 && (
+          <SidebarGroup>
+            <SidebarGroupLabel>Sin menú</SidebarGroupLabel>
+            <div className="flex flex-col gap-1.5 px-2 py-2 text-xs leading-relaxed text-muted-foreground">
+              <p>
+                Tu cuenta no tiene un rol que abra el menú. Rol recibido:{" "}
+                <strong className="text-foreground">
+                  {userRoles.length > 0 ? userRoles.join(", ") : "ninguno"}
+                </strong>
+                .
+              </p>
+              <a href="/admin/mis-datos" className="underline underline-offset-2 hover:text-foreground">
+                Ver mi cuenta y mis roles
+              </a>
+            </div>
+          </SidebarGroup>
+        )}
+        {gruposVisibles
           .map((group) => {
             // El grupo se abre solo si la ruta actual es suya O la de alguno de sus
             // items: reagrupar cambia la `url` del grupo y, si sólo se mirara esa,
@@ -395,7 +429,7 @@ export function AppSidebar({ roles = [], ...props }: React.ComponentProps<typeof
                       <CollapsibleContent>
                         <SidebarMenuSub>
                           {group.items
-                            ?.filter((subItem: { roles?: string[] }) => !subItem.roles || subItem.roles.some((r) => userRoles.includes(r)))
+                            ?.filter((subItem: { roles?: string[] }) => !subItem.roles || subItem.roles.some(alcanzaElRol))
                             .map((subItem) => {
                             const isPendiente = RUTAS_PENDIENTES.has(subItem.url)
                             return (
