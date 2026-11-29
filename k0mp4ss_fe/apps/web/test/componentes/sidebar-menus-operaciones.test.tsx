@@ -11,7 +11,7 @@
  * solicitudes son otro dominio; proveedores es el maestro de empresas).
  */
 import * as React from "react"
-import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import { cleanup, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 // El grupo Operaciones se expande solo cuando la ruta activa cae dentro del grupo.
@@ -26,6 +26,7 @@ vi.mock("@/lib/api/use-configuracion", () => ({
 }))
 
 import { AppSidebar, data } from "@/components/app-sidebar"
+import { normalizaRol } from "@/lib/authz"
 import { SidebarProvider } from "@workspace/ui/components/sidebar"
 import { TooltipProvider } from "@workspace/ui/components/tooltip"
 
@@ -40,13 +41,24 @@ function montarSidebar(roles: string[] = ["administrador"]) {
 }
 
 /** Rutas de todos los items que el menú ofrece a los roles indicados, con el mismo
- * filtro que aplica el componente (grupo por roles del grupo, item por sus propios roles). */
+ * filtro que aplica el componente: grupo por roles del grupo, item por sus propios
+ * roles, y **el rol normalizado antes de comparar** (`normalizaRol`), que es la regla
+ * única del sistema: `admin`, `directiva` y `personal` son alias válidos. */
 function urlsDelMenu(roles: string[]) {
+  const deLaCuenta = new Set<string>()
+  for (const rol of roles) {
+    const canonico = normalizaRol(rol)
+    if (canonico) deLaCuenta.add(canonico)
+  }
+  const alcanza = (declarado: string) => {
+    const canonico = normalizaRol(declarado)
+    return canonico ? deLaCuenta.has(canonico) : false
+  }
   return data.navMain
-    .filter((group) => group.roles.some((r: string) => roles.includes(r)))
+    .filter((group) => group.roles.some(alcanza))
     .flatMap((group) =>
       (group.items as { url: string; roles?: string[] }[])
-        .filter((item) => !item.roles || item.roles.some((r) => roles.includes(r)))
+        .filter((item) => !item.roles || item.roles.some(alcanza))
         .map((item) => item.url)
     )
 }
@@ -265,8 +277,8 @@ describe("sidebar — «Configuración» partido en grupos cortos", () => {
     expect(screen.queryByRole("button", { name: "Mantención y reservas" })).toBeNull()
 
     // El grupo Configuración llega al comité por «Credencial de correo»; el resto de sus
-    // items es del administrador y no debe aparecer al expandirlo.
-    fireEvent.click(screen.getByRole("button", { name: "Configuración" }))
+    // items es del administrador y no debe aparecer. Los grupos ya arrancan abiertos, así
+    // que no se hace clic: hacerlo los plegaría.
     expect(await screen.findByRole("link", { name: "Credencial de correo" })).toBeTruthy()
     expect(screen.queryByRole("link", { name: "Configuración" })).toBeNull()
     expect(screen.queryByRole("link", { name: "Permisos" })).toBeNull()

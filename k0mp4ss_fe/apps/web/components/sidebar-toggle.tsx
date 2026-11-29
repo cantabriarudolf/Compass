@@ -1,5 +1,7 @@
 "use client"
 
+import * as React from "react"
+
 import { useSidebar } from "@workspace/ui/components/sidebar"
 import { Button } from "@workspace/ui/components/button"
 import {
