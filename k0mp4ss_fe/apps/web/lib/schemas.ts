@@ -2699,7 +2699,15 @@ export const AvisoCVSchema = z
     }),
     creadoPorPersonaId: IdEntidadSchema.optional(),
     origen: OrigenAvisoCVSchema,
-    plantillaId: IdEntidadSchema.optional(),
+    // `AvisoCV.plantillaId` es texto sin FK (`prisma/schema.prisma:1497`), así
+    // que la base no puede impedir una referencia rota: la valida la ruta, al
+    // escribir (`/api/cv/avisos`, guardia `antesDeEscribir`). Por eso el campo
+    // vacío significa «sin plantilla» —se convierte en ausente y la referencia
+    // se guarda nula— en vez de reventar con el `min(1)` de `IdEntidadSchema`.
+    plantillaId: z
+      .union([IdEntidadSchema, z.literal("")])
+      .optional()
+      .transform((valor) => (valor ? valor : undefined)),
     actaId: IdEntidadSchema.optional(),
     fechaCreacion: FechaISOSchema,
     fechaPublicacion: FechaISOSchema.optional(),

@@ -110,7 +110,23 @@ type FilaResuelta =
   | { estado: "oculta" }
   | { estado: "inexistente" }
 
-/** Guardia previa al borrado: devuelve un Response para cortar, o null para seguir. */
+/**
+ * Guardia previa al borrado: devuelve un Response para cortar, o null para seguir.
+ *
+ * **Límite declarado (F50/S4):** corre antes del `delete` y **fuera de toda
+ * transacción**, así que es *check-then-act*: entre el `count` de la guarda y el
+ * borrado, otra escritura puede crear un dependiente y el borrado lo deja
+ * huérfano igual. No es un invariante atómico y no se presenta como tal.
+ *
+ * Es la salida correcta para lo que hay: las referencias que protege son
+ * `String` sin FK (el schema no tiene una sola FK hacia esas tablas), así que
+ * `Restrict` no puede hacer el trabajo. Volverlo atómico exige mover el
+ * `delete` **dentro** de una transacción del factory —una unidad propia, con
+ * riesgo item 3 sobre las cuarenta rutas que la usan— y no se hace de paso.
+ *
+ * La guarda sigue valiendo lo que vale: cierra la ventana de los minutos y los
+ * días, no la de los milisegundos.
+ */
 export type BeforeDelete = (
   record: unknown,
   scope: ComunidadScope

@@ -12,23 +12,84 @@
  * UI—, encuentra cada sitio que **de verdad elimina** y exige que su archivo
  * monte la guarda única.
  *
- * Qué cuenta como baja (el universo, con evidencia, no por intuición):
- *   · una llamada a una función de borrado (`remove*`, `borrar*`, `eliminar*`),
- *     que es como los hooks de `lib/api/` exponen la baja. El nombre de la
- *     función se toma del árbol tal como está escrito: los hooks se consumen
- *     tanto por alias (`remove: eliminarElementoApi`) como por el nombre
- *     directo (`remove`), y el guardián no puede adivinar cuál es cuál por el
- *     alias sin repetir el análisis del hook;
- *   · un `fetch` con `method: "DELETE"`.
- * Quedan fuera `removeEventListener`, `removeItem` y `removeChild`: liberan un
- * recurso del navegador, no un registro.
+ * Y la exige **por sitio**, no por archivo (U1 de `odd/tasks/borrados-residuos.md`,
+ * S2). Medido el 2026-11-27, el egreso y el ingreso de `gastos-comunes` borraban
+ * con un click y pasaban este guardián porque el archivo ya montaba la pieza
+ * —una vez, para el fondo—: el contrato miraba el árbol de archivos y no el
+ * punto donde el usuario borra. Un archivo con dos bajas y una sola guarda
+ * tiene que fallar.
  *
- * No es un análisis semántico: un archivo con una baja detectada tiene que
- * importar la pieza, y esa lista es la que se mantiene. Un archivo que borre
- * por una sintaxis que este guardián no conoce escapa; por eso el universo se
- * **enumera acá** (`SITIOS_DE_BAJA_HOY`) y cualquier cambio en el árbol —una
- * baja nueva, un alias nuevo— obliga a mirar y declarar. Eso es lo que hace
- * visible el agujero en vez de dejarlo silencioso.
+ * U4 (`borrados-residuos`, hallazgo no bloqueante de la revisión
+ * `review-8b509f95c36292e1`): el detector ya no es un parser a mano. La versión
+ * anterior contaba llaves con estado de cadenas y adivinaba el cuerpo de una
+ * arrow con heurísticas de punto y coma y línea en blanco; un `;` en una
+ * anotación de tipo, un template anidado o una regex con una llave podían
+ * correrle el límite y **marcar como guardada una llamada que no lo está** —el
+ * defecto que este guardián existe para impedir—. Ahora recorre el AST real de
+ * `typescript` (el mismo molde de `test/api/permisos-por-objeto-mensajes.test.ts`):
+ * los límites de una región son posiciones del árbol, no cuentas de caracteres.
+ *
+ * Qué cuenta como baja (el universo, con evidencia, no por intuición):
+ *   · una `CallExpression` cuyo callee es un identificador de baja
+ *     (`remove*`, `eliminar*`, `borrar*`), que es como los hooks de `lib/api/`
+ *     exponen la baja. El nombre se toma tal como está escrito: los hooks se
+ *     consumen tanto por alias (`remove: eliminarElementoApi`) como por el
+ *     nombre directo (`remove`), y el guardián no puede adivinar cuál es cuál
+ *     por el alias sin repetir el análisis del hook;
+ *   · una `CallExpression` cuyo callee es un acceso `.remove(...)` (una
+ *     colección también borra así);
+ *   · un `fetch(url, { method: "DELETE", … })`: el objeto literal es el segundo
+ *     argumento y la propiedad `method` vale el literal `"DELETE"`.
+ * Quedan fuera `removeEventListener`, `removeItem` y `removeChild`: liberan un
+ * recurso del navegador, no un registro. También queda fuera el `.remove()` de
+ * un nodo que el mismo archivo declaró con `document.createElement` (la
+ * descarga del certificado saca su `<a>` del DOM): el nombre no lo delata
+ * —`enlace.remove()` parece la baja de una colección—, así que lo delata la
+ * declaración del receptor, resuelta por AST y no por texto.
+ *
+ * Qué cuenta como guardado (tres formas, las tres por AST):
+ *   1. el sitio cae dentro del inicializador de un atributo JSX
+ *      `onEliminar={ … }`, sin importar la forma de la expresión;
+ *   2. el sitio cae dentro del cuerpo de una función —`function`, arrow o
+ *      expresión de función— cuyo identificador se **referencia** dentro de un
+ *      `onEliminar={ … }` (el salto del diálogo al handler de la pantalla);
+ *   3. transitivamente por otro atributo JSX `prop={identificador}`
+ *      (`onBorrar={handleBorrar}` de `admin/maestros`: la fila monta la guarda
+ *      y el padre tiene el handler). La cadena se sigue hasta agotarse.
+ *
+ * Estilos sintácticos que el detector **sí** cubre (los tres primeros son los
+ * que el parser a mano perdía; los fija el describe «el detector» de abajo):
+ *   · anotaciones de tipo con `;` y con `{ }` en la firma del handler
+ *     (`(fila: { id: string; folio: number }) => …`,
+ *     `: Promise<{ ok: boolean }> => …`, y la misma forma en una `function`);
+ *   · template literals anidados y `${ … }` con llaves adentro;
+ *   · regex con llaves (`/\{/`), cadenas con `}` y comentarios que citan
+ *     `remove()` (el AST no ve comentarios);
+ *   · handlers multilínea, `onEliminar={handle}` sin paréntesis, y funciones
+ *     declaradas antes o después del JSX;
+ *   · bajas dentro de un `try`, un `if`, un `await` o un `.then`;
+ *   · `fetch` con el objeto de opciones literal.
+ *
+ * Estilos que **no** reconoce (huecos declarados: acá puede fallar sin que el
+ * test se ponga rojo, y por eso el universo también está enumerado abajo en
+ * `SITIOS_DE_BAJA_HOY`):
+ *   · una baja por método con nombre de baja (`api.eliminarFila(x)`): sólo
+ *     cuenta el identificador suelto o el acceso `.remove(...)`;
+ *   · una baja bajo un alias (`const b = remove; b(id)`), un `bind` o un
+ *     `useCallback` que envuelva el handler sin declararlo con su nombre;
+ *   · un handler pasado a una prop con un arrow inline
+ *     (`prop={x => handle(x)}`): la cadena 3 sólo sigue `prop={identificador}`;
+ *   · un handler que vive en otro archivo, un método de objeto o de clase, o
+ *     una asignación tardía (`h = () => …`);
+ *   · `new Request(…, { method: "DELETE" })`, un `fetch` con alias y un
+ *     `method` calculado o con plantilla;
+ *   · el `.remove()` de un nodo que no se declaró como
+ *     `const X = document.createElement(…)` en el mismo archivo;
+ *   · el salto por nombre de prop/handler no distingue ámbitos: si dos
+ *     componentes del archivo usan el mismo nombre, el guardián los une (puede
+ *     guardar de más, nunca de menos por esta vía);
+ *   · un archivo que no parsea: el AST devuelve un árbol parcial. Por eso hay
+ *     un caso que exige cero diagnósticos de parseo en el universo.
  *
  * Las excepciones viven en una lista propia y llevan motivo. No son «archivos
  * que borran sin guarda»: son sitios detectados que **no son bajas de una
@@ -51,11 +112,13 @@
  * tampoco borra, aunque su `fetch` DELETE sí entra y por eso está declarado.
  *
  * Si el guardián falla, la salida no es citar la guarda en un comentario:
- *   · montar `EliminarConConfirmacion` en el archivo que tiene la baja, o
+ *   · montar `EliminarConConfirmacion` donde se ofrece el botón —la fila, no
+ *     sólo el archivo— y pasarle el handler por `onEliminar`, o
  *   · si el sitio detectado no es una baja, declararlo acá con su motivo.
  */
 import { readFileSync, readdirSync } from "node:fs"
 import path from "node:path"
+import ts from "typescript"
 import { describe, expect, it } from "vitest"
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -79,27 +142,352 @@ const EL_DIALOGO_CRUDO = "@/components/confirmar-eliminacion"
 /** La pieza que envuelve el diálogo: el único archivo que puede importarlo. */
 const LA_PIEZA = "components/eliminar-con-confirmacion.tsx"
 
-/**
- * Llamada a una función de borrado. El lookbehind deja pasar `.remove(` (una
- * colección también puede borrar así) pero no `onEliminar` ni
- * `enlace.removeEventListener`.
- */
-const LLAMADA_DE_BAJA = /(?<![\w$])((?:remove|eliminar|borrar)[A-Za-z0-9_]*)\s*\(/g
+/** El atributo que monta la guarda. Es la raíz de la resolución. */
+const ATRIBUTO_DE_GUARDA = "onEliminar"
+
+/** Identificador de una función de borrado: `remove*`, `eliminar*`, `borrar*`. */
+const NOMBRE_DE_BAJA = /^(?:remove|eliminar|borrar)[A-Za-z0-9_]*$/
 
 /** Liberan un recurso del navegador, no un registro de la base. */
 const NO_ES_BAJA = new Set(["removeEventListener", "removeItem", "removeChild"])
 
-/** Borrado por HTTP directo, sin pasar por un hook. */
-const FETCH_DELETE = /fetch\s*\([\s\S]{0,400}?method:\s*["']DELETE["']/g
-
+/** Cómo se anota en el censo el borrado por HTTP directo, sin pasar por un hook. */
 const CAMBIOS_DE_METODO = '"DELETE"'
 
+/**
+ * Una zona del fuente donde la baja pasa por la guarda, como `[inicio, fin)`.
+ * Son dos clases: el inicializador de `onEliminar={ … }` y el cuerpo de una
+ * función que ese inicializador referencia.
+ */
+interface TramoDeGuarda {
+  readonly inicio: number
+  readonly fin: number
+}
 
 interface SitioDeBaja {
   /** Nombre de la función de borrado llamada, en el orden del archivo. */
   readonly llamadas: readonly string[]
   /** Línea de cada llamada (1-indexed), para que el fallo se pueda abrir. */
   readonly lineas: readonly number[]
+  /** `true` si el sitio cae dentro de una guarda (región o handler pasado). */
+  readonly guardados: readonly boolean[]
+}
+
+/**
+ * El árbol de un archivo. `.tsx`/`.jsx` se parsean como TSX (si no, el JSX es
+ * un error de sintaxis y el guardián miraría un árbol vacío); el resto, como TS.
+ */
+function analizar(fuente: string, archivo: string): ts.SourceFile {
+  const scriptKind = /\.[jt]sx$/.test(archivo) ? ts.ScriptKind.TSX : ts.ScriptKind.TS
+  return ts.createSourceFile(archivo, fuente, ts.ScriptTarget.Latest, true, scriptKind)
+}
+
+function tramoDe(nodo: ts.Node, sf: ts.SourceFile): TramoDeGuarda {
+  return { inicio: nodo.getStart(sf), fin: nodo.getEnd() }
+}
+
+/**
+ * Los diagnósticos de sintaxis del parser. El `SourceFile` del compilador los
+ * trae en `parseDiagnostics`, pero ese campo no está en el tipo público de
+ * `typescript`; se declara acá en vez de castear en cada uso.
+ */
+function diagnosticosDeParseo(sf: ts.SourceFile): readonly ts.Diagnostic[] {
+  const conDiagnosticos = sf as ts.SourceFile & {
+    readonly parseDiagnostics?: readonly ts.Diagnostic[]
+  }
+  return conDiagnosticos.parseDiagnostics ?? []
+}
+
+/**
+ * `true` si el identificador está en posición de **referencia** (se lee su
+ * valor). No lo está cuando nombra: la propiedad de un acceso (`a.nombre`), la
+ * clave de un objeto (`{ nombre: … }`), un atributo JSX (`prop={…}`), la
+ * etiqueta de un elemento (`<Componente />`), un binding o un parámetro, el
+ * nombre de una declaración o el de un import.
+ */
+function esReferencia(nodo: ts.Identifier): boolean {
+  const padre = nodo.parent
+  if (ts.isPropertyAccessExpression(padre) && padre.name === nodo) return false
+  if (ts.isPropertyAssignment(padre) && padre.name === nodo) return false
+  if (ts.isJsxAttribute(padre) && padre.name === nodo) return false
+  if (
+    (ts.isJsxOpeningElement(padre) ||
+      ts.isJsxSelfClosingElement(padre) ||
+      ts.isJsxClosingElement(padre)) &&
+    padre.tagName === nodo
+  ) {
+    return false
+  }
+  if (ts.isVariableDeclaration(padre) && padre.name === nodo) return false
+  if (ts.isBindingElement(padre)) return false
+  if (ts.isParameter(padre) && padre.name === nodo) return false
+  if (
+    (ts.isFunctionDeclaration(padre) ||
+      ts.isFunctionExpression(padre) ||
+      ts.isClassDeclaration(padre) ||
+      ts.isClassExpression(padre)) &&
+    padre.name === nodo
+  ) {
+    return false
+  }
+  if (ts.isMethodDeclaration(padre) && padre.name === nodo) return false
+  if (
+    ts.isImportSpecifier(padre) ||
+    ts.isImportClause(padre) ||
+    ts.isNamespaceImport(padre) ||
+    ts.isImportEqualsDeclaration(padre) ||
+    ts.isExportSpecifier(padre) ||
+    ts.isTypeAliasDeclaration(padre) ||
+    ts.isInterfaceDeclaration(padre) ||
+    ts.isEnumDeclaration(padre) ||
+    ts.isEnumMember(padre)
+  ) {
+    return false
+  }
+  return true
+}
+
+/**
+ * Los identificadores que una expresión referencia. Los tipos quedan afuera:
+ * `{ id: string; folio: number }` no ejecuta nada y sus llaves no delimitan
+ * ningún cuerpo.
+ */
+function referencias(raiz: ts.Node): readonly string[] {
+  const nombres = new Set<string>()
+  const visitar = (nodo: ts.Node): void => {
+    if (ts.isTypeNode(nodo)) return
+    if (ts.isIdentifier(nodo)) {
+      if (esReferencia(nodo)) nombres.add(nodo.text)
+      return
+    }
+    ts.forEachChild(nodo, visitar)
+  }
+  visitar(raiz)
+  return [...nombres]
+}
+
+/** La expresión de `atributo={ … }`, o `undefined` si el valor no es JSX. */
+function expresionDelAtributo(atributo: ts.JsxAttribute): ts.Expression | undefined {
+  const inicializador = atributo.initializer
+  if (inicializador === undefined || !ts.isJsxExpression(inicializador)) return undefined
+  return inicializador.expression
+}
+
+/** Los atributos JSX llamados `nombre`, en cualquier componente del archivo. */
+function atributosLlamados(
+  sf: ts.SourceFile,
+  nombre: string
+): readonly ts.JsxAttribute[] {
+  const encontrados: ts.JsxAttribute[] = []
+  const visitar = (nodo: ts.Node): void => {
+    if (
+      ts.isJsxAttribute(nodo) &&
+      ts.isIdentifier(nodo.name) &&
+      nodo.name.text === nombre
+    ) {
+      encontrados.push(nodo)
+    }
+    ts.forEachChild(nodo, visitar)
+  }
+  visitar(sf)
+  return encontrados
+}
+
+/**
+ * El cuerpo de cada función declarada con ese identificador: la arrow o la
+ * expresión de función con la que se inicializa un `const`/`let`/`var`, y la
+ * `function` del mismo nombre. Es el salto del diálogo al handler de la
+ * pantalla. El cuerpo puede ser de expresión (`() => borrar(id)`); también
+ * guarda, porque la baja se ejecuta sólo cuando la guarda la llama.
+ */
+function cuerposDeclarados(sf: ts.SourceFile, nombre: string): readonly ts.Node[] {
+  const cuerpos: ts.Node[] = []
+  const visitar = (nodo: ts.Node): void => {
+    if (ts.isFunctionDeclaration(nodo)) {
+      if (nodo.name?.text === nombre && nodo.body !== undefined) cuerpos.push(nodo.body)
+    } else if (ts.isVariableDeclaration(nodo)) {
+      if (ts.isIdentifier(nodo.name) && nodo.name.text === nombre) {
+        const inicializador = nodo.initializer
+        if (
+          inicializador !== undefined &&
+          (ts.isArrowFunction(inicializador) || ts.isFunctionExpression(inicializador))
+        ) {
+          cuerpos.push(inicializador.body)
+        }
+      }
+    }
+    ts.forEachChild(nodo, visitar)
+  }
+  visitar(sf)
+  return cuerpos
+}
+
+/**
+ * Las zonas guardadas del archivo. Arranca en cada `onEliminar={ … }` y sigue
+ * la cadena hasta agotarla: de la expresión salen los identificadores
+ * referenciados, de cada uno su cuerpo declarado y, si el nombre es una prop,
+ * el handler que la pantalla le pasa (`prop={identificador}`).
+ */
+function tramosDeGuarda(sf: ts.SourceFile): readonly TramoDeGuarda[] {
+  const tramos: TramoDeGuarda[] = []
+  const pendientes = new Set<string>()
+
+  for (const atributo of atributosLlamados(sf, ATRIBUTO_DE_GUARDA)) {
+    const expresion = expresionDelAtributo(atributo)
+    if (expresion === undefined) continue
+    tramos.push(tramoDe(expresion, sf))
+    for (const nombre of referencias(expresion)) pendientes.add(nombre)
+  }
+
+  const visitados = new Set<string>()
+  while (pendientes.size > 0) {
+    const nombre = pendientes.values().next().value as string
+    pendientes.delete(nombre)
+    if (visitados.has(nombre)) continue
+    visitados.add(nombre)
+
+    // El cuerpo del handler que la guarda llama.
+    for (const cuerpo of cuerposDeclarados(sf, nombre)) {
+      tramos.push(tramoDe(cuerpo, sf))
+      for (const otro of referencias(cuerpo)) pendientes.add(otro)
+    }
+
+    // El handler que la pantalla alimenta a una prop con ese nombre:
+    // `onEliminar={() => onBorrar(item)}` + `onBorrar={handleBorrar}`.
+    for (const atributo of atributosLlamados(sf, nombre)) {
+      const expresion = expresionDelAtributo(atributo)
+      if (expresion === undefined || !ts.isIdentifier(expresion)) continue
+      pendientes.add(expresion.text)
+    }
+  }
+  return tramos
+}
+
+function esCreateElement(nodo: ts.Expression): boolean {
+  return (
+    ts.isCallExpression(nodo) &&
+    ts.isPropertyAccessExpression(nodo.expression) &&
+    ts.isIdentifier(nodo.expression.expression) &&
+    nodo.expression.expression.text === "document" &&
+    nodo.expression.name.text === "createElement"
+  )
+}
+
+/** Los nombres declarados con `const X = document.createElement(…)` en el archivo. */
+function nodosCreadosConCreateElement(sf: ts.SourceFile): ReadonlySet<string> {
+  const nombres = new Set<string>()
+  const visitar = (nodo: ts.Node): void => {
+    if (
+      ts.isVariableDeclaration(nodo) &&
+      ts.isIdentifier(nodo.name) &&
+      nodo.initializer !== undefined &&
+      esCreateElement(nodo.initializer)
+    ) {
+      nombres.add(nodo.name.text)
+    }
+    ts.forEachChild(nodo, visitar)
+  }
+  visitar(sf)
+  return nombres
+}
+
+/** El nombre con el que una llamada se anota en el censo; `null` si no es una baja. */
+function nombreDeLaBaja(nodo: ts.CallExpression): string | null {
+  const callee = nodo.expression
+  if (ts.isIdentifier(callee)) {
+    if (!NOMBRE_DE_BAJA.test(callee.text)) return null
+    return NO_ES_BAJA.has(callee.text) ? null : callee.text
+  }
+  if (ts.isPropertyAccessExpression(callee) && callee.name.text === "remove") {
+    return "remove"
+  }
+  return null
+}
+
+/**
+ * `enlace.remove()` no borra un registro: saca del DOM el nodo que el propio
+ * archivo creó. Se reconoce por la declaración del receptor, no por el nombre.
+ */
+function esRemoveDeNodoDelDom(
+  nodo: ts.CallExpression,
+  nodos: ReadonlySet<string>
+): boolean {
+  const callee = nodo.expression
+  return (
+    ts.isPropertyAccessExpression(callee) &&
+    callee.name.text === "remove" &&
+    ts.isIdentifier(callee.expression) &&
+    nodos.has(callee.expression.text)
+  )
+}
+
+function nombreDePropiedad(nombre: ts.PropertyName): string | undefined {
+  if (ts.isIdentifier(nombre) || ts.isStringLiteral(nombre) || ts.isNumericLiteral(nombre)) {
+    return nombre.text
+  }
+  return undefined
+}
+
+/** `fetch(url, { method: "DELETE", … })`: borrado por HTTP directo. */
+function esFetchDelete(nodo: ts.CallExpression): boolean {
+  if (!ts.isIdentifier(nodo.expression) || nodo.expression.text !== "fetch") return false
+  const opciones = nodo.arguments[1]
+  if (opciones === undefined || !ts.isObjectLiteralExpression(opciones)) return false
+  return opciones.properties.some(
+    (propiedad) =>
+      ts.isPropertyAssignment(propiedad) &&
+      nombreDePropiedad(propiedad.name) === "method" &&
+      ts.isStringLiteral(propiedad.initializer) &&
+      propiedad.initializer.text === "DELETE"
+  )
+}
+
+/** Los sitios de baja de un árbol ya parseado. */
+function sitiosDeBajaDe(sf: ts.SourceFile): SitioDeBaja {
+  const tramos = tramosDeGuarda(sf)
+  const nodosDelDom = nodosCreadosConCreateElement(sf)
+  const sitios: { readonly nombre: string; readonly posicion: number }[] = []
+
+  const visitar = (nodo: ts.Node): void => {
+    if (ts.isCallExpression(nodo)) {
+      const nombre =
+        nombreDeLaBaja(nodo) ?? (esFetchDelete(nodo) ? CAMBIOS_DE_METODO : null)
+      if (nombre !== null && !esRemoveDeNodoDelDom(nodo, nodosDelDom)) {
+        sitios.push({ nombre, posicion: nodo.getStart(sf) })
+      }
+    }
+    ts.forEachChild(nodo, visitar)
+  }
+  visitar(sf)
+  sitios.sort((a, b) => a.posicion - b.posicion)
+
+  return {
+    llamadas: sitios.map((sitio) => sitio.nombre),
+    lineas: sitios.map(
+      (sitio) => sf.getLineAndCharacterOfPosition(sitio.posicion).line + 1
+    ),
+    guardados: sitios.map((sitio) =>
+      tramos.some((tramo) => sitio.posicion >= tramo.inicio && sitio.posicion < tramo.fin)
+    ),
+  }
+}
+
+/** Los sitios de baja de un fuente, para las pruebas sintácticas del detector. */
+function sitiosDeBaja(fuente: string, archivo = "sonda.tsx"): SitioDeBaja {
+  return sitiosDeBajaDe(analizar(fuente, archivo))
+}
+
+/**
+ * El reporte de un archivo: un renglón por sitio sin guarda, con archivo, línea
+ * y nombre. Es el texto que hace fallar al guardián, y la sonda lo afirma tal
+ * cual para que el formato no se degrade en silencio.
+ */
+function sitiosSinGuarda(archivo: string, sitio: SitioDeBaja): readonly string[] {
+  return sitio.llamadas.flatMap((llamada, posicion) =>
+    sitio.guardados[posicion] === true
+      ? []
+      : [`${archivo}:${sitio.lineas[posicion]} — ${llamada}() no pasa por la guarda`]
+  )
 }
 
 function archivosDe(): readonly string[] {
@@ -118,114 +506,21 @@ function archivosDe(): readonly string[] {
   return encontrados
 }
 
-/**
- * Descarta comentarios —de línea y de bloque— conservando el código y las
- * cadenas, igual que `claves-con-consumidor.test.ts`. Sin esto, una baja
- * **citada** en la prosa contaría como una baja real y el guardián pediría una
- * guarda para un comentario.
- */
-function quitarComentarios(fuente: string): string {
-  const salida: string[] = []
-  let estado: "codigo" | "linea" | "bloque" | "cadena" = "codigo"
-  let comilla = ""
-  let indice = 0
-  while (indice < fuente.length) {
-    const caracter = fuente[indice] as string
-    const siguiente = fuente[indice + 1]
-    if (estado === "linea") {
-      if (caracter === "\n") {
-        estado = "codigo"
-        salida.push(caracter)
-      }
-      indice += 1
-      continue
-    }
-    if (estado === "bloque") {
-      if (caracter === "*" && siguiente === "/") {
-        estado = "codigo"
-        indice += 2
-        salida.push(" ")
-        continue
-      }
-      if (caracter === "\n") salida.push(caracter)
-      indice += 1
-      continue
-    }
-    if (estado === "cadena") {
-      salida.push(caracter)
-      if (caracter === "\\") {
-        const escapado = fuente[indice + 1]
-        if (escapado !== undefined) {
-          salida.push(escapado)
-          indice += 2
-          continue
-        }
-      }
-      if (caracter === comilla) estado = "codigo"
-      indice += 1
-      continue
-    }
-    if (caracter === "/" && siguiente === "/") {
-      estado = "linea"
-      indice += 2
-      continue
-    }
-    if (caracter === "/" && siguiente === "*") {
-      estado = "bloque"
-      indice += 2
-      continue
-    }
-    // El apóstrofo de «don't» en texto JSX no abre cadena.
-    const anterior = indice === 0 ? "" : (fuente[indice - 1] as string)
-    const esComilla =
-      caracter === '"' ||
-      caracter === "`" ||
-      (caracter === "'" && !/[A-Za-z0-9_]/.test(anterior))
-    if (esComilla) {
-      estado = "cadena"
-      comilla = caracter
-      salida.push(caracter)
-      indice += 1
-      continue
-    }
-    salida.push(caracter)
-    indice += 1
-  }
-  return salida.join("")
-}
-
-function lineaDe(fuente: string, indice: number): number {
-  return fuente.slice(0, indice).split("\n").length
-}
-
-/** Los sitios de baja de un archivo, leídos del código sin comentarios. */
-function sitiosDeBaja(fuente: string): SitioDeBaja {
-  const codigo = quitarComentarios(fuente)
-  const llamadas: string[] = []
-  const lineas: number[] = []
-  for (const coincidencia of codigo.matchAll(LLAMADA_DE_BAJA)) {
-    const nombre = coincidencia[1]
-    if (nombre === undefined || NO_ES_BAJA.has(nombre)) continue
-    llamadas.push(nombre)
-    lineas.push(lineaDe(codigo, coincidencia.index ?? 0))
-  }
-  for (const coincidencia of codigo.matchAll(FETCH_DELETE)) {
-    llamadas.push(CAMBIOS_DE_METODO)
-    lineas.push(lineaDe(codigo, coincidencia.index ?? 0))
-  }
-  return { llamadas, lineas }
-}
-
 /** Ruta relativa a `apps/web`, estable entre sistemas operativos. */
 function relativa(archivo: string): string {
   return path.relative(APP_DIR, archivo).split(path.sep).join("/")
 }
 
 const ARCHIVOS = archivosDe()
+/** Los árboles analizados, para exigir que ninguno haya parseado a medias. */
+const ANALIZADOS = new Map<string, ts.SourceFile>()
 const BAJAS_POR_ARCHIVO = new Map<string, SitioDeBaja>()
 for (const archivo of ARCHIVOS) {
-  const sitio = sitiosDeBaja(readFileSync(archivo, "utf8"))
-  if (sitio.llamadas.length > 0) BAJAS_POR_ARCHIVO.set(relativa(archivo), sitio)
+  const nombre = relativa(archivo)
+  const sf = analizar(readFileSync(archivo, "utf8"), nombre)
+  ANALIZADOS.set(nombre, sf)
+  const sitio = sitiosDeBajaDe(sf)
+  if (sitio.llamadas.length > 0) BAJAS_POR_ARCHIVO.set(nombre, sitio)
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -250,11 +545,9 @@ const SITIOS_DE_BAJA_HOY: Readonly<Record<string, readonly string[]>> = {
   "app/api/acuerdos/[id]/documento/route.ts": [
     "borrarElArchivoSubido",
     "borrarElArchivoSubido",
-    "borrarElArchivoSubido",
     "borrarArchivoPrivado",
   ],
   "app/api/convenios/documento/route.ts": [
-    "borrarElArchivoSubido",
     "borrarElArchivoSubido",
     "borrarElArchivoSubido",
     "borrarArchivoPrivado",
@@ -264,7 +557,6 @@ const SITIOS_DE_BAJA_HOY: Readonly<Record<string, readonly string[]>> = {
   "app/comunidad/archivo/consola-archivo.tsx": ["remove", "borrar"],
   "app/comunidad/certificados/_componentes/certificados-emision.tsx": [
     "removeCertificadoApi",
-    "remove",
     "removeCertificadoApi",
   ],
   "app/comunidad/comunicacion/consola-comunicacion.tsx": ["eliminarPlantillaApi"],
@@ -326,6 +618,16 @@ const EXCEPCIONES: readonly { readonly archivo: string; readonly motivo: string 
 
 const EXCEPCIONES_POR_ARCHIVO = new Set(EXCEPCIONES.map((e) => e.archivo))
 
+/**
+ * El censo por sitio de este barrido sobre el árbol (U1, 2026-11-27). Se escribe
+ * acá porque un cambio en la forma de contar —un alias nuevo, un handler
+ * nuevo— tiene que verse: 37 llamadas de baja en 23 archivos, 29 guardadas
+ * (dentro de `onEliminar` o del cuerpo de su handler) y 8 exceptuadas en los
+ * cuatro archivos que no son bajas de pantalla. El número que no admite
+ * variación es el de sitios sin guarda: cero.
+ */
+const CENSO_POR_SITIO = { sitios: 37, guardados: 29, exceptuados: 8 } as const
+
 // ─────────────────────────────────────────────────────────────────────────────
 // 3 · Las reglas
 // ─────────────────────────────────────────────────────────────────────────────
@@ -335,6 +637,17 @@ function fuenteDe(archivo: string): string {
 }
 
 describe("el universo de bajas es el declarado", () => {
+  it("cada archivo del universo parsea: el AST no analiza a ciegas un archivo roto", () => {
+    const rotos = [...ANALIZADOS.entries()]
+      .filter(([, sf]) => diagnosticosDeParseo(sf).length > 0)
+      .map(
+        ([archivo, sf]) => `${archivo} — ${diagnosticosDeParseo(sf).length} diagnóstico(s)`
+      )
+      .sort()
+
+    expect(rotos).toEqual([])
+  })
+
   it("cada sitio del árbol está en el censo y el censo no tiene sitios muertos", () => {
     const enElArbol = [...BAJAS_POR_ARCHIVO.entries()]
       .map(([archivo, sitio]) => `${archivo} → ${sitio.llamadas.join(", ")}`)
@@ -352,6 +665,36 @@ describe("el universo de bajas es el declarado", () => {
     ).map((excepcion) => excepcion.archivo)
 
     expect(huerfanas).toEqual([])
+  })
+})
+
+describe("la guarda se exige por sitio, no por archivo", () => {
+  it("ningún sitio de baja queda fuera de `onEliminar` ni del cuerpo de su handler", () => {
+    const sinGuarda = [...BAJAS_POR_ARCHIVO.entries()]
+      .filter(([archivo]) => !EXCEPCIONES_POR_ARCHIVO.has(archivo))
+      .flatMap(([archivo, sitio]) => sitiosSinGuarda(archivo, sitio))
+      .sort()
+
+    expect(sinGuarda).toEqual([])
+  })
+
+  it("el censo por sitio es el medido: 37 sitios, 29 guardados y 8 exceptuados", () => {
+    const porArchivo = [...BAJAS_POR_ARCHIVO.entries()]
+    const sitios = porArchivo.reduce(
+      (total, [, sitio]) => total + sitio.llamadas.length,
+      0
+    )
+    const exceptuados = porArchivo
+      .filter(([archivo]) => EXCEPCIONES_POR_ARCHIVO.has(archivo))
+      .reduce((total, [, sitio]) => total + sitio.llamadas.length, 0)
+    const guardados = porArchivo
+      .filter(([archivo]) => !EXCEPCIONES_POR_ARCHIVO.has(archivo))
+      .reduce(
+        (total, [, sitio]) => total + sitio.guardados.filter(Boolean).length,
+        0
+      )
+
+    expect({ sitios, guardados, exceptuados }).toEqual(CENSO_POR_SITIO)
   })
 })
 
@@ -385,5 +728,146 @@ describe("todo archivo con una baja monta la guarda única", () => {
       .sort()
 
     expect(montajes).toEqual([LA_PIEZA])
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 4 · El detector, por sintaxis: los estilos que el parser a mano perdía
+// ─────────────────────────────────────────────────────────────────────────────
+
+describe("el detector lee el AST, no cuenta llaves", () => {
+  it("la región de la guarda no se estira con una llave de regex, de template ni de tipo", () => {
+    // Las tres formas rompían el conteo de llaves del parser anterior: `/\{/`
+    // le sumaba una llave que nunca se cerraba y la región `onEliminar` se
+    // tragaba la baja siguiente. El AST no cuenta caracteres: la región termina
+    // donde termina la expresión.
+    const fuente = [
+      "export function Pantalla({ fila }: { fila: { id: string; folio: number } }) {",
+      "  const etiqueta = `${`}`}`",
+      "  const patron = /\\{/",
+      "  return (",
+      "    <>",
+      "      <EliminarConConfirmacion onEliminar={() => borrarGuardada(fila.id)} />",
+      "      <Button onClick={() => borrarSuelta(etiqueta, patron)} />",
+      "    </>",
+      "  )",
+      "}",
+    ].join("\n")
+
+    const sitio = sitiosDeBaja(fuente)
+
+    expect(sitio.llamadas).toEqual(["borrarGuardada", "borrarSuelta"])
+    expect(sitio.guardados).toEqual([true, false])
+    expect(sitiosSinGuarda("app/sonda.tsx", sitio)).toEqual([
+      "app/sonda.tsx:7 — borrarSuelta() no pasa por la guarda",
+    ])
+  })
+
+  it("una arrow o una function con `;` y `{ }` en los tipos siguen siendo la guarda", () => {
+    // El `;` dentro de `{ id: string; folio: number }` hacía que el parser
+    // anterior no encontrara el cuerpo de la arrow; la `{ }` del tipo de
+    // retorno le hacía confundir el tipo con el cuerpo de la `function`.
+    const fuente = [
+      "export function Pantalla() {",
+      "  const guardaFila = async (fila: { id: string; folio: number }): Promise<{ ok: boolean }> => {",
+      "    return { ok: await borrarRegistro(fila.id) }",
+      "  }",
+      "  async function guardaOtra(fila: { id: string; folio: number }): Promise<{ ok: boolean }> {",
+      "    return { ok: await borrarArchivo(fila.id) }",
+      "  }",
+      "  return (",
+      "    <>",
+      "      <EliminarConConfirmacion onEliminar={() => guardaFila({ id: \"1\", folio: 1 })} />",
+      "      <EliminarConConfirmacion onEliminar={guardaOtra} />",
+      "    </>",
+      "  )",
+      "}",
+    ].join("\n")
+
+    const sitio = sitiosDeBaja(fuente)
+
+    expect(sitio.llamadas).toEqual(["borrarRegistro", "borrarArchivo"])
+    expect(sitio.guardados).toEqual([true, true])
+  })
+
+  it("el salto por prop sigue siendo `prop={identificador}`, en los dos sentidos", () => {
+    const fuente = [
+      "function Fila({ item, onBorrar }: { item: { id: string }; onBorrar: (i: { id: string }) => Promise<unknown> }) {",
+      "  return <EliminarConConfirmacion onEliminar={() => onBorrar(item)} />",
+      "}",
+      "export function Pantalla() {",
+      "  const handleBorrar = async (item: { id: string }) => {",
+      "    await borrarRegistro(item.id)",
+      "  }",
+      "  return <Fila item={{ id: \"1\" }} onBorrar={handleBorrar} />",
+      "}",
+    ].join("\n")
+
+    const sitio = sitiosDeBaja(fuente)
+
+    expect(sitio.llamadas).toEqual(["borrarRegistro"])
+    expect(sitio.guardados).toEqual([true])
+  })
+
+  it("no cuenta comentarios, eventos del DOM ni el nodo que el archivo creó", () => {
+    const fuente = [
+      "export function Pantalla({ coleccion }: { coleccion: { remove: (id: string) => void } }) {",
+      "  // La prosa que cita `remove()` no es una baja; tampoco removeEventListener ni removeItem.",
+      "  const descargar = () => {",
+      "    const enlace = document.createElement(\"a\")",
+      "    document.body.appendChild(enlace)",
+      "    enlace.remove()",
+      "  }",
+      "  window.removeEventListener(\"resize\", descargar)",
+      "  window.sessionStorage.removeItem(\"x\")",
+      "  coleccion.remove(\"x\")",
+      "  return null",
+      "}",
+    ].join("\n")
+
+    const sitio = sitiosDeBaja(fuente)
+
+    expect(sitio.llamadas).toEqual(["remove"])
+    expect(sitio.guardados).toEqual([false])
+    expect(sitio.lineas).toEqual([10])
+  })
+
+  it("el borrado por HTTP se reconoce en el objeto de opciones, no en `new Request`", () => {
+    const fuente = [
+      "export async function pedirBorrado() {",
+      "  await fetch(\"/api/x\", { method: \"DELETE\" })",
+      "  await fetch(\"/api/y\", { method: \"POST\" })",
+      "  return new Request(\"/api/z\", { method: \"DELETE\" })",
+      "}",
+    ].join("\n")
+
+    expect(sitiosDeBaja(fuente, "sonda.ts").llamadas).toEqual([CAMBIOS_DE_METODO])
+  })
+})
+
+describe("la sonda: dos bajas con una sola guarda", () => {
+  // Un archivo con dos bajas y una sola guarda tiene que fallar nombrando la
+  // que no la tiene. La sonda afirma el reporte exacto —el mismo que arma
+  // `sitiosSinGuarda`, que es el que usa la regla por sitio— para que un
+  // detector que se vuelva ciego falle acá en vez de en producción.
+  const SONDA = [
+    "export function Sonda() {",
+    "  return (",
+    "    <>",
+    "      <EliminarConConfirmacion onEliminar={() => borrarConGuarda(1)} />",
+    "      <Button onClick={() => borrarSinGuarda(2)} />",
+    "    </>",
+    "  )",
+    "}",
+  ].join("\n")
+
+  it("nombra la baja sin guarda y no la guardada", () => {
+    const sitio = sitiosDeBaja(SONDA)
+
+    expect(sitio.llamadas).toEqual(["borrarConGuarda", "borrarSinGuarda"])
+    expect(sitio.guardados).toEqual([true, false])
+    expect(sitiosSinGuarda("app/sonda-borrados.tsx", sitio)).toEqual([
+      "app/sonda-borrados.tsx:5 — borrarSinGuarda() no pasa por la guarda",
+    ])
   })
 })

@@ -32,7 +32,6 @@ import {
   IconCoins,
   IconPlus,
   IconPencil,
-  IconTrash,
   IconReceipt2,
   IconSend,
   IconAlertTriangle,
@@ -568,14 +567,28 @@ export default function GastosComunesPage() {
     return r
   }
 
+  /**
+   * Las bajas del egreso y del ingreso también pasan por la guarda única, recién
+   * con la confirmación (U1 de `odd/tasks/borrados-residuos.md`, S1). Hasta acá
+   * el botón de la fila borraba con un click y el archivo pasaba el guardián por
+   * la guarda del fondo. El motivo del rechazo queda en el aviso inline, igual
+   * que en el fondo, y además la guarda lo muestra dentro del diálogo. Devuelven
+   * el resultado del hook: el diálogo decide con él si cierra o no.
+   */
   const eliminarEgresoClick = async (id: string) => {
+    setError(null)
     const r = await eliminarEgreso(id)
     if (!r.ok) setError(r.error ?? "No se pudo eliminar el gasto.")
+    else setOkMsg("Gasto eliminado.")
+    return r
   }
 
   const eliminarIngresoClick = async (id: string) => {
+    setError(null)
     const r = await eliminarIngreso(id)
     if (!r.ok) setError(r.error ?? "No se pudo eliminar el ingreso.")
+    else setOkMsg("Ingreso eliminado.")
+    return r
   }
 
       /** Mora espejo de aplicarMoraFI: cálculo local + PUT del cobro. */
@@ -709,9 +722,12 @@ export default function GastosComunesPage() {
                       <td className="px-4 py-2">{fondos.find(f => f.id === e.fondoId)?.nombre ?? e.fondoId}</td>
                       <td className="px-4 py-2 text-right tabular-nums">${e.monto.toLocaleString("es-CL")}</td>
                       <td className="px-4 py-2 text-right">
-                        <Button size="sm" variant="ghost" className="text-destructive" onClick={() => void eliminarEgresoClick(e.id)}>
-                          <IconTrash className="size-3.5" />
-                        </Button>
+                        <EliminarConConfirmacion
+                          ariaLabel={`Eliminar el gasto ${e.folio ?? "sin folio"}`}
+                          titulo={`Eliminar el gasto ${e.folio ?? "sin folio"} · ${e.descripcion}`}
+                          consecuencia={`Se pierde el movimiento del libro de egresos y su imputación al fondo "${fondos.find(f => f.id === e.fondoId)?.nombre ?? e.fondoId}": el saldo del fondo deja de descontarlo.`}
+                          onEliminar={() => eliminarEgresoClick(e.id)}
+                        />
                       </td>
                     </tr>
                   ))}
@@ -750,9 +766,12 @@ export default function GastosComunesPage() {
                       <td className="px-4 py-2">{fondos.find(f => f.id === i.fondoId)?.nombre ?? i.fondoId}</td>
                       <td className="px-4 py-2 text-right tabular-nums">${i.monto.toLocaleString("es-CL")}</td>
                       <td className="px-4 py-2 text-right">
-                        <Button size="sm" variant="ghost" className="text-destructive" onClick={() => void eliminarIngresoClick(i.id)}>
-                          <IconTrash className="size-3.5" />
-                        </Button>
+                        <EliminarConConfirmacion
+                          ariaLabel={`Eliminar el ingreso «${i.concepto}»`}
+                          titulo={`Eliminar el ingreso «${i.concepto}» · ${i.fecha}`}
+                          consecuencia={`Se pierde el movimiento del libro de ingresos y su imputación al fondo "${fondos.find(f => f.id === i.fondoId)?.nombre ?? i.fondoId}": el saldo del fondo deja de sumarlo.`}
+                          onEliminar={() => eliminarIngresoClick(i.id)}
+                        />
                       </td>
                     </tr>
                   ))}

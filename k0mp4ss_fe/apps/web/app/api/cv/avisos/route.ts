@@ -7,22 +7,34 @@
  * Caducidad al leer (decisión del owner 2026-10-22): antes los avisos vencidos
  * solo se archivaban si alguien abría `/comunidad/visor`; si nadie la abría, el
  * vencido seguía publicado. Ahora el servidor resuelve al servir la lista.
+ *
+ * Referencia a plantilla validada al escribir (S3): `plantillaId` es texto sin
+ * FK, así que la base acepta cualquier id —uno inexistente o el de una plantilla
+ * de OTRA comunidad— y el aviso quedaba apuntando a la nada sin que nadie lo
+ * detectara. La guardia `antesDeEscribir` corre después de authz y antes del
+ * upsert y exige que la plantilla referenciada sea de la propia comunidad; sin
+ * valor (el schema convierte `""` en ausente) el aviso se guarda sin plantilla.
  */
 import { AvisoCVSchema } from "@/lib/schemas"
 import { puede } from "@/lib/authz"
 import { prisma } from "@/lib/prisma"
-import { createCrudHandlers, delegado } from "@/lib/api/crud-factory"
+import {
+  createCrudHandlers,
+  delegado,
+} from "@/lib/api/crud-factory"
 import { withComunidadScope } from "@/lib/api/with-comunidad-scope"
 import { hoyISO } from "@/lib/date-utils"
 import { generarId } from "@/lib/id-utils"
 import { logger } from "@/lib/logger"
 import { registrarEventosAuditoria } from "@/lib/auditoria"
 import { ESTADO_AVISO_ARCHIVADO, ESTADO_AVISO_PUBLICADO } from "@/lib/schemas"
+import { validarPlantillaDelAviso } from "@/lib/api/cv-avisos-plantilla"
 
 const handlers = createCrudHandlers({
   model: delegado(prisma.avisoCV),
   schema: AvisoCVSchema,
   authzCheck: (rol, accion) => puede(rol, accion, "cv"),
+  antesDeEscribir: validarPlantillaDelAviso,
 })
 
 /** Tope por lectura: evita barrer un backlog enorme en una sola request. */

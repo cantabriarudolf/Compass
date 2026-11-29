@@ -16,6 +16,14 @@
  * ahora también dentro del diálogo), y el archivo no puede volver a montar el
  * diálogo crudo. Eso último se afirma sobre el fuente, como `sin-store.ts`.
  *
+ * U1 (`odd/tasks/borrados-residuos.md`, S1/S2) cerró lo que esa migración dejó
+ * abierto: el archivo montaba la guarda una sola vez, para el fondo, y el
+ * egreso y el ingreso seguían borrando con un click. Las dos filas la montan
+ * ahora con su folio (o concepto y fecha) y la consecuencia de lo que de verdad
+ * se pierde —el movimiento del libro y su imputación al fondo—, y conservan su
+ * aviso de éxito. Por eso los dos casos abren la pestaña: la guarda vive en la
+ * fila, no en la pantalla.
+ *
  * En `multas` la baja del catálogo no se confunde con «desestimar» un
  * expediente: desestimar es una transición de estado y no se toca.
  */
@@ -26,7 +34,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { instalarEntornoRadix } from "./entorno-radix"
-import type { FondoFI, TipoInfraccionIN } from "@/lib/schemas"
+import type { EgresoFI, FondoFI, IngresoFI, TipoInfraccionIN } from "@/lib/schemas"
 
 vi.setConfig({ testTimeout: 60_000 })
 
@@ -51,6 +59,16 @@ const ARIA_FONDO = 'Eliminar el fondo "Fondo de Reserva"'
 const TITULO_FONDO = '¿Eliminar el fondo "Fondo de Reserva"?'
 const CONSECUENCIA_FONDO =
   "Los egresos, ingresos y proyectos de mantenimiento que lo usan quedan sin fondo. Si el fondo tiene movimientos, el sistema no lo va a borrar."
+
+const ARIA_EGRESO = "Eliminar el gasto FE-0007"
+const TITULO_EGRESO = "Eliminar el gasto FE-0007 · Mantención del ascensor"
+const CONSECUENCIA_EGRESO =
+  'Se pierde el movimiento del libro de egresos y su imputación al fondo "Fondo de Reserva": el saldo del fondo deja de descontarlo.'
+
+const ARIA_INGRESO = "Eliminar el ingreso «Aporte extraordinario»"
+const TITULO_INGRESO = "Eliminar el ingreso «Aporte extraordinario» · 2026-11-05"
+const CONSECUENCIA_INGRESO =
+  'Se pierde el movimiento del libro de ingresos y su imputación al fondo "Fondo de Reserva": el saldo del fondo deja de sumarlo.'
 
 /* -------------------------------------------------------------------------- */
 /* Fixtures: una fila por pantalla, con los maestros que la fila nombra.       */
@@ -113,6 +131,26 @@ const FONDO: FondoFI = {
   saldoInicial: 0,
 }
 
+/** El egreso y el ingreso que viven en las filas: la baja de cada uno se guarda. */
+const EGRESO: EgresoFI = {
+  id: "egr-1",
+  folio: "FE-0007",
+  fecha: "2026-11-10",
+  categoria: "mantencion",
+  descripcion: "Mantención del ascensor",
+  monto: 180_000,
+  fondoId: "fdo-1",
+  esRecurrente: false,
+}
+
+const INGRESO: IngresoFI = {
+  id: "ing-1",
+  fecha: "2026-11-05",
+  monto: 250_000,
+  concepto: "Aporte extraordinario",
+  fondoId: "fdo-1",
+}
+
 /* -------------------------------------------------------------------------- */
 /* Espías de baja: lo que la guarda tiene que NO llamar en el primer click.    */
 /* -------------------------------------------------------------------------- */
@@ -120,6 +158,8 @@ const FONDO: FondoFI = {
 const removeLiquidacion = vi.fn(async () => ({ ok: true }))
 const removeTipo = vi.fn(async () => ({ ok: true }))
 const removeFondo = vi.fn(async () => ({ ok: true }))
+const removeEgreso = vi.fn(async () => ({ ok: true }))
+const removeIngreso = vi.fn(async () => ({ ok: true }))
 
 /** Colección con el contrato de `useCrudCollection`, sin red. */
 function coleccion<T>(
@@ -208,10 +248,10 @@ vi.mock("@/lib/api/use-fondos-fi", () => ({
   useFondosFI: () => coleccion([FONDO], removeFondo),
 }))
 vi.mock("@/lib/api/use-egresos-fi", () => ({
-  useEgresosFI: () => coleccion([], vi.fn(async () => ({ ok: true }))),
+  useEgresosFI: () => coleccion([EGRESO], removeEgreso),
 }))
 vi.mock("@/lib/api/use-ingresos-fi", () => ({
-  useIngresosFI: () => coleccion([], vi.fn(async () => ({ ok: true }))),
+  useIngresosFI: () => coleccion([INGRESO], removeIngreso),
 }))
 vi.mock("@/lib/api/use-emisiones-gc", () => ({
   useEmisionesGC: () => ({
@@ -264,6 +304,8 @@ beforeEach(() => {
   removeLiquidacion.mockImplementation(async () => ({ ok: true }))
   removeTipo.mockImplementation(async () => ({ ok: true }))
   removeFondo.mockImplementation(async () => ({ ok: true }))
+  removeEgreso.mockImplementation(async () => ({ ok: true }))
+  removeIngreso.mockImplementation(async () => ({ ok: true }))
   // Ninguna pantalla debe golpear la red con los hooks mockeados; el stub deja
   // el run determinista si alguna lectura residual pide una URL (la guarda
   // global de MSW responde `error` a lo no declarado).
@@ -457,6 +499,54 @@ describe("gastos comunes: la guarda de fondos con movimientos se sigue leyendo",
     expect(fuente).toContain("@/components/eliminar-con-confirmacion")
     expect(fuente).not.toContain("@/components/confirmar-eliminacion")
     expect(fuente).not.toContain("<ConfirmarEliminacion")
+  })
+})
+
+/** Entra a la pestaña que tiene la fila (la guarda vive en la fila, no en la pestaña). */
+async function abrirPestana(
+  usuario: ReturnType<typeof userEvent.setup>,
+  nombre: string
+): Promise<void> {
+  await usuario.click(screen.getByRole("tab", { name: nombre }))
+}
+
+describe("gastos comunes: el egreso y el ingreso también pasan por la guarda", () => {
+  it("egreso: el primer click no borra y el diálogo nombra el folio, la descripción y el fondo", async () => {
+    const usuario = userEvent.setup()
+    render(<GastosComunesPage />)
+
+    await abrirPestana(usuario, "Egresos")
+    const dialogo = await abrirDesdePapelera(usuario, ARIA_EGRESO)
+
+    expect(within(dialogo).getByText(TITULO_EGRESO)).toBeTruthy()
+    expect(dialogo).toHaveTextContent(CONSECUENCIA_EGRESO)
+    expect(removeEgreso).not.toHaveBeenCalled()
+
+    await usuario.click(within(dialogo).getByRole("button", { name: "Eliminar" }))
+
+    await waitFor(() => expect(removeEgreso).toHaveBeenCalledTimes(1))
+    expect(removeEgreso).toHaveBeenCalledWith("egr-1")
+    expect(await screen.findByText("Gasto eliminado.")).toBeTruthy()
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull())
+  })
+
+  it("ingreso: el primer click no borra y el diálogo nombra el concepto, la fecha y el fondo", async () => {
+    const usuario = userEvent.setup()
+    render(<GastosComunesPage />)
+
+    await abrirPestana(usuario, "Ingresos")
+    const dialogo = await abrirDesdePapelera(usuario, ARIA_INGRESO)
+
+    expect(within(dialogo).getByText(TITULO_INGRESO)).toBeTruthy()
+    expect(dialogo).toHaveTextContent(CONSECUENCIA_INGRESO)
+    expect(removeIngreso).not.toHaveBeenCalled()
+
+    await usuario.click(within(dialogo).getByRole("button", { name: "Eliminar" }))
+
+    await waitFor(() => expect(removeIngreso).toHaveBeenCalledTimes(1))
+    expect(removeIngreso).toHaveBeenCalledWith("ing-1")
+    expect(await screen.findByText("Ingreso eliminado.")).toBeTruthy()
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull())
   })
 })
 
