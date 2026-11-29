@@ -352,7 +352,7 @@ export function AppSidebar({ roles = [], ...props }: React.ComponentProps<typeof
   const gruposVisibles = data.navMain.filter((group) => group.roles.some(alcanzaElRol))
 
   return (
-    <Sidebar collapsible="icon" {...props}>
+    <Sidebar collapsible="offcanvas" {...props}>
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
@@ -417,7 +417,11 @@ export function AppSidebar({ roles = [], ...props }: React.ComponentProps<typeof
               <SidebarGroup key={group.title}>
                 <SidebarGroupLabel>{group.title}</SidebarGroupLabel>
                 <SidebarMenu>
-                  <Collapsible asChild defaultOpen={isGroupActive} className="group/collapsible">
+                  {/* Abierto por defecto: con los grupos plegados hay que abrir
+                      seis acordeones a mano para ver qué hay, y el nombre del grupo
+                      no navega (sólo despliega). La barra scrollea; el grupo de la
+                      ruta activa queda marcado por `isActive`, no por estar abierto. */}
+                  <Collapsible asChild defaultOpen className="group/collapsible">
                     <SidebarMenuItem>
                       <CollapsibleTrigger asChild>
                         <SidebarMenuButton tooltip={group.title} isActive={isGroupActive}>

@@ -181,12 +181,15 @@ function Sidebar({
   if (isMobile) {
     return (
       <Sheet open={openMobile} onOpenChange={setOpenMobile} {...props}>
+        {/* El cierre del Sheet se deja visible a propósito: sin él el panel móvil
+            quedaba abierto sin forma visible de cerrarlo (bajo 640px el
+            `SidebarRail` tampoco se ve). Antes llevaba `[&>button]:hidden`. */}
         <SheetContent
           dir={dir}
           data-sidebar="sidebar"
           data-slot="sidebar"
           data-mobile="true"
-          className="w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden"
+          className="w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground"
           style={
             {
               "--sidebar-width": SIDEBAR_WIDTH_MOBILE,

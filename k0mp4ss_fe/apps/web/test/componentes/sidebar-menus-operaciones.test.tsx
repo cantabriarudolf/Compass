@@ -11,7 +11,7 @@
  * solicitudes son otro dominio; proveedores es el maestro de empresas).
  */
 import * as React from "react"
-import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import { cleanup, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 // El grupo Operaciones se expande solo cuando la ruta activa cae dentro del grupo.
@@ -277,8 +277,8 @@ describe("sidebar — «Configuración» partido en grupos cortos", () => {
     expect(screen.queryByRole("button", { name: "Mantención y reservas" })).toBeNull()
 
     // El grupo Configuración llega al comité por «Credencial de correo»; el resto de sus
-    // items es del administrador y no debe aparecer al expandirlo.
-    fireEvent.click(screen.getByRole("button", { name: "Configuración" }))
+    // items es del administrador y no debe aparecer. Los grupos ya arrancan abiertos, así
+    // que no se hace clic: hacerlo los plegaría.
     expect(await screen.findByRole("link", { name: "Credencial de correo" })).toBeTruthy()
     expect(screen.queryByRole("link", { name: "Configuración" })).toBeNull()
     expect(screen.queryByRole("link", { name: "Permisos" })).toBeNull()
