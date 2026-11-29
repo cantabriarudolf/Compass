@@ -3,6 +3,8 @@
 // Usa test.use({ storageState }) por archivo; no 5 proyectos en config.
 import { expect, test } from "@playwright/test"
 
+import { asegurarGrupoAbierto } from "../helpers/menu"
+
 const GRUPOS = [
   "Inicio","Operaciones","Finanzas","Comunidad","Inventario","Personas",
   "Arranque","Gestión","Control","Configuración","Mantención y reservas",
@@ -72,17 +74,17 @@ test.describe("comite@test.cl — matriz + 403 admin:usuarios", () => {
         await expect(coincidencias.nth(i)).toBeHidden({ timeout: 10_000 })
       }
     }
-    // Granular: Remuneraciones oculto para comite
-    await page.getByRole("button",{name:"Finanzas"}).click().catch(()=>{})
-    await page.waitForTimeout(600)
+    // Granular: Remuneraciones oculto para comite. Finanzas arranca abierto: el
+    // helper sólo hace clic si llegara cerrado (un clic ciego lo plegaría).
+    await asegurarGrupoAbierto(page, "Finanzas")
     await expect(page.getByText("Remuneraciones",{exact:true})).toBeHidden({timeout:10_000})
-    // Granular: Reportería vive en Control, que no es el grupo activo (en /admin/gestion
-    // lo está Gestión), así que hay que expandirlo para que el item entre al DOM.
-    await page.getByRole("button",{name:"Control"}).click().catch(()=>{})
-    await page.waitForTimeout(600)
+    // Granular: Reportería vive en Control, que no es la ruta activa (en /admin/gestion
+    // lo está Gestión). Los grupos arrancan abiertos, así que esto sólo lo abre si
+    // llegara cerrado: un clic ciego lo plegaría y el link saldría del DOM.
+    await asegurarGrupoAbierto(page, "Control")
     await expect(page.getByRole("link",{name:/Reportería/})).toHaveCount(1, { timeout: 10_000 })
     // Gestión Administrativa debe estar ausente del DOM para comite (filtrado por roles);
-    // el grupo Gestión está expandido por defecto en /admin/gestion (activo).
+    // el grupo Gestión arranca abierto y /admin/gestion es la ruta activa.
     await expect(page.locator('a[href="/admin/gestion"]')).toHaveCount(0)
     // Denegación server-side real
     const status = await page.evaluate(async () => {
@@ -140,8 +142,7 @@ test.describe("residente@test.cl — matriz + 403", () => {
       }
     }
     // Gastos Comunes hereda Finanzas visible
-    await page.getByRole("button",{name:"Finanzas"}).click().catch(()=>{})
-    await page.waitForTimeout(600)
+    await asegurarGrupoAbierto(page, "Finanzas")
     await expect(page.getByText("Gastos Comunes",{exact:true})).toBeVisible({timeout:10_000})
     await expect(page.getByText("Remuneraciones",{exact:true})).toBeHidden({timeout:10_000})
     const status = await page.evaluate(async () => {
@@ -172,8 +173,7 @@ test.describe("mantencion@test.cl — matriz + 403 + granular Inventario", () =>
       }
     }
     // Inventario granular: Mantenimiento visible, Tipos oculto
-    await page.getByRole("button",{name:"Inventario"}).click().catch(()=>{})
-    await page.waitForTimeout(600)
+    await asegurarGrupoAbierto(page, "Inventario")
     await expect(page.getByText("Mantenimiento",{exact:true})).toBeVisible({timeout:10_000})
     await expect(page.getByText("Recursos y EPP",{exact:true})).toBeVisible({timeout:10_000})
     await expect(page.getByText("Tipos de Unidad",{exact:true})).toBeHidden({timeout:10_000})
@@ -205,8 +205,7 @@ test.describe("arrendatario@test.cl — matriz + 403", () => {
       }
     }
     // Gastos Comunes hereda Finanzas visible (igual que residente: login rol residente)
-    await page.getByRole("button",{name:"Finanzas"}).click().catch(()=>{})
-    await page.waitForTimeout(600)
+    await asegurarGrupoAbierto(page, "Finanzas")
     await expect(page.getByText("Gastos Comunes",{exact:true})).toBeVisible({timeout:10_000})
     await expect(page.getByText("Remuneraciones",{exact:true})).toBeHidden({timeout:10_000})
     const status = await page.evaluate(async () => {
@@ -225,8 +224,8 @@ test.describe("admin@test.cl — control 200 admin:usuarios", () => {
     page.on("pageerror", e=>errores.push(e.message))
     await gotoEstable(page)
     for (const g of GRUPOS) await expect(page.getByText(g,{exact:true}).first()).toBeVisible({timeout:10_000})
-    await page.getByRole("button",{name:"Finanzas"}).click().catch(()=>{})
-    await page.waitForTimeout(600)
+    // Finanzas arranca abierto: el helper sólo hace clic si llegara cerrado.
+    await asegurarGrupoAbierto(page, "Finanzas")
     await expect(page.getByText("Remuneraciones",{exact:true})).toBeVisible({timeout:10_000})
     const status = await page.evaluate(async () => {
       const r = await fetch("/api/admin/usuarios?comunidadId=comunidad-a")

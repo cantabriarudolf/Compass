@@ -3,6 +3,8 @@
 // Verifica data real normalizada del sidebar (authz aliases).
 import { expect, test } from "@playwright/test"
 
+import { asegurarGrupoAbierto } from "../helpers/menu"
+
 test.use({ storageState: { cookies: [], origins: [] } })
 
 const PASSWORD_TEST = "Test1234!"
@@ -113,25 +115,18 @@ for (const [email, { visibles, ocultos }] of Object.entries(MATRIZ)) {
 
     // Item granular: Remuneraciones solo admin (dentro de Finanzas collapsible)
     if (email === "admin@test.cl") {
-      // Expandir Finanzas para ver subitems (boton collapsible, no label)
-      await page
-        .getByRole("button", { name: "Finanzas" })
-        .click()
-        .catch(() => {})
-      await page.waitForTimeout(800)
+      // Finanzas arranca abierto: el helper sólo hace clic si llegara cerrado. Un
+      // clic ciego lo plegaría y Remuneraciones saldría del DOM.
+      await asegurarGrupoAbierto(page, "Finanzas")
       await expect(
         page.getByText("Remuneraciones", { exact: true })
       ).toBeVisible({ timeout: 10_000 })
     } else {
       // Residente y conserjeria no deben ver Remuneraciones
       // Si Finanzas oculto para conserjeria, item tampoco; para residente, Finanzas visible pero item filtrado
-      // Solo intentar expandir si Finanzas visible
+      // Sólo asegurar que Finanzas esté desplegado si el grupo es visible para el rol
       if (visibles.includes("Finanzas")) {
-        await page
-          .getByRole("button", { name: "Finanzas" })
-          .click()
-          .catch(() => {})
-        await page.waitForTimeout(800)
+        await asegurarGrupoAbierto(page, "Finanzas")
       }
       await expect(
         page.getByText("Remuneraciones", { exact: true })
@@ -149,11 +144,7 @@ test.describe("residente — item sin roles hereda visibilidad del grupo", () =>
     const errors: string[] = []
     page.on("pageerror", (e) => errors.push(e.message))
     await loginAs(page, "residente@test.cl")
-    await page
-      .getByRole("button", { name: "Finanzas" })
-      .click()
-      .catch(() => {})
-    await page.waitForTimeout(800)
+    await asegurarGrupoAbierto(page, "Finanzas")
     await expect(page.getByText("Gastos Comunes", { exact: true })).toBeVisible(
       { timeout: 10_000 }
     )

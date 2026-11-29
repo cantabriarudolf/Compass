@@ -8,6 +8,8 @@
 import fs from "node:fs"
 import { expect, test } from "@playwright/test"
 
+import { asegurarGrupoAbierto } from "../helpers/menu"
+
 // Journey por rol con varios waits de UI: el default de CI (30s) queda corto en
 // la primera pasada (medido 2026-10-12: `page.waitForTimeout` expiraba en el
 // journey de conserjería). 120s alinea con el default local.
@@ -167,8 +169,9 @@ test.describe("residente — RA reserva + CT certificado + no FI", () => {
     // Verificar NO ve Finanzas Remuneraciones pero sí Gastos Comunes (hereda)
     await gotoStable(page, "/admin/gestion")
     await expect(page.getByText("Finanzas",{exact:true}).first()).toBeVisible({timeout:10_000})
-    await page.getByRole("button",{name:"Finanzas"}).click().catch(()=>{})
-    await page.waitForTimeout(600)
+    // Finanzas arranca abierto: el helper sólo hace clic si llegara cerrado (un
+    // clic ciego lo plegaría y los subitems saldrían del DOM).
+    await asegurarGrupoAbierto(page, "Finanzas")
     await expect(page.getByText("Gastos Comunes",{exact:true})).toBeVisible({timeout:10_000})
     await expect(page.getByText("Remuneraciones",{exact:true})).toBeHidden({timeout:10_000})
 
