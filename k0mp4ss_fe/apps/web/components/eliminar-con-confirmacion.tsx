@@ -24,6 +24,12 @@
  *     reportarlo por `onError`: el motivo literal del servidor es lo que el
  *     usuario tiene que leer antes de decidir.
  *
+ * Regla de quién avisa qué (F50/S4): **el motivo del rechazo siempre se lee dentro
+ * del diálogo** — eso lo garantiza esta pieza y no depende de la pantalla. Que la
+ * pantalla además lo repita en su banner (con `onError`) o guarde el suyo en su
+ * propio estado es decisión de cada pantalla: las dos formas conviven a propósito
+ * y no cambian lo que el usuario ve al decidir.
+ *
  * El disparador es el mismo idiom de papelera de los paneles PE (`Button`
  * `size="icon" variant="ghost"` con `IconTrash`), y exige `ariaLabel`: un botón
  * de sólo icono sin nombre accesible no se puede usar con lector de pantalla.
