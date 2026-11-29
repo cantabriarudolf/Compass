@@ -10,6 +10,7 @@ import { puede } from "@/lib/authz"
 import { prisma } from "@/lib/prisma"
 import { createCrudHandlers, delegado } from "@/lib/api/crud-factory"
 import { createPutMerge } from "@/lib/api/put-merge"
+import { validarPlantillaDelAviso } from "@/lib/api/cv-avisos-plantilla"
 
 const modelo = delegado(prisma.avisoCV)
 const authzCheck = (rol: string, accion: "ver" | "crear" | "editar" | "eliminar" | "ejecutar") =>
@@ -22,10 +23,16 @@ const handlers = createCrudHandlers({
 })
 
 export const GET = handlers.GET_ONE
+/**
+ * La actualización parcial escribe la misma referencia por texto que el alta
+ * (F50/S3), así que comparte la guarda: sin esto, un aviso podía quedar
+ * apuntando a una plantilla ajena por PUT aunque el POST la rechazara.
+ */
 export const PUT = createPutMerge({
   model: modelo,
   schema: AvisoCVSchema,
   authzCheck,
+  antesDeEscribir: validarPlantillaDelAviso,
   recurso: "cv/avisos",
 })
 export const DELETE = handlers.DELETE
