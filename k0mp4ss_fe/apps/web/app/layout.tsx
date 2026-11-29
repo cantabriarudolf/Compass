@@ -72,11 +72,13 @@ export default async function RootLayout({
                 <main className="flex-1 overflow-auto p-4">
                   {children}
                 </main>
+                {/* Dentro de la columna y sin `fixed`: el aviso informativo no
+                    tapa el contenido ni el pie de la barra lateral (F51). */}
+                <ConsentBanner />
               </SidebarInset>
             </SidebarProvider>
           </TooltipProvider>
         </ThemeProvider>
-        <ConsentBanner />
       </body>
     </html>
   )

@@ -58,6 +58,17 @@ describe("ConsentBanner", () => {
     )
   })
 
+  it("ocupa su espacio en la columna y no se superpone al contenido", async () => {
+    // F51: era `fixed inset-x-0 bottom-0 z-50` y tapaba el pie de la barra lateral y
+    // lo que quedara al fondo de la página. Ahora es un hermano del contenido.
+    render(<ConsentBanner />)
+    const aviso = await avisoVisible()
+
+    expect(aviso.className).not.toMatch(/\bfixed\b/)
+    expect(aviso.className).not.toMatch(/\bz-50\b/)
+    expect(aviso.className).toMatch(/\bshrink-0\b/)
+  })
+
   it("«Entendido» registra el acuse con la versión vigente y oculta el banner", async () => {
     const user = userEvent.setup()
     render(<ConsentBanner />)

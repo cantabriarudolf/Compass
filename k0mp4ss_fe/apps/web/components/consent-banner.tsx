@@ -78,11 +78,14 @@ export function ConsentBanner() {
 
   if (!visible) return null
 
+  // Sin `fixed`: el aviso vive en la columna del layout y ocupa su espacio, así no
+  // se superpone al contenido ni al pie de la barra lateral. Antes era
+  // `fixed inset-x-0 bottom-0 z-50` y tapaba lo que quedara abajo (F51).
   return (
     <div
       role="region"
       aria-label="Aviso de privacidad"
-      className="fixed inset-x-0 bottom-0 z-50 border-t bg-background/95 p-4 shadow-lg backdrop-blur"
+      className="shrink-0 border-t bg-background/95 p-4 shadow-lg backdrop-blur"
     >
       <div className="mx-auto flex w-full max-w-4xl flex-col gap-3">
         <div className="flex flex-col gap-1">
