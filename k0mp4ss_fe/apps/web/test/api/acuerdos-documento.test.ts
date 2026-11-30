@@ -311,6 +311,9 @@ describe("/api/acuerdos/[id]/documento — los papeles al archivo legal (S1/S3)"
     resueltoEn?: Date
     comunidadId?: string
     fecha?: Date
+    /** F54: el default es `presencial`; el caso del papel sobre un acuerdo
+     *  electrónico pide la otra modalidad explícitamente. */
+    modalidad?: string
   }): Promise<{ id: string }> {
     const id = `apd-acu-${sobre.folio.slice(-4)}`
     const creado = await prisma.acuerdo.create({
@@ -323,7 +326,7 @@ describe("/api/acuerdos/[id]/documento — los papeles al archivo legal (S1/S3)"
         estado: sobre.estado ?? "abierto",
         resueltoEn: sobre.resueltoEn ?? null,
         quorumRequerido: "un_voto_por_miembro",
-        modalidad: "presencial",
+        modalidad: sobre.modalidad ?? "presencial",
         fecha: sobre.fecha ?? new Date("2026-11-10T14:00:00.000Z"),
         actaId: sobre.actaId ?? null,
         creadoPor: "apd-usuario-admin",
@@ -531,6 +534,38 @@ describe("/api/acuerdos/[id]/documento — los papeles al archivo legal (S1/S3)"
       expect(j.error).toBe(ACUERDO_RESUELTO)
     })
     expect(deposito.objetos.size).toBe(0)
+    expect(await contarDocumentos()).toBe(documentosAntes)
+  })
+
+  it("F54: un acuerdo electrónico no admite papeles — 400 literal con su modalidad, sin fila ni objeto", async () => {
+    // El acta, la asistencia y los poderes acreditan lo que se votó EN LA SALA; el
+    // cierre electrónico nunca los lee, así que archivarlos contra un acuerdo
+    // electrónico deja papeles que nadie va a consumir (R3-02 del linaje
+    // `review-a2cb869683daafd6`). No cruza un borde de permisos ni de comunidad:
+    // misma guarda, mismo scope, depósito privado. Es semántica del papel.
+    const documentosAntes = await contarDocumentos()
+    const objetosAntes = deposito.objetos.size
+    const electronico = await crearPresencial({
+      folio: "AD-2026-8101",
+      modalidad: "electronica",
+    })
+
+    await conSesion(EMAIL_ADMIN, async () => {
+      const res = await subirActa(electronico.id, pdfMinimo("papel sobre acuerdo electronico"))
+      expect(res.status).toBe(400)
+      const j = (await res.json()) as { error: string }
+      // El motivo nombra la modalidad del acuerdo, no un «no permitido» genérico.
+      expect(j.error).toBe(
+        'Sólo un acuerdo presencial tiene papeles firmados: este acuerdo es de modalidad "electronica" y no admite acta, asistencia ni poderes.'
+      )
+    })
+
+    const fila = await filaDelAcuerdo(electronico.id)
+    expect(fila?.actaDocumentoId).toBeNull()
+    expect(fila?.asistenciaDocumentoId).toBeNull()
+    expect(fila?.poderesDocumentoId).toBeNull()
+    // Nada viajó al depósito y no nació ningún documento legal.
+    expect(deposito.objetos.size).toBe(objetosAntes)
     expect(await contarDocumentos()).toBe(documentosAntes)
   })
 

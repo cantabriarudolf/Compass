@@ -15,6 +15,10 @@
  *   · el acuerdo se resuelve EN la comunidad de la sesión y el de otra comunidad
  *     no es un dato ajeno que se ignora: es una fila que no existe (404), ANTES
  *     de cualquier 409;
+ *   · el papel firmado sólo existe en un acuerdo PRESENCIAL (F54): el acta, la
+ *     asistencia y los poderes acreditan lo que se votó en la sala, y el cierre
+ *     electrónico nunca los lee. Un acuerdo electrónico responde 400 con el
+ *     motivo que nombra su modalidad, antes de tocar el depósito;
  *   · un acuerdo ya resuelto no acepta papeles nuevos (409, S5): lo cerrado no
  *     se reescribe;
  *   · cada papel se sube UNA sola vez por acuerdo: un segundo intento responde
@@ -209,6 +213,7 @@ export async function POST(request: Request, ctx: Ctx): Promise<Response> {
       folio: true,
       cuerpo: true,
       estado: true,
+      modalidad: true,
       fecha: true,
       actaDocumentoId: true,
       asistenciaDocumentoId: true,
@@ -216,6 +221,18 @@ export async function POST(request: Request, ctx: Ctx): Promise<Response> {
     },
   })
   if (!acuerdo) return jsonError(404, "Acuerdo no encontrado.")
+
+  // F54 — los papeles firmados existen porque la sala se acreditó en persona: el
+  // acta, la lista de asistencia y los poderes respaldan una votación PRESENCIAL
+  // (el cierre electrónico nunca los lee). Un acuerdo electrónico no los admite, y
+  // el motivo nombra su modalidad en vez de un «no permitido» genérico. Va después
+  // del 404 (la pertenencia manda) y ANTES de tocar el depósito.
+  if (acuerdo.modalidad !== "presencial") {
+    return jsonError(
+      400,
+      `Sólo un acuerdo presencial tiene papeles firmados: este acuerdo es de modalidad "${acuerdo.modalidad}" y no admite acta, asistencia ni poderes.`
+    )
+  }
 
   // S5 — lo cerrado no se reescribe: un acuerdo resuelto no acepta papeles
   // nuevos (el acta archivada con folio congeló lo declarado).
