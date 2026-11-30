@@ -19,6 +19,9 @@
  *   · S2: formato declarado — fechas AAAA-MM-DD no futuras, monto > 0 con punto
  *     decimal, categoría libre acotada (vacío se acepta), fondo existente.
  *   · S3: el importador no crea fondos, categorías, unidades ni personas.
+ *   · F49: en el bloque de ingresos el fondo también tiene que estar activo,
+ *     con el motivo literal del movimiento en la vista previa y en la
+ *     importación real (regla espejo del alta de ingresos).
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
 import { NextRequest } from "next/server"
@@ -504,6 +507,85 @@ describe("POST /api/importar/ingresos — mismo flujo, modelo IngresoFI", () => 
   })
 })
 
+/**
+ * F49 — el fondo activo también rige en el bloque de ingresos.
+ *
+ * El alta de ingresos rechaza un fondo inactivo (`verificarFondoActivo`,
+ * `/api/ingresos-fi`); el CSV exigía sólo que el fondo existiera, así que un
+ * ingreso histórico podía quedar imputado a un fondo cerrado. La regla es la
+ * misma que S5 fijó para egresos, con el sustantivo del bloque en el motivo
+ * literal, y vale igual en la vista previa y en la importación real.
+ */
+describe("fondo activo en el bloque de ingresos (F49)", () => {
+  const FONDO_INACTIVO = "imp-f49-fondo-inactivo"
+  const FILA_VALIDA =
+    "2024-10-05,15000,Aporte extraordinario de aseo,Contribuciones,Fondo de Ahorro"
+  const FILA_FONDO_INACTIVO =
+    "2024-10-01,7000,Arriendo de quincho,Arriendos,Fondo Cerrado Ingresos"
+  /** El motivo es literal y nombra el movimiento del bloque, no un egreso. */
+  const MOTIVO_INACTIVO =
+    'fondo: el fondo "Fondo Cerrado Ingresos" está inactivo; un ingreso debe imputarse a un fondo activo. (línea 3)'
+
+  beforeAll(async () => {
+    await prisma.fondoFI.create({
+      data: {
+        id: FONDO_INACTIVO,
+        comunidadId: COMUNIDAD,
+        nombre: "Fondo Cerrado Ingresos",
+        tipo: "especial",
+        activo: false,
+      },
+    })
+  })
+
+  it("la vista previa reporta el fondo inactivo con el motivo literal y no escribe", async () => {
+    const antes = await contarIngresos()
+
+    const res = await pedirImport(
+      "ingresos",
+      "administrador",
+      csv(FILA_VALIDA, FILA_FONDO_INACTIVO),
+      true
+    )
+    expect(res.status).toBe(200)
+    const reporte = (await res.json()) as Reporte
+
+    expect(reporte.resumen).toEqual({
+      total: 2,
+      validas: 1,
+      conError: 1,
+      crear: 1,
+      actualizar: 0,
+      sinCambios: 0,
+    })
+    expect(reporte.filas[1]?.accion).toBe("sin-cambios")
+    expect(reporte.filas[1]?.errores).toEqual([MOTIVO_INACTIVO])
+    // La vista previa no escribe, ni siquiera la fila válida (S1).
+    expect(await contarIngresos()).toBe(antes)
+  })
+
+  it("la importación real queda bloqueada con el mismo motivo y no escribe la fila válida", async () => {
+    const antes = await contarIngresos()
+
+    const res = await pedirImport(
+      "ingresos",
+      "administrador",
+      csv(FILA_VALIDA, FILA_FONDO_INACTIVO)
+    )
+    expect(res.status).toBe(400)
+    const cuerpo = (await res.json()) as RespuestaBloqueada
+    expect(cuerpo.error).toMatch(/filas con error/i)
+    expect(cuerpo.reporte?.filas[1]?.errores).toEqual([MOTIVO_INACTIVO])
+    // El archivo entero queda bloqueado: la fila válida tampoco se escribió.
+    expect(await contarIngresos()).toBe(antes)
+    expect(
+      await prisma.ingresoFI.count({
+        where: { comunidadId: COMUNIDAD, concepto: "Aporte extraordinario de aseo" },
+      })
+    ).toBe(0)
+  })
+})
+
 describe("plantillas descargables (S1/S2)", () => {
   it("egresos: encabezados canónicos, tres filas de ejemplo y nombre de archivo", async () => {
     const res = await pedirPlantilla("egresos", "administrador")
@@ -577,7 +659,8 @@ describe("plantillas descargables (S1/S2)", () => {
  * El folio sale de la MISMA secuencia que la pantalla de alta (`FE-####`,
  * `siguienteFolioFE`) y una fila cuyo fondo existe pero está inactivo es error
  * con el motivo literal: el archivo entero queda bloqueado y no escribe nada.
- * Ingresos no cambia (su modelo no tiene folio y S5 no lo alcanza).
+ * Ingresos no lleva folio (su modelo no lo tiene), pero **sí** exige fondo
+ * activo desde F49, con su propio sustantivo en el motivo.
  */
 describe("folio del egreso importado y fondo activo (S5)", () => {
   /** Filas nuevas del archivo de folio: claves que no chocan con las de arriba. */

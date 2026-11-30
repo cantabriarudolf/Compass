@@ -152,9 +152,10 @@ type Bloque = (typeof BLOQUES)[number]
 
 /**
  * Aviso de fondos: responde «¿dónde cargo mis fondos?» antes de la primera
- * planilla. Egresos e ingresos imputan cada fila a un fondo que ya existe, por
- * nombre exacto o id; el importador no los crea. Mientras SWR carga no se pinta
- * nada: un esqueleto acá sería un salto de altura sin información.
+ * planilla. Egresos e ingresos imputan cada fila a un fondo que ya existe y
+ * está activo, por nombre exacto o id; el importador no los crea. Mientras SWR
+ * carga no se pinta nada: un esqueleto acá sería un salto de altura sin
+ * información.
  */
 function AvisoFondos() {
   const { items, isLoading } = useFondosFI()
@@ -176,7 +177,7 @@ function AvisoFondos() {
         {items.length === 0 ? (
           <p>
             Todavía no hay fondos. Egresos e ingresos imputan cada fila a un
-            fondo que ya existe y este importador{" "}
+            fondo que ya existe y está activo, y este importador{" "}
             <strong className="font-semibold text-foreground">
               no los crea
             </strong>
@@ -189,8 +190,8 @@ function AvisoFondos() {
               <strong className="font-semibold text-foreground">
                 no crea fondos
               </strong>
-              : los egresos y los ingresos se imputan a un fondo que ya existe,
-              por{" "}
+              : los egresos y los ingresos se imputan a un fondo que ya existe
+              y está activo, por{" "}
               <strong className="font-semibold text-foreground">
                 nombre exacto o id
               </strong>
