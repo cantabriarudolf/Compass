@@ -32,8 +32,8 @@
  *   - ingresos → `IngresoFI.concepto` (la descripción) y `IngresoFI.familia`
  *                (la categoría; vacía = sin familia). `IngresoFI` no tiene
  *                columna `categoria` ni `folio` y `familia` es su etiqueta libre;
- *                su bloque no declara fondo activo, así que se comporta igual
- *                que antes de S5.
+ *                el fondo, además de existir, tiene que estar activo (F49,
+ *                regla espejo del alta de ingresos).
  *
  * Clave de idempotencia (S2): `fecha + monto + descripcion + fondo` **dentro de
  * la comunidad**. Se compone con el id del fondo ya resuelto y el monto en su
@@ -43,7 +43,7 @@
  *
  * Lo que NO hace (S3): no crea fondos, ni categorías, ni unidades, ni personas
  * (si falta un fondo la fila es error con el motivo literal, y si está inactivo
- * también, en el bloque de egresos: S5), no calcula saldos
+ * también, en los DOS bloques: S5 en egresos y F49 en ingresos), no calcula saldos
  * ni reescribe `FondoFI.saldoInicial`, y no toca cobros, pagos, emisiones ni
  * presupuestos. Tampoco escribe nada en la vista previa (`dryRun`), y la
  * importación real no corre si la vista previa tiene filas con error: en ese
@@ -166,11 +166,12 @@ export interface ContextoFilaFinanzas {
   /** Resuelve el `fondo` del archivo (nombre o id) a un fondo de la comunidad. */
   resolverFondo: (referencia: string) => FondoResuelto | null
   /**
-   * S5: sólo el egreso importado exige un fondo activo (la misma regla que el
-   * alta). En ingresos queda apagado: su bloque no lo declara y su
-   * comportamiento observable no cambia.
+   * Bloque que se está validando. No es una bandera: los DOS bloques exigen un
+   * fondo activo (S5 para egresos, F49 para ingresos, espejo de su alta) y el
+   * nombre del movimiento en el motivo literal sale de acá. Al no existir una
+   * palanca que apague la regla, un bloque futuro no puede nacer sin ella.
    */
-  exigirFondoActivo?: boolean
+  bloque: BloqueFinanzas
 }
 
 export interface FilaFinanzasValidada {
@@ -227,13 +228,16 @@ export function validarFilaFinanzas(
         `no existe el fondo "${v.fondo}" en la comunidad; ` +
         "debe estar creado antes de importar.",
     })
-  } else if (contexto.exigirFondoActivo && !fondo.activo) {
-    // S5: un fondo inactivo no recibe imputaciones, igual que en el alta.
+  } else if (!fondo.activo) {
+    // S5/F49: un fondo inactivo no recibe imputaciones, igual que en el alta
+    // de cada bloque. El movimiento se nombra con su propio sustantivo para
+    // que el motivo se lea solo, sin saber de qué planilla vino.
+    const movimiento = contexto.bloque === "egresos" ? "un egreso" : "un ingreso"
     errores.push({
       columna: "fondo",
       mensaje:
         `el fondo "${fondo.nombre}" está inactivo; ` +
-        "un egreso debe imputarse a un fondo activo.",
+        `${movimiento} debe imputarse a un fondo activo.`,
     })
   }
   if (!fondo || errores.length > 0) {
@@ -424,7 +428,7 @@ export async function importarFinanzas({
   const contexto: ContextoFilaFinanzas = {
     hoy,
     resolverFondo: contextoDeFondos(fondos),
-    exigirFondoActivo: bloque === "egresos",
+    bloque,
   }
   const prefijoId = bloque === "egresos" ? "imp-egr-" : "imp-ing-"
 

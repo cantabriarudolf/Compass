@@ -25,8 +25,9 @@ Hay **siete bloques** y se cargan en este orden, porque cada uno necesita al ant
    se cobraría dos veces.
 
 Los dos bloques del historial financiero van **después de los fondos**: el importador imputa a un
-fondo que ya existe y **nunca lo crea**. Si el nombre del fondo no aparece, esa fila falla con el
-motivo y hay que crearlo primero en la pantalla de Finanzas.
+fondo que ya existe **y está activo**, y **nunca lo crea**. Si el nombre del fondo no aparece, esa
+fila falla con el motivo y hay que crearlo primero en la pantalla de Finanzas; si está inactivo,
+también falla, y hay que activarlo ahí mismo.
 
 > La pantalla anuncia arriba el orden recomendado y sus dependencias: la estructura primero, las
 > finanzas después de los fondos.
@@ -132,15 +133,19 @@ Cada egreso importado recibe su **`folio`** de la misma numeración que la panta
 (`FE-0043`, `FE-0044`…): el tramo se reserva una vez, con el archivo ya limpio, así que un archivo
 con tres filas nuevas toma tres folios consecutivos y **no repite** el de un egreso que ya estaba.
 Si el fondo que nombrás **existe pero está inactivo**, la fila falla con el motivo («el fondo … está
-inactivo») y la importación queda bloqueada hasta corregirla: darlo de alta como activo es de la
-pantalla de Finanzas.
+inactivo; un egreso debe imputarse a un fondo activo») y la importación queda bloqueada hasta
+corregirla: darlo de alta como activo es de la pantalla de Finanzas.
 
 ### Bloque Ingresos (5 columnas)
 
 Los ingresos históricos a los fondos, con **los mismos cinco encabezados** que Egresos y las
-mismas reglas de fecha, monto y fondo existente. Cambia sólo a qué libro entran y que **no** lleva
-`folio` ni exige fondo activo: `IngresoFI` no tiene numeración propia. La plantilla es
-`plantilla-ingresos.csv`.
+mismas reglas de fecha, monto y fondo. Cambia sólo a qué libro entran y que **no** lleva
+`folio`: `IngresoFI` no tiene numeración propia. La plantilla es `plantilla-ingresos.csv`.
+
+El **fondo también tiene que estar activo** acá: es la misma regla que la pantalla de alta de
+Ingresos, que rechaza imputar a un fondo inactivo. Si el fondo existe pero está inactivo, la fila
+falla con el motivo («el fondo … está inactivo; un ingreso debe imputarse a un fondo activo») y la
+planilla entera queda bloqueada hasta corregirla.
 
 ### Bloque Pagos históricos (4 columnas)
 
