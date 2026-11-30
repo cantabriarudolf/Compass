@@ -225,6 +225,11 @@ export function ConsolaComunicacionCO() {
   })
   const [cargandoAlcance, setCargandoAlcance] = React.useState(true)
   const [errorAlcance, setErrorAlcance] = React.useState<string | null>(null)
+  // F53 — el reintento es un acto del operador, no un cambio de filtro: un 500
+  // momentáneo o un corte de red dejaban el envío bloqueado hasta tocar un filtro
+  // (R3-004 del linaje `review-7ac93a0a9180ee0a`). Cambiar este contador vuelve a
+  // disparar el efecto con los MISMOS filtros.
+  const [intentoAlcance, setIntentoAlcance] = React.useState(0)
 
   // --- Cola de correo saliente (S2/S4/S5/S6) ---
   const [estadoCola, setEstadoCola] = React.useState<ResumenCola | null>(null)
@@ -327,7 +332,7 @@ export function ConsolaComunicacionCO() {
           }
         })()
         return () => controlador.abort()
-      }, [rolesFiltro, macroSel, microSel, unidadSel])
+      }, [rolesFiltro, macroSel, microSel, unidadSel, intentoAlcance])
 
       // S5 — la métrica de la cola de correo se LEE de la API, no se calcula en el
       // cliente. Sin envíos no hay nada que reportar (y no se pide nada): el panel
@@ -644,7 +649,20 @@ export function ConsolaComunicacionCO() {
                       del servidor): la resolución ya no depende del padrón truncado del
                       cliente, que ni siquiera se consulta para esto. */}
                   {cargandoAlcance && <p role="status" className="text-xs text-muted-foreground mb-2">Resolviendo destinatarios en el servidor…</p>}
-                  {errorAlcance && <p className="text-sm text-destructive mb-2">{errorAlcance}</p>}
+                  {/* F53 — el error trae su propio reintento: con los MISMOS filtros, sin
+                      obligar a tocar uno para que el efecto se vuelva a disparar. */}
+                  {errorAlcance && (
+                    <div className="mb-2 flex flex-wrap items-center gap-2">
+                      <p role="alert" className="text-sm text-destructive">{errorAlcance}</p>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setIntentoAlcance(n => n + 1)}
+                      >
+                        Reintentar
+                      </Button>
+                    </div>
+                  )}
                   <AvisoTruncamiento
                     mostrados={alcance.filas.length}
                     total={alcance.total}

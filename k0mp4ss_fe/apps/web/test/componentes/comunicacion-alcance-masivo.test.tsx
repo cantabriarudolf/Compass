@@ -529,6 +529,40 @@ describe("T16 — los huecos chicos de la caminata del alcance", () => {
     expect(llamadasPorPagina["1"]).toBe(2)
   }, PRESUPUESTO_CARGA)
 
+  it("F53: el error trae su propio reintento, con los MISMOS filtros y sin tocar nada", async () => {
+    // T16 dejó el reintento automático acotado (una vez por página). Cuando los DOS
+    // intentos fallan, hasta antes de F53 el envío quedaba bloqueado hasta que el
+    // operador cambiara un filtro: `errorAlcance` sólo se limpiaba al re-dispararse
+    // el efecto, cuyas dependencias son los filtros (R3-004 del linaje
+    // `review-7ac93a0a9180ee0a`). El reintento explícito es un acto del operador:
+    // mismo filtro, nueva caminata.
+    const { llamadasPorPagina } = stubAlcanceConFallas(
+      () => ({ data: [FILA_MONTADA], total: 1 }),
+      { 1: { veces: 2, status: 503, cuerpo: { error: "Error interno del servidor." } } }
+    )
+    const user = userEvent.setup()
+    render(<ConsolaComunicacionCO />)
+
+    // Los dos intentos de la caminata fallan: error verbatim y envío bloqueado.
+    expect(
+      await screen.findByText("Error interno del servidor.", undefined, { timeout: 3000 })
+    ).toBeTruthy()
+    const botonEnviar = screen.getByRole("button", { name: /Enviar a destinatarios filtrados/i })
+    expect(botonEnviar).toBeDisabled()
+    expect(llamadasPorPagina["1"]).toBe(2)
+
+    // El botón de reintento vuelve a pedir el alcance SIN cambiar ningún filtro.
+    await user.click(screen.getByRole("button", { name: /^Reintentar$/ }))
+    expect(
+      await screen.findByText("Alcance resuelto: 1 destinatario(s)", undefined, { timeout: 3000 })
+    ).toBeTruthy()
+    expect(screen.queryByText("Error interno del servidor.")).toBeNull()
+    expect(llamadasPorPagina["1"]).toBe(3)
+
+    // Con el alcance sano, el envío vuelve a estar disponible y lleva la fila.
+    expect(botonEnviar).not.toBeDisabled()
+  }, PRESUPUESTO_CARGA)
+
   it("un 4xx no reintenta: la respuesta definitiva del servidor viaja verbatim al primer intento", async () => {
     // El reintento es sólo para error de red o 5xx: un 4xx es una respuesta
     // definitiva (aquí, el portón) y se muestra al primer intento, una sola vez.
