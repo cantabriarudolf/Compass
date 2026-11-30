@@ -291,6 +291,13 @@ const DECLARACIONES: readonly Declaracion[] = [
       "el id del acta sale del cuerpo del request y el mensaje dice cuál no existe: no lee ni revela ninguna fila ajena.",
   },
   {
+    archivo: "app/api/acuerdos/[id]/documento/route.ts",
+    mensaje: '`Sólo un acuerdo presencial tiene papeles firmados: este acuerdo es de modalidad "${}" y no admite acta, asistencia ni poderes.`',
+    clase: "no-fila",
+    motivo:
+      "la modalidad interpola es la de la MISMA fila del scope (el acuerdo que se acaba de resolver por id y comunidad): no lee ni revela ninguna fila ajena, y el texto ayuda a corregir la llamada.",
+  },
+  {
     archivo: "app/api/acuerdos/[id]/voto/route.ts",
     mensaje: "desenlace.error",
     clase: "no-fila",
