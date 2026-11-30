@@ -196,9 +196,14 @@ export async function GET(req: Request): Promise<Response> {
     })
 
     // Vínculos VIGENTES de la comunidad (`fechaFin: null`), la misma condición
-    // del cliente.
+    // del cliente. **F52** — el orden es parte del contrato: cuando una persona
+    // tiene más de un vínculo vigente que calza el filtro, «el primero» fija la
+    // unidad que viaja en el alcance (y la unidad del envío). Sin `orderBy` eso
+    // dependía del orden que devolviera la base y podía cambiar entre requests.
+    // Gana el vínculo MÁS ANTIGUO y, a igual fecha, el de id menor.
     const vinculos = await prisma.vinculoUnidad.findMany({
       where: { comunidadId: scope.comunidadId, fechaFin: null },
+      orderBy: [{ fechaInicio: "asc" }, { id: "asc" }],
       select: { personaId: true, unidadId: true, rol: true },
     })
     const vigentesPorPersona = new Map<string, { unidadId: string; rol: string }[]>()

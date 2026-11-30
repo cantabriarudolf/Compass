@@ -195,7 +195,9 @@ async function crearVinculo(
   personaId: string,
   unidadId: string,
   rol: string,
-  fechaFin: string | null = null
+  fechaFin: string | null = null,
+  /** F52: la antigüedad del vínculo es parte de lo que decide la unidad. */
+  fechaInicio = "2026-01-01"
 ): Promise<void> {
   await prisma.vinculoUnidad.create({
     data: {
@@ -204,7 +206,7 @@ async function crearVinculo(
       personaId,
       unidadId,
       rol,
-      fechaInicio: "2026-01-01",
+      fechaInicio,
       fechaFin,
       permiteVerFinanzas: false,
     },
@@ -463,6 +465,51 @@ describe("T14 — GET /api/co/alcance-masivo", () => {
     const vista = await cuerpo(await conSesion(EMAIL.admin, () => alcance("?roles=arrendatario")))
     expect(vista.total).toBe(1)
     expect(vista.data?.map((f) => f.personaId)).toEqual([P_ARRENDATARIO])
+  })
+
+  it("F52: con dos vínculos vigentes que calzan, la unidad del alcance es determinista (la del vínculo más antiguo)", async () => {
+    // Una persona puede tener más de un vínculo vigente en unidades distintas. El
+    // contrato es «el primer vínculo que calza fija la unidad», así que el orden de
+    // ESA consulta es el que decide qué unidad viaja en el alcance —y con ella, el
+    // envío—. Sin `orderBy`, el orden queda en manos de la base: dependía del motor y
+    // podía cambiar entre dos requests del mismo filtro (R1-002/R3-001 del linaje
+    // `review-7ac93a0a9180ee0a`).
+    //
+    // Sonda: se inserta PRIMERO el vínculo MÁS NUEVO (U_1) y después el más antiguo
+    // (U_4), que es el que debe ganar. Un `findMany` sin orden devuelve el primero
+    // insertado, así que sin el `orderBy` este caso falla.
+    const P_DOS_VINCULOS = "t14a-p-dosvinculos"
+    await crearPersona(P_DOS_VINCULOS, COM_A, "Dora Dosvinculos", "activa", ["ocupante"])
+    await crearVinculo(
+      "t14a-v-dos-nuevo",
+      COM_A,
+      P_DOS_VINCULOS,
+      U_1,
+      "ocupante",
+      null,
+      "2026-05-01"
+    )
+    await crearVinculo(
+      "t14a-v-dos-viejo",
+      COM_A,
+      P_DOS_VINCULOS,
+      U_4,
+      "ocupante",
+      null,
+      "2025-06-01"
+    )
+
+    await conSesion(EMAIL.admin, async () => {
+      const primera = await cuerpo(await alcance("?roles=ocupante"))
+      expect(primera.total).toBe(1)
+      expect(primera.data?.[0]?.personaId).toBe(P_DOS_VINCULOS)
+      expect(primera.data?.[0]?.unidadId).toBe(U_4)
+
+      // Dos requests del mismo filtro devuelven la MISMA unidad: lo que el
+      // operador vio en la vista previa es lo que se envía.
+      const segunda = await cuerpo(await alcance("?roles=ocupante"))
+      expect(segunda.data?.[0]?.unidadId).toBe(U_4)
+    })
   })
 
   it("la comunidad ajena nunca aparece, en ninguna de las dos direcciones", async () => {
