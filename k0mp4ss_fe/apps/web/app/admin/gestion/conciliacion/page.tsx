@@ -65,7 +65,7 @@ export default async function ConciliacionPage() {
               la API al leer las cartolas de la comunidad. Importar una cartola
               pide <code className="font-mono">crear</code> y resolver un
               movimiento de la cola pide{" "}
-              <code className="font-mono">editar</code>. Pedile a la
+              <code className="font-mono">editar</code>. Pídele a la
               administración que revise los permisos de tu membresía.
             </p>
           </CardContent>

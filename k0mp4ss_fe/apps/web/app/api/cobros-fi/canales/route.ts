@@ -142,7 +142,7 @@ export async function PUT(req: Request): Promise<Response> {
     if (!personaId) {
       return jsonError(
         400,
-        "Indicá el interruptor global o la persona cuya preferencia querés cambiar."
+        "Indica el interruptor global o la persona cuya preferencia quieres cambiar."
       )
     }
     const editaTodas = puede(scope.rol, "editar", RECURSO_COBRANZA)

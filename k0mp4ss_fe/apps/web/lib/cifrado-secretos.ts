@@ -68,7 +68,7 @@ export class ClaveMaestraAusenteError extends Error {
   readonly codigo = "CLAVE_MAESTRA_AUSENTE"
   constructor() {
     super(
-      "Falta la clave maestra de secretos: definí la variable de entorno " +
+      "Falta la clave maestra de secretos: define la variable de entorno " +
         VARIABLE_CLAVE_MAESTRA +
         " en el servidor. Sin ella no se puede cifrar ni descifrar una credencial."
     )

@@ -188,7 +188,7 @@ export function ProveedoresPanel({ roles }: ProveedoresPanelProps) {
     }
     setRutProvTocado(true)
     if (!validarDocumentoIdentidad(formProv.rut.trim())) {
-      setError("RUT de empresa inválido: revisá el dígito verificador.")
+      setError("RUT de empresa inválido: revisa el dígito verificador.")
       return
     }
     if (rutProvDuplicado) {
@@ -712,7 +712,7 @@ export function ProveedoresPanel({ roles }: ProveedoresPanelProps) {
                   aria-invalid={rutProvTocado && rutProv !== "" && (!rutProvValido || rutProvDuplicado)}
                 />
                 {rutProvTocado && rutProv !== "" && !rutProvValido && (
-                  <p className="text-xs text-destructive font-medium">RUT inválido: revisá el dígito verificador.</p>
+                  <p className="text-xs text-destructive font-medium">RUT inválido: revisa el dígito verificador.</p>
                 )}
                 {rutProvTocado && rutProvValido && rutProvDuplicado && (
                   <p className="text-xs text-destructive font-medium">Este RUT ya está registrado en otro proveedor.</p>

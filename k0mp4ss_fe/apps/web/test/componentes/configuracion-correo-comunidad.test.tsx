@@ -81,7 +81,7 @@ const PREVIO_DIRECCION_COMPLETA =
 
 /** Lo que la pantalla dice cuando del servidor no se puede deducir el dominio. */
 const AVISO_SIN_DOMINIO =
-  "Del servidor no se puede deducir el dominio: escribí la dirección completa, con arroba."
+  "Del servidor no se puede deducir el dominio: escribe la dirección completa, con arroba."
 
 /** La ayuda del remitente: el rol, que es la queja textual del dueño (F33 · U5). */
 const AYUDA_REMITENTE =
@@ -93,7 +93,7 @@ const AYUDA_NOMBRE_REMITENTE =
 
 /** La nota honesta de la pestaña «Correo SMTP» de Configuración Global. */
 const AVISO_CREDENCIAL_EN_CONSOLA =
-  "La contraseña del buzón no se edita acá: se carga cifrada en la consola de la comunidad, junto con el servidor, el puerto y la casilla, y esa credencial se usa antes que la del entorno."
+  "La contraseña del buzón no se edita aquí: se carga cifrada en la consola de la comunidad, junto con el servidor, el puerto y la casilla, y esa credencial se usa antes que la del entorno."
 
 const fetchFalso = vi.fn()
 
@@ -286,7 +286,7 @@ describe("Credencial de correo — la casilla no repite el dominio", () => {
 
     expect(
       screen.getByText(
-        "El dominio se completa desde el servidor: escribí primero el servidor, o la dirección completa con arroba."
+        "El dominio se completa desde el servidor: escribe primero el servidor, o la dirección completa con arroba."
       )
     ).toBeTruthy()
     expect(screen.queryByText(/Se va a guardar como/)).toBeNull()

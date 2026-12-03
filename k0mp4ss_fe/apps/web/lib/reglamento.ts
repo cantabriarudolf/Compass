@@ -109,7 +109,7 @@ export async function versionReglamentoVigenteDeComunidad(
  */
 export const MENSAJES_DOCUMENTO_REGLAMENTO = {
   faltante:
-    "Falta el documento legal que respalda la versión: elegí uno del archivo de la comunidad.",
+    "Falta el documento legal que respalda la versión: elige uno del archivo de la comunidad.",
   no_existe: "El documento indicado no existe en el archivo de esta comunidad.",
   no_legal:
     "El documento indicado no es legal: la versión del reglamento se respalda solo con un documento de naturaleza legal.",

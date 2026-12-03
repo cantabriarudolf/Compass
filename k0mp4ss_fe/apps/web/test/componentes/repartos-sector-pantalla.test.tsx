@@ -77,7 +77,7 @@ const AVISO_EXCLUIDAS =
 
 /** Lo que la pantalla pide hacer con las unidades que no pagaron. */
 const AVISO_COMO_RESOLVER =
-  /Cargá el avalúo fiscal en la ficha de cada unidad y emití un reparto nuevo/
+  /Carga el avalúo fiscal en la ficha de cada unidad y emite un reparto nuevo/
 
 /** El cierre del caso sin excluidas: no se pinta una caja vacía. */
 const AVISO_SIN_EXCLUIDAS =

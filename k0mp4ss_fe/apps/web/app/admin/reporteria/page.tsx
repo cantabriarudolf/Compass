@@ -223,7 +223,7 @@ maestros: { jornadas },
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h1 className="flex items-center gap-2 text-3xl font-bold tracking-tight"><IconChartBar className="size-7 text-primary" /> Reportería y Dashboards</h1>
+        <h1 className="flex items-center gap-2 text-3xl font-bold tracking-tight"><IconChartBar className="size-7 text-primary" />  Reportería y Dashboards</h1>
         <p className="text-muted-foreground">Centro de mando consolidado y motor de distribución con segmentación granular.</p>
       </div>
 

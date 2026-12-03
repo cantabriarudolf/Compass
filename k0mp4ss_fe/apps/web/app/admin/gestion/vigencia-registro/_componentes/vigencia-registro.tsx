@@ -167,7 +167,7 @@ async function leerJson(url: string, init?: RequestInit): Promise<RespuestaLeida
       ok: false,
       cuerpo: null,
       mensaje:
-        "No se pudo contactar al servidor. Revisá la conexión e intentá de nuevo.",
+        "No se pudo contactar al servidor. Revisa la conexión e inténtalo de nuevo.",
     }
   }
 

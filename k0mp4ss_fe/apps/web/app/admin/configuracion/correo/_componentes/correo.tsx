@@ -122,19 +122,19 @@ const TEXTO_PRUEBA_ILEGIBLE =
  */
 const AYUDA_SERVIDOR =
   "El dato te lo da tu proveedor de correo. Suele empezar con smtp."
-const AYUDA_PUERTO = "587 si tu proveedor usa TLS. Si no sabés, dejá 587."
+const AYUDA_PUERTO = "587 si tu proveedor usa TLS. Si no sabes, deja 587."
 const AYUDA_CASILLA =
-  "La cuenta desde la que sale el correo. Escribí sólo lo que va antes de la arroba."
+  "La cuenta desde la que sale el correo. Escribe sólo lo que va antes de la arroba."
 const AYUDA_SECRETO =
   "La del buzón. Se guarda cifrada y no se vuelve a mostrar."
 
 /** Por qué la casilla no se puede completar sola y qué se pide en su lugar. */
 const TEXTO_CASILLA_SIN_SERVIDOR =
-  "El dominio se completa desde el servidor: escribí primero el servidor, o la dirección completa con arroba."
+  "El dominio se completa desde el servidor: escribe primero el servidor, o la dirección completa con arroba."
 const TEXTO_CASILLA_SIN_DOMINIO =
-  "Del servidor no se puede deducir el dominio: escribí la dirección completa, con arroba."
+  "Del servidor no se puede deducir el dominio: escribe la dirección completa, con arroba."
 const TEXTO_CASILLA_INCOMPLETA =
-  "Escribí sólo lo que va antes de la arroba, sin espacios, o la dirección completa."
+  "Escribe sólo lo que va antes de la arroba, sin espacios, o la dirección completa."
 
 /** El guardado respondió 2xx sin la credencial: no se declara guardada. */
 const TEXTO_GUARDADO_ILEGIBLE =
@@ -236,7 +236,7 @@ async function leerJson(
       ok: false,
       cuerpo: null,
       mensaje:
-        "No se pudo contactar al servidor. Revisá la conexión e intentá de nuevo.",
+        "No se pudo contactar al servidor. Revisa la conexión e inténtalo de nuevo.",
     }
   }
 
@@ -694,8 +694,9 @@ export function ConsolaCredencialCorreo({
               Guardar la credencial de correo
             </CardTitle>
             <CardDescription className="text-xs">
+              
               Se guarda una credencial nueva o se rota la que ya está. El formulario
-              arranca vacío a propósito: lo que se escribe acá es lo que queda, y la
+              arranca vacío a propósito: lo que se escribe aquí es lo que queda, y la
               contraseña guardada no se prellena nunca.
             </CardDescription>
           </CardHeader>
@@ -774,7 +775,7 @@ export function ConsolaCredencialCorreo({
                     type="password"
                     value={secreto}
                     onChange={(e) => setSecreto(e.target.value)}
-                    placeholder="Escribí la contraseña del buzón"
+                    placeholder="Escribe la contraseña del buzón"
                     autoComplete="new-password"
                     disabled={guardando}
                   />
@@ -843,8 +844,9 @@ export function ConsolaCredencialCorreo({
           <CardHeader className="pb-2">
             <CardTitle className="text-sm">Probar el envío</CardTitle>
             <CardDescription className="text-xs">
+              
               El servidor descifra la credencial guardada y manda un correo de prueba
-              al correo de tu sesión, no a un destinatario elegido acá. La pantalla
+              al correo de tu sesión, no a un destinatario elegido aquí. La pantalla
               repite su veredicto; no lo decide.
             </CardDescription>
           </CardHeader>

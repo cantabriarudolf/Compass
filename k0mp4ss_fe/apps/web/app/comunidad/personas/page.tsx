@@ -585,8 +585,9 @@ export default function DirectorioPersonasPage() {
                                 Sin resultados
                               </p>
                               <p className="mx-auto max-w-md text-xs text-muted-foreground">
+                                
                                 No se encontraron personas con los filtros
-                                seleccionados. Probá cambiando el rol en las
+                                seleccionados. Prueba cambiando el rol en las
                                 pestañas o el estado en el panel lateral.
                               </p>
                             </div>
@@ -632,7 +633,8 @@ export default function DirectorioPersonasPage() {
             </CardTitle>
             <CardDescription className="space-y-2">
               <p>
-                Aún no hay personas en el sistema. Creá la primera persona para
+                
+                Aún no hay personas en el sistema. Crea la primera persona para
                 comenzar a gestionar propietarios, residentes y personal de la
                 comunidad.
               </p>
@@ -648,7 +650,8 @@ export default function DirectorioPersonasPage() {
               Crear primera persona
             </Button>
             <p className="text-[10px] text-muted-foreground">
-              Después de crear la persona, podés vincularla a unidades del
+              
+              Después de crear la persona, puedes vincularla a unidades del
               inventario físico.
             </p>
           </CardContent>

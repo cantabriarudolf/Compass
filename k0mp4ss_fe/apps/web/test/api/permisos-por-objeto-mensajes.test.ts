@@ -1202,7 +1202,7 @@ const DECLARACIONES: readonly Declaracion[] = [
   {
     archivo: "lib/database-url.ts",
     mensaje:
-      "`Definí DATABASE_URL en el entorno o revisá la línea DATABASE_URL= de ${}.`",
+      "`Define DATABASE_URL en el entorno o revisa la línea DATABASE_URL= de ${}.`",
     clase: "no-fila",
     motivo:
       "nombra el archivo de entorno que el operador debe revisar; no lee ninguna fila.",
@@ -1316,7 +1316,7 @@ const DECLARACIONES: readonly Declaracion[] = [
   {
     archivo: "app/api/personas/[id]/route.ts",
     mensaje:
-      "`No se puede eliminar la persona: ${} usuario(s) tienen su ficha asignada. Quitá la ficha primero.`",
+      "`No se puede eliminar la persona: ${} usuario(s) tienen su ficha asignada. Quita la ficha primero.`",
     clase: "no-fila",
     motivo:
       "el número cuenta usuarios que apuntan a la persona del path; no describe la fila de un tercero y la ruta exige `mp` eliminar.",

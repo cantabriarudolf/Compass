@@ -140,7 +140,7 @@ async function enviar(url: string, cuerpo: unknown): Promise<ResultadoAccion> {
     return {
       ok: false,
       error:
-        "No se pudo contactar al servidor. Revisá la conexión e intentá de nuevo.",
+        "No se pudo contactar al servidor. Revisa la conexión e inténtalo de nuevo.",
     }
   }
   if (!respuesta.ok) {

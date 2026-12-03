@@ -5,7 +5,7 @@
  *
  * Pregunta que responde: «¿qué pasó hoy en la puerta de la comunidad?».
  * - Visitas de la bitácora PE (pre-agendadas y sin aviso) del día.
- * - Encomiendas que siguen en portería esperando retiro (sin importar el día).
+ * - Encomiendas que siguen en conserjería esperando retiro (sin importar el día).
  * - Ingresos de contratistas del día (el maestro de contratistas de la puerta).
  *
  * S8: esto es el día a día de la COMUNIDAD. La actividad del día a día del
@@ -49,7 +49,7 @@ export function FotoDelDia() {
   return (
     <Panel
       titulo="Foto del día · Operaciones"
-      descripcion="La puerta de la comunidad, hoy: visitas, paquetes en portería y accesos registrados."
+      descripcion="La puerta de la comunidad, hoy: visitas, paquetes en conserjería y accesos registrados."
       icono={IconDoorEnter}
       href="/operaciones/accesos"
       textoHref="Ir a Accesos"
@@ -97,8 +97,9 @@ export function FotoDelDia() {
 
           {foto.movimientos === 0 && (
             <SinMovimiento>
+              
               Sin movimiento registrado hoy en la puerta. Cuando la conserjería registre una visita,
-              un paquete o un contratista, aparece acá.
+              un paquete o un contratista, aparece aquí.
             </SinMovimiento>
           )}
 

@@ -480,7 +480,7 @@ describe("/api/vinculos — vínculos unidad/persona con BD real (fase 3)", () =
       // mensaje que dice qué hacer (cerrar el actual y crear el nuevo).
       expect(res.status).toBe(400)
       expect(((await res.json()) as { error: string }).error).toBe(
-        "Un vínculo no se re-apunta a otra persona ni a otra unidad: cerrá el actual con fecha de término y creá uno nuevo."
+        "Un vínculo no se re-apunta a otra persona ni a otra unidad: cierra el actual con fecha de término y crea uno nuevo."
       )
       const despues = await prisma.vinculoUnidad.findUniqueOrThrow({ where: { id: "vu3-v-arr-vig" } })
       expect(despues.unidadId).toBe(antes.unidadId)

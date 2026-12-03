@@ -56,7 +56,7 @@ export default async function AcuerdosPage() {
               La pantalla exige la clave <code className="font-mono">gd</code>{" "}
               con acción <code className="font-mono">ver</code>, que es la misma
               que valida la API al leer el registro: la administración, el comité
-              y el residente la tienen en la matriz. Pedile a la administración
+              y el residente la tienen en la matriz. Pídele a la administración
               que revise los permisos de tu membresía.
             </p>
           </CardContent>

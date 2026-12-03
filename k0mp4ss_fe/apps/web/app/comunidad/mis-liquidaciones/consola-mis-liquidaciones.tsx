@@ -251,8 +251,8 @@ export function ConsolaMisLiquidaciones({ roles }: { roles: string[] }) {
           {liquidaciones.length === 0 ? (
             <p className="px-4 py-8 text-center text-sm text-muted-foreground">
               {esGestion
-                ? "La comunidad todavía no tiene liquidaciones registradas. Cuando la administración genere la de un período, aparece acá con su detalle."
-                : "Todavía no hay liquidaciones para tu persona. Cuando la administración genere la de un período, aparece acá con su detalle."}
+                ? "La comunidad todavía no tiene liquidaciones registradas. Cuando la administración genere la de un período, aparece aquí con su detalle."
+                : "Todavía no hay liquidaciones para tu persona. Cuando la administración genere la de un período, aparece aquí con su detalle."}
             </p>
           ) : (
             <Table>
@@ -378,7 +378,7 @@ export function ConsolaMisLiquidaciones({ roles }: { roles: string[] }) {
 
       <p className="text-xs text-muted-foreground">
         {esGestion
-          ? "Esta pantalla es de lectura: muestra las liquidaciones tal como quedaron registradas al generarse. El PDF de cada fila es el documento que se emitió, descargable acá mismo."
+          ? "Esta pantalla es de lectura: muestra las liquidaciones tal como quedaron registradas al generarse. El PDF de cada fila es el documento que se emitió, descargable aquí mismo."
           : "Esta pantalla es de lectura: muestra la liquidación tal como quedó registrada al generarse. El PDF de cada fila es el documento que la administración emitió para tu persona."}
       </p>
     </div>

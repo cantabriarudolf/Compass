@@ -184,7 +184,7 @@ export function resolverUrlBase({
         archivos,
         proveedorEsperado,
         descartados,
-        detalle: `Definí DATABASE_URL en el entorno o revisá la línea DATABASE_URL= de ${
+        detalle: `Define DATABASE_URL en el entorno o revisa la línea DATABASE_URL= de ${
           archivos[0]?.nombre ?? ".env"
         }.`,
       })

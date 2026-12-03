@@ -210,7 +210,7 @@ async function leerJson(
       ok: false,
       cuerpo: null,
       mensaje:
-        "No se pudo contactar al servidor. Revisá la conexión e intentá de nuevo.",
+        "No se pudo contactar al servidor. Revisa la conexión e inténtalo de nuevo.",
     }
   }
 
@@ -529,10 +529,11 @@ export function ConsolaPresupuestos({ puedeCrear }: ConsolaPresupuestosProps) {
           partidas
         </h1>
         <p className="text-muted-foreground">
+          
           El presupuesto anual de gastos comunes se aprueba por el cuerpo que
           defina el reglamento de la comunidad —comité o asamblea (Ley 21.442
           arts. 15 y 17)— y el registro COPIA ese cuerpo del acuerdo: no se
-          elige acá. Las partidas y el total los congela el servidor; un
+          elige aquí. Las partidas y el total los congela el servidor; un
           presupuesto nuevo del mismo período reemplaza al vigente.
         </p>
       </div>
@@ -716,7 +717,7 @@ export function ConsolaPresupuestos({ puedeCrear }: ConsolaPresupuestosProps) {
                       className="w-full"
                       aria-label="Acuerdo aprobado"
                     >
-                      <SelectValue placeholder="Elegí el acuerdo aprobado que autoriza el presupuesto" />
+                      <SelectValue placeholder="Elige el acuerdo aprobado que autoriza el presupuesto" />
                     </SelectTrigger>
                     <SelectContent>
                       {acuerdosQueAprueban.map((acuerdo) => (

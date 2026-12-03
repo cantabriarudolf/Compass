@@ -43,7 +43,7 @@ const UNIDAD_2 = "vurp-unidad-2"
 const VINCULO = "vurp-vinculo-base"
 
 const MENSAJE_NO_REAPUNTA =
-  "Un vínculo no se re-apunta: la persona y la unidad de un vínculo existente no se cambian. Cerrá el vínculo actual y creá uno nuevo, así queda el historial y el cierre automático del tramo anterior hace su trabajo."
+  "Un vínculo no se re-apunta: la persona y la unidad de un vínculo existente no se cambian. Cierra el vínculo actual y crea uno nuevo, así queda el historial y el cierre automático del tramo anterior hace su trabajo."
 
 /** Cuerpo completo del POST de la colección (el schema exige el vínculo entero). */
 function cuerpoVinculo(overrides: Record<string, unknown> = {}): Record<string, unknown> {

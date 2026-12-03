@@ -211,7 +211,7 @@ async function leerJson(
       ok: false,
       cuerpo: null,
       mensaje:
-        "No se pudo contactar al servidor. Revisá la conexión e intentá de nuevo.",
+        "No se pudo contactar al servidor. Revisa la conexión e inténtalo de nuevo.",
     }
   }
 
@@ -641,9 +641,9 @@ export function ConsolaRepartosSector({
                                     ))}
                                   </ul>
                                   <p className="pl-6">
-                                    No pagan su parte y no se las compensa. Cargá
+                                    No pagan su parte y no se las compensa. Carga
                                     el avalúo fiscal en la ficha de cada unidad y
-                                    emití un reparto nuevo: este reparto no se
+                                    emite un reparto nuevo: este reparto no se
                                     recalcula.
                                   </p>
                                 </div>
@@ -668,9 +668,10 @@ export function ConsolaRepartosSector({
               Emitir un reparto por sector
             </CardTitle>
             <CardDescription className="text-xs">
+              
               El gasto se carga al sector elegido y el servidor lo reparte entre
               sus unidades con el avalúo fiscal que tiene declarado cada una. El
-              avalúo no se escribe acá: lo lee el servidor de la unidad.
+              avalúo no se escribe aquí: lo lee el servidor de la unidad.
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
@@ -700,7 +701,7 @@ export function ConsolaRepartosSector({
                       className="w-full"
                       aria-label="Sector"
                     >
-                      <SelectValue placeholder="Elegí el sector al que se carga el gasto" />
+                      <SelectValue placeholder="Elige el sector al que se carga el gasto" />
                     </SelectTrigger>
                     <SelectContent>
                       {sectores.map((sectorLeido) => (

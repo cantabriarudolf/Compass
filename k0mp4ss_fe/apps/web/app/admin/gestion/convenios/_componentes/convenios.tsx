@@ -311,7 +311,7 @@ async function leerJson(url: string, init?: RequestInit): Promise<RespuestaLeida
       ok: false,
       cuerpo: null,
       mensaje:
-        "No se pudo contactar al servidor. Revisá la conexión e intentá de nuevo.",
+        "No se pudo contactar al servidor. Revisa la conexión e inténtalo de nuevo.",
     }
   }
 
@@ -834,10 +834,11 @@ export function ConsolaConvenios({
           <IconReceipt className="size-7 text-primary" /> Convenios de pago
         </h1>
         <p className="text-muted-foreground">
+          
           El convenio regulariza la deuda de gastos comunes en cuotas mensuales
           (Ley 21.442 art. 6): la primera cuota se paga al suscribir, las demás
           mes a mes, y el acuerdo del Comité es la autorización. Las cuotas y los
-          vencimientos los calcula el servidor; acá sólo se muestran.
+          vencimientos los calcula el servidor; aquí sólo se muestran.
         </p>
       </div>
 
@@ -1152,7 +1153,7 @@ export function ConsolaConvenios({
                     id="convenio-unidad-buscar"
                     value={busquedaUnidad}
                     onChange={(e) => setBusquedaUnidad(e.target.value)}
-                    placeholder="Buscá por número o etiqueta (101, Depto…)"
+                    placeholder="Busca por número o etiqueta (101, Depto…)"
                     disabled={enviandoAlta}
                   />
                   <div className="max-h-48 overflow-y-auto rounded-md border">
@@ -1219,7 +1220,8 @@ export function ConsolaConvenios({
                   <Label htmlFor="convenio-deudor">Deudor</Label>
                   {unidadId === "" ? (
                     <p className="text-xs text-muted-foreground">
-                      Elegí primero la unidad: el deudor del convenio es su
+                      
+                      Elige primero la unidad: el deudor del convenio es su
                       propietario vigente.
                     </p>
                   ) : cargandoDeudores ? (
@@ -1240,7 +1242,7 @@ export function ConsolaConvenios({
                     <>
                       <Select value={personaId} onValueChange={setPersonaId}>
                         <SelectTrigger id="convenio-deudor" className="w-full">
-                          <SelectValue placeholder="Elegí al copropietario deudor" />
+                          <SelectValue placeholder="Elige al copropietario deudor" />
                         </SelectTrigger>
                         <SelectContent>
                           {deudores.map((deudor) => (
@@ -1256,7 +1258,7 @@ export function ConsolaConvenios({
                       <p className="text-xs text-muted-foreground">
                         {deudores.length === 1
                           ? "Es el único propietario vigente de la unidad y queda preseleccionado."
-                          : `La unidad tiene ${deudores.length} propietarios vigentes: elegí el que firma el convenio.`}
+                          : `La unidad tiene ${deudores.length} propietarios vigentes: elige el que firma el convenio.`}
                       </p>
                     </>
                   )}
@@ -1270,7 +1272,7 @@ export function ConsolaConvenios({
                   onValueChange={(valor) => setAcuerdoId(valor)}
                 >
                   <SelectTrigger id="convenio-acuerdo" className="w-full">
-                    <SelectValue placeholder="Elegí el acuerdo aprobado que autoriza el convenio" />
+                    <SelectValue placeholder="Elige el acuerdo aprobado que autoriza el convenio" />
                   </SelectTrigger>
                   <SelectContent>
                     {acuerdosQueAutorizan.map((acuerdo) => (
@@ -1499,7 +1501,7 @@ export function ConsolaConvenios({
               {convenioAAnular &&
                 `Unidad ${
                   convenioAAnular.unidadNumero ?? "—"
-                }, deudor ${convenioAAnular.deudorNombre ?? "—"}: las cuotas impagas pasan a «Anulada» sin borrarse, las pagadas quedan pagadas —esa plata entró— y el motivo queda registrado en el libro. La anulación es un acto de administración y no exige acuerdo del Comité, pero sí un motivo que diga por qué. El estado nuevo y el conteo de cuotas anuladas los escribe el servidor.`}
+                }, deudor ${convenioAAnular.deudorNombre ?? "—"}: las cuotas impagas pasan a «Anulada» sin borrarse, las pagadas quedan pagadas —ese dinero entró— y el motivo queda registrado en el libro. La anulación es un acto de administración y no exige acuerdo del Comité, pero sí un motivo que diga por qué. El estado nuevo y el conteo de cuotas anuladas los escribe el servidor.`}
             </DialogDescription>
           </DialogHeader>
 

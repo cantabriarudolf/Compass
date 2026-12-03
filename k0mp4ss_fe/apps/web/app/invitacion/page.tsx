@@ -83,7 +83,7 @@ function FormularioInvitacion() {
     } catch {
       setEnviando(false)
       setError(
-        "No se pudo contactar al servidor. Revisá la conexión e intentá de nuevo."
+        "No se pudo contactar al servidor. Revisa la conexión e inténtalo de nuevo."
       )
       return
     }
@@ -118,14 +118,16 @@ function FormularioInvitacion() {
             Activá tu acceso
           </h1>
           <p className="text-sm text-muted-foreground">
+            
             Este enlace activa la cuenta de acceso que la administración creó para
-            vos en la comunidad. Acá definís tu contraseña: nadie más la conoce ni
-            la puede definir por vos.
+            ti en la comunidad. Aquí defines tu contraseña: nadie más la conoce ni
+            la puede definir por ti.
           </p>
           <p className="text-sm text-muted-foreground">
+            
             El rol de acceso que la administración te asignó —administrador,
             comité, conserjería, residente o mantención— define qué ves y qué
-            podés hacer en el sistema. Tu rol en el padrón —propietario,
+            puedes hacer en el sistema. Tu rol en el padrón —propietario,
             arrendatario o personal— no cambia ese acceso.
           </p>
         </div>
@@ -143,7 +145,8 @@ function FormularioInvitacion() {
               role="status"
               className="rounded-md border border-emerald-500/40 bg-emerald-50/60 px-3 py-2 text-sm text-emerald-800 dark:bg-emerald-950/20 dark:text-emerald-300"
             >
-              Tu contraseña quedó definida. Ya podés ingresar con tu correo y la
+              
+              Tu contraseña quedó definida. Ya puedes ingresar con tu correo y la
               contraseña que acabas de crear.
             </p>
             <a

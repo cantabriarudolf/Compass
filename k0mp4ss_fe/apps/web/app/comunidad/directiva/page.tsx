@@ -503,7 +503,7 @@ export default function DirectivaPage() {
                   <div className="space-y-1">
                     <Label className="text-xs">Fecha de inscripción (opcional)</Label>
                     <Input type="date" value={perInscripcion} onChange={e => setPerInscripcion(e.target.value)} />
-                    <p className="text-xs text-muted-foreground">Opcional: la ley no exige inscribir la directiva. Completala solo si la comunidad ya inscribió el período; si no, el período se registra igual.</p>
+                    <p className="text-xs text-muted-foreground">Opcional: la ley no exige inscribir la directiva. Complétala solo si la comunidad ya inscribió el período; si no, el período se registra igual.</p>
                   </div>
                   <div className="space-y-1">
                     <Label className="text-xs">Respaldo externo (opcional)</Label>
@@ -577,7 +577,7 @@ export default function DirectivaPage() {
                       )
                     })}
                     {Object.keys(selMiembros).length === 0 && (
-                      <span className="text-xs text-muted-foreground">Sin miembros elegidos todavía. Buscá personas activas y agregalas a la nómina.</span>
+                      <span className="text-xs text-muted-foreground">Sin miembros elegidos todavía. Busca personas activas y agrégalas a la nómina.</span>
                     )}
                   </div>
                 </div>

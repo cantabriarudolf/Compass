@@ -608,7 +608,7 @@ export default function MaestrosPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Maestros Administrativos</h1>
-          <p className="text-muted-foreground">Acá se cargan las categorías que el sistema usa en toda la comunidad: tipos de sectores (Torre, Piso…), categorías de unidades, estados de ocupación, etc. Lo que crees acá aparece como opción en los formularios de Inventario, Estructura Física y demás módulos.</p>
+          <p className="text-muted-foreground">Aquí se cargan las categorías que el sistema usa en toda la comunidad: tipos de sectores (Torre, Piso…), categorías de unidades, estados de ocupación, etc. Lo que crees aquí aparece como opción en los formularios de Inventario, Estructura Física y demás módulos.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Button
@@ -620,7 +620,7 @@ export default function MaestrosPage() {
           >
             {sembrandoCatalogo ? "Asegurando…" : "Asegurar catálogo del país"}
           </Button>
-          <Button disabled={!isValidSubTab} onClick={handleNuevo} className="gap-2" title={!isValidSubTab ? "Seleccioná una categoría de la izquierda primero" : undefined}>
+          <Button disabled={!isValidSubTab} onClick={handleNuevo} className="gap-2" title={!isValidSubTab ? "Selecciona una categoría de la izquierda primero" : undefined}>
             <IconPlus className="size-4" /> Nuevo Registro
           </Button>
         </div>
@@ -676,7 +676,7 @@ export default function MaestrosPage() {
               <CardHeader>
                 <CardTitle>
                   {!subTab
-                    ? "Seleccioná una categoría"
+                    ? "Selecciona una categoría"
                     : subTab === "estados"
                       ? "Semántica de Estados"
                       : subTab === "macros"
@@ -689,7 +689,7 @@ export default function MaestrosPage() {
                 </CardTitle>
                 <CardDescription>
                   {!subTab
-                    ? "Elegí una categoría del menú de la izquierda para ver y administrar sus registros."
+                    ? "Elige una categoría del menú de la izquierda para ver y administrar sus registros."
                     : subTab === "estados"
                       ? <>Estos estados definen la condición de ocupación de cada unidad y se reflejan automáticamente en el mapa de departamentos y estacionamientos.</>
                         : subTab === "tipos"
@@ -712,7 +712,8 @@ export default function MaestrosPage() {
                     {!subTab ? (
                       <TableRow>
                         <TableCell colSpan={subTab === "estados" ? 3 : 2} className="text-center text-muted-foreground py-8">
-                          Seleccioná una categoría de la izquierda para ver los registros.
+                          
+                          Selecciona una categoría de la izquierda para ver los registros.
                         </TableCell>
                       </TableRow>
                     ) : registros.map((item) => (
@@ -764,12 +765,12 @@ export default function MaestrosPage() {
               <CardHeader>
                 <CardTitle>
                   {!subTab
-                    ? "Seleccioná una categoría"
+                    ? "Selecciona una categoría"
                     : subTab === "condiciones" ? "Etiquetas de Vulnerabilidad" : subTab === "estadosInmobiliarios" ? "Estados Inmobiliarios" : "Números Críticos"}
                 </CardTitle>
                 <CardDescription>
                   {!subTab
-                    ? "Elegí una categoría del menú de la izquierda para ver y administrar sus registros."
+                    ? "Elige una categoría del menú de la izquierda para ver y administrar sus registros."
                     : subTab === "estadosInmobiliarios"
                       ? <>Estados de ocupación de la propiedad usados en el módulo <strong>Vinculación de Unidades (VU)</strong>.</>
                       : "Parámetros para la seguridad y bienestar de los residentes."}
@@ -788,7 +789,8 @@ export default function MaestrosPage() {
                     {!subTab ? (
                       <TableRow>
                         <TableCell colSpan={3} className="text-center text-muted-foreground py-8">
-                          Seleccioná una categoría de la izquierda para ver los registros.
+                          
+                          Selecciona una categoría de la izquierda para ver los registros.
                         </TableCell>
                       </TableRow>
                     ) : registros.map((item) => (
@@ -850,7 +852,8 @@ export default function MaestrosPage() {
                     {!subTab ? (
                       <TableRow>
                         <TableCell colSpan={2} className="text-center text-muted-foreground py-8">
-                          Seleccioná una categoría de la izquierda para ver los registros.
+                          
+                          Selecciona una categoría de la izquierda para ver los registros.
                         </TableCell>
                       </TableRow>
                     ) : registros.map((item) => (
@@ -897,10 +900,11 @@ export default function MaestrosPage() {
             <Card className="col-span-3 border-emerald-100">
               <CardHeader>
                 <CardTitle>
-                  {!subTab ? "Seleccioná un catálogo del país" : ETIQUETA_POR_SUBTAB_NACIONAL[subTab] ?? "Catálogo del país"}
+                  {!subTab ? "Selecciona un catálogo del país" : ETIQUETA_POR_SUBTAB_NACIONAL[subTab] ?? "Catálogo del país"}
                 </CardTitle>
                 <CardDescription>
-                  Catálogos nacionales: podés ocultar las entradas que la comunidad no usa o agregar entradas propias. Las filas del país se conservan intactas.
+                  
+                  Catálogos nacionales: puedes ocultar las entradas que la comunidad no usa o agregar entradas propias. Las filas del país se conservan intactas.
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -920,7 +924,8 @@ export default function MaestrosPage() {
                     {!subTab ? (
                       <TableRow>
                         <TableCell colSpan={(COLUMNAS_NACIONAL[subTab ?? ""]?.length ?? 0) + 2} className="text-center text-muted-foreground py-8">
-                          Seleccioná un catálogo del país para ver sus registros.
+                          
+                          Selecciona un catálogo del país para ver sus registros.
                         </TableCell>
                       </TableRow>
                     ) : registros.map((item) => (
@@ -960,7 +965,8 @@ export default function MaestrosPage() {
             </DialogHeader>
             {!editingItem && tipoActivo && esTipoNacional(tipoActivo) && (
               <p className="text-xs text-muted-foreground">
-                Este catálogo es del país: lo que agregues acá es una entrada propia de la comunidad, que podés editar y borrar. El catálogo nacional no se modifica.
+                
+                Este catálogo es del país: lo que agregues aquí es una entrada propia de la comunidad, que puedes editar y borrar. El catálogo nacional no se modifica.
               </p>
             )}
             <div className="grid gap-4 py-4">
@@ -979,7 +985,7 @@ export default function MaestrosPage() {
                   <Label>Badge Visual</Label>
                   <Select name="color" defaultValue={normalizeBadgeColor(editingItem?.color)}>
                     <SelectTrigger>
-                      <SelectValue placeholder="Elegí un estilo" />
+                      <SelectValue placeholder="Elige un estilo" />
                     </SelectTrigger>
                     <SelectContent>
                       {BADGE_OPTIONS.map((option) => (
@@ -1011,7 +1017,7 @@ export default function MaestrosPage() {
                   <Label>Tipo de previsión</Label>
                   <Select value={tipoCatalogo} onValueChange={setTipoCatalogo}>
                     <SelectTrigger>
-                      <SelectValue placeholder="Elegí el tipo" />
+                      <SelectValue placeholder="Elige el tipo" />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="fonasa">FONASA</SelectItem>
@@ -1049,7 +1055,7 @@ export default function MaestrosPage() {
                   <Label>Tipo de fondo</Label>
                   <Select value={tipoCatalogo} onValueChange={setTipoCatalogo}>
                     <SelectTrigger>
-                      <SelectValue placeholder="Elegí el tipo" />
+                      <SelectValue placeholder="Elige el tipo" />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="gasto-comun">Gasto común</SelectItem>

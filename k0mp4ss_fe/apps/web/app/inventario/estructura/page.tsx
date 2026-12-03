@@ -382,7 +382,7 @@ export default function EstructuraFisicaPage() {
               <p>
                 Todavía no hay sectores <strong>concretos</strong>. Los tipos de sector
                 (<em>Torre</em>, <em>Piso</em>…) se definen en{" "}
-                <strong>Maestros Administrativos</strong>; acá se crean los sectores
+                <strong>Maestros Administrativos</strong>; aquí se crean los sectores
                 reales, por ejemplo <em>Torre A</em> y <em>Piso 1</em>.
               </p>
             </CardDescription>
@@ -396,7 +396,8 @@ export default function EstructuraFisicaPage() {
               Crear primer Macro-Sector
             </Button>
             <p className="text-[10px] text-muted-foreground">
-              Después de crear el macro, agregá al menos un sub-sector y ahí podrás crear la unidad.
+              
+              Después de crear el macro, agrega al menos un sub-sector y ahí podrás crear la unidad.
             </p>
           </CardContent>
         </Card>
@@ -441,7 +442,8 @@ export default function EstructuraFisicaPage() {
                   <div className="p-6 text-center bg-muted/20 border-y border-dashed space-y-2">
                     <p className="text-[10px] font-bold uppercase tracking-tighter">Ningún Macro-Sector seleccionado</p>
                     <p className="text-[10px] text-muted-foreground">
-                      Seleccioná un sector arriba (ej: Torre A) para crear y ver sus sub-sectores.
+                      
+                      Selecciona un sector arriba (ej: Torre A) para crear y ver sus sub-sectores.
                     </p>
                   </div>
                 ) : (

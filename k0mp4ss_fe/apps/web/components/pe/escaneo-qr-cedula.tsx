@@ -718,7 +718,7 @@ export function EscaneoQrCedula({ onDetectado, onError, onCancelar }: EscaneoQrC
           />
         ) : null}
         <p className="pointer-events-none absolute inset-x-0 top-1 text-center text-[11px] text-white">
-          <span className="rounded bg-black/60 px-1 py-0.5">Poné el QR dentro del recuadro</span>
+          <span className="rounded bg-black/60 px-1 py-0.5">Pon el QR dentro del recuadro</span>
         </p>
       </div>
       <p className="text-xs text-muted-foreground" aria-live="polite">

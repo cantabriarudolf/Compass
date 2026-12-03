@@ -164,15 +164,15 @@ export function ConsolaAvisosCobro({ roles }: { roles: string[] }) {
           <CardDescription>
             {esGestion
               ? "El aviso se emite una vez y no se reescribe: lo que ves es lo que se emitió, con su folio y su plazo."
-              : "Tocá «Descargar PDF» para bajar tu aviso. El aviso se emite una vez y no se reescribe: lo que ves es lo que se emitió."}
+              : "Toca «Descargar PDF» para bajar tu aviso. El aviso se emite una vez y no se reescribe: lo que ves es lo que se emitió."}
           </CardDescription>
         </CardHeader>
         <CardContent className="p-0">
           {avisos.length === 0 ? (
             <p className="px-4 py-8 text-center text-sm text-muted-foreground">
               {esGestion
-                ? "La comunidad todavía no tiene avisos de cobro emitidos. Cuando la administración emita el aviso de un período, aparece acá con su PDF firmado."
-                : "Todavía no hay avisos para tu unidad. Cuando la administración emita el aviso de un período, vas a poder verlo y descargar el PDF acá."}
+                ? "La comunidad todavía no tiene avisos de cobro emitidos. Cuando la administración emita el aviso de un período, aparece aquí con su PDF firmado."
+                : "Todavía no hay avisos para tu unidad. Cuando la administración emita el aviso de un período, vas a poder verlo y descargar el PDF aquí."}
             </p>
           ) : (
             <Table>

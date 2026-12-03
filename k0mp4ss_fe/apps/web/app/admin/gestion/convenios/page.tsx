@@ -63,7 +63,7 @@ export default async function ConveniosPage() {
               <code className="font-mono">ver</code>, que es la misma que valida
               la API al leer los convenios de la comunidad. Suscribir uno pide{" "}
               <code className="font-mono">crear</code> y registrar el pago de una
-              cuota pide <code className="font-mono">editar</code>. Pedile a la
+              cuota pide <code className="font-mono">editar</code>. Pídele a la
               administración que revise los permisos de tu membresía.
             </p>
           </CardContent>

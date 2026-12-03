@@ -342,7 +342,7 @@ async function leerJson(url: string, init?: RequestInit): Promise<RespuestaLeida
       ok: false,
       cuerpo: null,
       mensaje:
-        "No se pudo contactar al servidor. Revisá la conexión e intentá de nuevo.",
+        "No se pudo contactar al servidor. Revisa la conexión e inténtalo de nuevo.",
     }
   }
 
@@ -887,9 +887,10 @@ export function ConsolaAcuerdos({ puedeRegistrar }: ConsolaAcuerdosProps) {
                     ) : (
                     <div className="flex flex-wrap items-center gap-2 border-t pt-3">
                       <p className="w-full text-xs text-muted-foreground">
+                        
                         Tu voto lo registra el servidor con tu identidad y tu peso:
-                        esta pantalla sólo envía la decisión. Si no sos quien vota,
-                        la API lo rechaza y su mensaje se muestra acá.
+                        esta pantalla sólo envía la decisión. Si no eres quien vota,
+                        la API lo rechaza y su mensaje se muestra aquí.
                       </p>
                       {DECISIONES.map((decision) => (
                         <Button
@@ -1251,7 +1252,7 @@ export function ConsolaAcuerdos({ puedeRegistrar }: ConsolaAcuerdosProps) {
                     <option value="">
                       {actas === null
                         ? "Leyendo el libro de actas…"
-                        : "Elegí el acta publicada que respalda el cierre"}
+                        : "Elige el acta publicada que respalda el cierre"}
                     </option>
                     {actasPublicadas.map((acta) => (
                       <option key={acta.id} value={acta.id}>

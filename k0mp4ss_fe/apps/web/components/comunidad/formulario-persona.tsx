@@ -142,7 +142,7 @@ export function FormularioPersona({ persona, personas, onSave, onCancel }: Formu
                     <Label htmlFor="rut">RUT o Pasaporte *</Label>
                     <Input id="rut" value={rut} onChange={e => manejarCambioRut(e.target.value)} onBlur={() => setRutTocado(true)} placeholder="Ej: 15.123.456-7" required aria-invalid={rutTocado && rutNormalizado !== "" && (!rutValido || rutDuplicadoDe !== undefined)} />
                     {rutTocado && rutNormalizado !== "" && !rutValido && (
-                      <p className="text-xs text-destructive font-medium">RUT inválido: revisá el dígito verificador.</p>
+                      <p className="text-xs text-destructive font-medium">RUT inválido: revisa el dígito verificador.</p>
                     )}
                     {rutTocado && rutValido && rutDuplicadoDe && (
                       <p className="text-xs text-destructive font-medium">Este RUT ya está registrado.</p>

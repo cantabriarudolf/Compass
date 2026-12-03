@@ -55,7 +55,7 @@ export default async function VigenciaRegistroPage() {
               acción <code className="font-mono">editar</code>, que es la misma que
               valida la API al leer el registro completo. La acción{" "}
               <code className="font-mono">ver</code> no alcanza: la tiene el rol
-              residente y con ella vería el registro de todas las unidades. Pedile
+              residente y con ella vería el registro de todas las unidades. Pídele
               a la administración que revise los permisos de tu membresía.
             </p>
           </CardContent>

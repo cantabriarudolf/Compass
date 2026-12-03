@@ -228,7 +228,7 @@ export function cuerpoBienvenida(datos: {
     "",
     PARRAFO_POR_ROL[datos.rol],
     "",
-    "Para entrar, define tu contraseña acá:",
+    "Para entrar, define tu contraseña aquí:",
     "",
     datos.enlace,
     "",

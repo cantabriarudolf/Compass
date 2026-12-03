@@ -90,7 +90,7 @@ export function FormularioGobernanza({ persona, onSave, onCancel }: FormularioGo
               <div className="space-y-2">
                 <Label htmlFor="cargoDirectiva">Cargo directivo *</Label>
                 <Select value={cargo} onValueChange={setCargo}>
-                  <SelectTrigger id="cargoDirectiva"><SelectValue placeholder="Seleccioná el cargo" /></SelectTrigger>
+                  <SelectTrigger id="cargoDirectiva"><SelectValue placeholder="Selecciona el cargo" /></SelectTrigger>
                   <SelectContent>
                     {CARGOS_DIRECTIVA.map(c => (
                       <SelectItem key={c} value={c}>{CARGO_LABEL[c]}</SelectItem>

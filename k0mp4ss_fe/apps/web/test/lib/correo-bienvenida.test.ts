@@ -63,7 +63,7 @@ describe("asunto y cuerpo del correo de bienvenida", () => {
         `La administración de ${COMUNIDAD} te creó una cuenta en Compass`
       )
       expect(cuerpo).toContain(`Tu rol es ${ETIQUETA_ROL[rol]}.`)
-      expect(cuerpo).toContain(`Para entrar, define tu contraseña acá:\n\n${ENLACE}`)
+      expect(cuerpo).toContain(`Para entrar, define tu contraseña aquí:\n\n${ENLACE}`)
       expect(cuerpo).toContain(PARRAFO_POR_ROL[rol])
       expect(cuerpo.trimEnd().endsWith(
         `Si no esperabas este correo, avísale a la administración de ${COMUNIDAD}.`

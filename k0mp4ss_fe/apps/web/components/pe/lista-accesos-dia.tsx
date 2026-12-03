@@ -311,7 +311,7 @@ export function ListaAccesosDia({ diaReporte }: { diaReporte: string }) {
         <CardTitle>Accesos del día ({diaReporte})</CardTitle>
         <CardDescription>
           Visitas, encomiendas y trabajos en una sola lista, del más reciente al más
-          antiguo. Es de solo lectura: para registrar, corregir o cambiar un estado usá
+          antiguo. Es de solo lectura: para registrar, corregir o cambiar un estado usa
           los paneles de arriba.
         </CardDescription>
       </CardHeader>

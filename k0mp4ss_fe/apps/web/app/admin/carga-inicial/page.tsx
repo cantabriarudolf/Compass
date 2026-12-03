@@ -108,7 +108,8 @@ const BLOQUES = [
         Gastos históricos de la comunidad (fecha, monto, descripción,
         categoría y fondo). Los fondos{" "}
         <strong className="font-semibold text-foreground">
-          no se cargan acá
+          
+          no se cargan aquí
         </strong>
         : este bloque no los crea. Los de esta comunidad están en la tarjeta de
         arriba, y el CSV los reconoce por nombre exacto o id.
@@ -124,7 +125,8 @@ const BLOQUES = [
         Ingresos históricos a los fondos (fecha, monto, descripción, categoría
         y fondo). Los fondos{" "}
         <strong className="font-semibold text-foreground">
-          no se cargan acá
+          
+          no se cargan aquí
         </strong>
         : este bloque no los crea. Los de esta comunidad están en la tarjeta de
         arriba, y el CSV los reconoce por nombre exacto o id.
@@ -181,7 +183,8 @@ function AvisoFondos() {
             <strong className="font-semibold text-foreground">
               no los crea
             </strong>
-            : creá al menos uno en Finanzas antes de subir esas planillas.
+            
+            : crea al menos uno en Finanzas antes de subir esas planillas.
           </p>
         ) : (
           <>
@@ -258,7 +261,7 @@ function AvisoDatosComunidad() {
           <li>RUT del administrador</li>
           <li>Teléfono del administrador</li>
         </ul>
-        <p>El nombre que ves en el encabezado sale de acá.</p>
+        <p>El nombre que ves en el encabezado sale de aquí.</p>
         <Button asChild variant="outline" size="sm">
           <a href="/admin/configuracion">Ir a Configuración</a>
         </Button>
@@ -667,8 +670,9 @@ export default function CargaInicialPage() {
       <header className="space-y-2">
         <h1 className="text-2xl font-bold tracking-tight">Carga inicial</h1>
         <p className="text-sm text-muted-foreground">
+          
           Importa los datos de tu comunidad desde planillas CSV: primero baja la
-          plantilla del bloque, complétala en Excel y subirla acá. Cada carga
+          plantilla del bloque, complétala en Excel y súbela aquí. Cada carga
           muestra la vista previa fila por fila antes de escribir y se puede
           repetir sin crear duplicados.
         </p>
@@ -677,11 +681,11 @@ export default function CargaInicialPage() {
             Este no es un orden sugerido: es el orden que el sistema necesita.
           </strong>{" "}
           Estructura → Personas → Vínculos → Egresos e Ingresos → Saldos de
-          apertura. Si subís un bloque antes que el suyo, todas sus filas fallan
+          apertura. Si subes un bloque antes que el suyo, todas sus filas fallan
           con el motivo y no se escribe nada. Y la secuencia financiera tiene un
           paso que no es de esta pantalla:{" "}
           <strong className="font-semibold text-foreground">
-            emití el gasto común del período antes de subir los pagos históricos
+            emite el gasto común del período antes de subir los pagos históricos
           </strong>
           , porque ese bloque no crea cobros.
         </p>

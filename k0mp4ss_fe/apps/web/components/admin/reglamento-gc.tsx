@@ -232,7 +232,7 @@ function VersionVigente({
         <p className="text-xs text-muted-foreground">
           Esta versión es anterior al archivo de documentos: su respaldo es una
           referencia histórica de acta y no cambia. Para fundar una forma de
-          contribución nueva, declarala apuntando al documento legal del archivo.
+          contribución nueva, declárala apuntando al documento legal del archivo.
         </p>
       )}
 
@@ -400,7 +400,7 @@ function armarNuevaVersion(form: FormVersion): Armado {
   if (!form.fuenteInstrumento) {
     return {
       ok: false,
-      error: "Elegí el instrumento que funda la forma de contribución.",
+      error: "Elige el instrumento que funda la forma de contribución.",
     }
   }
   // S9: sin documento legal del archivo no hay respaldo, y sin respaldo el
@@ -409,16 +409,16 @@ function armarNuevaVersion(form: FormVersion): Armado {
     return {
       ok: false,
       error:
-        "Elegí el documento legal que respalda la versión: tiene que estar en el archivo de la comunidad.",
+        "Elige el documento legal que respalda la versión: tiene que estar en el archivo de la comunidad.",
     }
   }
   if (!form.formaContribucion) {
-    return { ok: false, error: "Elegí la forma de contribución." }
+    return { ok: false, error: "Elige la forma de contribución." }
   }
 
   const textos = CAMPOS_NUMERICOS.map((campo) => form.numeros[campo.clave])
   if (textos.some((t) => t.trim() === "")) {
-    return { ok: false, error: "Completá los siete parámetros del cobro." }
+    return { ok: false, error: "Completa los siete parámetros del cobro." }
   }
 
   const parametros = {
@@ -457,7 +457,7 @@ function armarNuevaVersion(form: FormVersion): Armado {
   if (!parsed.success) {
     return {
       ok: false,
-      error: parsed.error.issues[0]?.message ?? "Revisá los datos de la versión.",
+      error: parsed.error.issues[0]?.message ?? "Revisa los datos de la versión.",
     }
   }
   return { ok: true, datos: parsed.data }
@@ -503,8 +503,9 @@ export function ReglamentoGC() {
       <CardHeader>
         <CardTitle>Versión vigente del reglamento</CardTitle>
         <CardDescription>
+          
           Sin una versión declarada, la emisión mensual del gasto común se bloquea.
-          Los números del mes salen de acá, no del código: plazo de pago, mora,
+          Los números del mes salen de aquí, no del código: plazo de pago, mora,
           corte y fondo de reserva son los de la versión que rige el período.
         </CardDescription>
       </CardHeader>
@@ -530,9 +531,9 @@ export function ReglamentoGC() {
         ) : version === null ? (
           !error && (
             <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
-              <strong>Sin versión declarada.</strong> La emisión del gasto común
+              <strong>Sin versión declarada.</strong>  La emisión del gasto común
               está bloqueada hasta que declares desde qué instrumento sale la forma
-              de contribución. Declarala acá abajo: es lo que habilita emitir el
+              de contribución. Declárala aquí abajo: es lo que habilita emitir el
               mes.
             </div>
           )
@@ -612,8 +613,8 @@ export function ReglamentoGC() {
                 {cargandoDocumentos
                   ? "Cargando el archivo de documentos…"
                   : legales.length === 0
-                    ? "El archivo todavía no tiene documentos legales: cargá el acta o el reglamento en /comunidad/archivo."
-                    : "Sale del archivo de la comunidad: el acta ya no se tipea acá y solo un documento legal puede respaldar la forma de contribución."}
+                    ? "El archivo todavía no tiene documentos legales: carga el acta o el reglamento en /comunidad/archivo."
+                    : "Sale del archivo de la comunidad: el acta ya no se escribe aquí y solo un documento legal puede respaldar la forma de contribución."}
               </p>
             </div>
 

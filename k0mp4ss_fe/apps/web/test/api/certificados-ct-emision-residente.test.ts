@@ -93,11 +93,11 @@ const CF_A = "ctres-cf-a"
  * residente cuando tiene dos vínculos vigentes y le toca elegir cuál certifica.
  */
 const MENSAJE_ELEGIR_VINCULO =
-  "Tenés más de un vínculo vigente: elegí la unidad del certificado."
+  "Tienes más de un vínculo vigente: elige la unidad del certificado."
 
 /** Mensaje de la emisión sin anclaje posible: no hay vínculo que acreditar. */
 const MENSAJE_SIN_VINCULO =
-  "No registrás un vínculo vigente en esta comunidad: no hay residencia que certificar."
+  "No registras un vínculo vigente en esta comunidad: no hay residencia que certificar."
 
 /** Saldo del vecino: el dato que no puede viajar en ningún mensaje al residente. */
 const DEUDA_VECINA = 88_000

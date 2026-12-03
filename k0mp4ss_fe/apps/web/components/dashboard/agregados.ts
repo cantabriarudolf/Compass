@@ -59,7 +59,7 @@ export interface FotoDelDia {
   /** Visitas registradas para el día (las canceladas no son actividad de la puerta). */
   visitas: number
   visitasIngresadas: number
-  /** Encomiendas que siguen en portería (`estado: "recibida"`), sin importar el día. */
+  /** Encomiendas que siguen en conserjería (`estado: "recibida"`), sin importar el día. */
   paquetesPendientes: number
   paquetesDelDia: number
   contratistas: number
