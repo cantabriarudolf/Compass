@@ -152,8 +152,11 @@ describe("Set 2 de carga — escenario", () => {
     const nochero = PERSONAL.find((trabajador) => trabajador.clave === "personal-nochero-domingo")
     expect(nochero).toBeDefined()
     // Jornada de domingo y salario: el escenario pide que se le pague.
+    // El contrato es mensual con jornada de 8 h: el mes comercial sigue siendo
+    // 30 (así lo calcula la pantalla de remuneraciones), y la parcialidad vive
+    // en la jornada, no en los días del mes.
     expect(nochero?.jornadaSemanal).toBe(8)
-    expect(nochero?.diasTrabajados).toBe(4)
+    expect(nochero?.diasTrabajados).toBe(30)
     expect(nochero?.sueldoBase).toBeGreaterThan(0)
     expect(nochero?.turno).toContain("domingo")
 

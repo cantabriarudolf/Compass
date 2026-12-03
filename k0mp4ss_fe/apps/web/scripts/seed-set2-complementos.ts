@@ -62,11 +62,9 @@ function calcularLiquidacion(trabajador: PersonalEscenario, periodo: string, ind
   const montoSeguroCesantia = Math.round(totalImponible * 0.006)
   const totalDescuentos = montoAfp + montoSalud + montoSIS + montoSeguroCesantia
   const liquido = totalHaberes - totalDescuentos
-  // Para la jornada parcial de domingo, el mes comercial es el número de días
-  // que efectivamente trabaja (4 domingos): la proporción queda en 4/4 y el
-  // sueldo base no se castiga dos veces.
-  const diasMesComercial =
-    trabajador.diasTrabajados >= 30 ? 30 : trabajador.diasTrabajados
+  // El mes comercial es el mismo de la configuración (30): el contrato parcial
+  // del nochero se expresa en la jornada semanal (8 h), no recortando el mes.
+  const diasMesComercial = 30
 
   return {
     comunidadId: "",

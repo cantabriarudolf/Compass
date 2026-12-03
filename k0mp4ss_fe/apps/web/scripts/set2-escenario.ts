@@ -537,13 +537,13 @@ const personalNochero = crearPersonal(
   320_000,
   8,
   8,
-  4,
+  30,
   "afp-modelo",
   "AFP Modelo",
   "fonasa",
   "FONASA",
   "fonasa",
-  "Cubre sólo las noches de domingo (4 por mes); el salario se paga completo por esa jornada parcial.",
+  "Contrato mensual de 8 h semanales: cubre sólo las noches de domingo (4 por mes); el sueldo es el de esa jornada parcial.",
 )
 
 const personalConserjeManana = crearPersonal(
