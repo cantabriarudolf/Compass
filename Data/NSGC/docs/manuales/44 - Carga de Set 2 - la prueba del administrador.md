@@ -189,7 +189,7 @@ No es parte de la carga de este escenario, pero es lo que falta para emitir gast
 | Personas | `/personas/residentes` + `/personas/personal` | **115** (73 dueños, 33 arrendatarios, 4 ocupantes, 5 de servicio) |
 | Vínculos vigentes | `/comunidad/personas` | **198** |
 | Egresos / ingresos | `/finanzas/gastos-comunes` | **57** / **25** |
-| Cobros de apertura | `/finanzas/gastos-comunes` → Morosidad | **28** |
+| Cobros de apertura | `/finanzas/gastos-comunes` → Morosidad | **28** cobros (16 con pago aplicado) |
 | Nóminas en borrador | `/finanzas/remuneraciones` | **5** (una por trabajador del período 2026-11) |
 | Directiva | `/comunidad/directiva` | **3** cargos en el período vigente |
 | Fichas laborales | `/personas/personal` | **5**, ninguna «Sin ficha laboral» |
