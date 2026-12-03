@@ -35,8 +35,8 @@ congela es **todo lo que mueve plata o padrón**.
 
 ## 3. Qué hay que preparar antes (todo junto, antes de empezar)
 
-Cinco planillas en CSV y una lista de saldos. Las plantillas se descargan desde
-`/admin/carga-inicial`; no hay que armarlas a mano.
+Siete planillas en CSV. Las plantillas se descargan desde `/admin/carga-inicial`; no hay que
+armarlas a mano.
 
 | # | Qué | De dónde sale |
 |---|---|---|
@@ -46,6 +46,7 @@ Cinco planillas en CSV y una lista de saldos. Las plantillas se descargan desde
 | 4 | **Egresos**: gastos históricos | El libro de gastos de los años que se quieran cargar |
 | 5 | **Ingresos**: plata que entró | El libro de ingresos de esos años |
 | 6 | **Saldos de apertura** | Una fila por unidad: cuánto debe a la fecha de corte |
+| 7 | **Pagos históricos** | El detalle de lo ya pagado, si se quiere: se anexa al cobro del período |
 
 **Antes de la ventana**, dos cosas que el sistema no puede adivinar y que deben existir cargadas:
 los **tipos de unidad** y los **estados de ocupación** de esa comunidad. Si faltan, la estructura se
@@ -64,9 +65,12 @@ rechaza con el motivo, fila por fila.
 8. Configuración            (identidad, firmante, casilla de correo)
 9. Fondos                   (sin fondo de gasto común no se puede emitir)
 10. Acuerdo aprobado → presupuesto
-11. Primera emisión         (del período siguiente al corte)
+11. Primera emisión         (del período siguiente al corte; exige la versión del reglamento)
 12. Usuarios                (para que cada vecino entre y vea su deuda)
 ```
+
+Los **pagos históricos** van después de los saldos: no crean cobros, se anexan al que exista —
+el de la emisión del período o, en una carga desde cero, el del saldo de apertura.
 
 Cada paso deja el sistema en un estado coherente. Si algo falla, se corrige y **se vuelve a subir el
 mismo archivo**: las cargas son idempotentes (no duplican lo que ya estaba) y todas tienen vista previa
@@ -84,16 +88,42 @@ Antes de dar la ventana por cerrada, cinco verificaciones:
 4. **El arranque no tiene faltantes**: `/admin/arranque` en cero (o sólo los pasos que se deciden no usar).
 5. **Un vecino de prueba entra y ve su unidad y su deuda.** Si eso funciona, el resto es repetir.
 
-## 6. Lo que el sistema **no** trae y conviene saber antes
+## 6. Qué es masivo y qué es a mano
+
+Sólo **siete datos** entran en bloque por CSV: estructura, personas, vínculos, egresos, ingresos,
+saldos de apertura y pagos históricos. Los seis primeros son los de la tabla de la sección 3; el
+séptimo va después del cobro del período. Todos tienen **plantilla descargable** en
+`/admin/carga-inicial`, vista previa que no escribe y recarga idempotente.
+
+Todo lo demás se completa **pantalla por pantalla** y **no tiene plantilla**:
+
+| Dato | Dónde | Cuántos |
+|---|---|---|
+| Ficha laboral del personal | `/personas/personal` → «Crear ficha» | una por trabajador (cargo, AFP, previsión, ingreso, sueldo y jornada) |
+| Parámetros legales de remuneraciones | `/finanzas/remuneraciones` → «Parámetros Legales» | una vez (UF, ingreso mínimo, tope de gratificación y tasa SIS) |
+| Nóminas | `/finanzas/remuneraciones` → «Generar liquidación» | una por trabajador y período; queda en borrador hasta confirmarla |
+| Directiva y cargos | `/comunidad/directiva` → «Registrar período» | un período con sus miembros y el cargo de cada uno |
+| Cuentas de acceso | `/admin/usuarios` → «Crear cuenta e invitación» | una por persona; no hay invitación en bloque |
+| Documentos de la comunidad | `/comunidad/archivo` | uno por archivo (reglamento, actas, pólizas) |
+| Versión del reglamento | `/admin/configuracion` → «Reglamento de gasto común» | una por versión, respaldada por un documento legal del archivo |
+| Amenities reservables | `/admin/elementos` | uno por espacio, con aforo y tarifa |
+| Proveedores y mantenciones | `/operaciones/proveedores` y `/admin/mantenciones` | uno por proveedor y un plan por mantención |
+| Medidores y etiqueta de sector | `/inventario/estructura` | por unidad: el CSV de estructura no los trae |
+
+Antes de la primera emisión hay dos pasos a mano que la bloquean si faltan: el **documento legal**
+del reglamento en el archivo y la **versión del reglamento** declarada en Configuración con ese
+documento como respaldo. Sin ellos la emisión responde `sin_version`.
+
+## 7. Lo que el sistema **no** trae y conviene saber antes
 
 - **Gobernanza**: directiva, períodos y actas se cargan a mano, uno por uno.
 - **Ficha laboral** del personal: se carga sobre cada persona, a mano.
 - **Fotos, PDF y documentos**: se suben a mano, uno por uno.
 - **Medidores y etiqueta de sector**: el CSV no los trae; se completan por unidad después.
-- **Pagos históricos**: se cargan los saldos, no cada pago. El detalle de un pago viejo no vive en el
-  sistema; el saldo sí.
+- **Pagos históricos**: hay bloque CSV, pero necesita el cobro del período ya emitido (o el saldo de
+  apertura). El saldo de cada unidad sigue siendo la fuente de la deuda.
 
-## 7. Si la carga se hace más adelante y no al arranque
+## 8. Si la carga se hace más adelante y no al arranque
 
 Se puede. No hay nada que lo impida técnicamente. Lo único que cambia: **hasta esa carga, el sistema
 no ve a los morosos de antes**. Se opera con la deuda nueva y la vieja queda en la planilla — o sea, se

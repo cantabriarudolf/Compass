@@ -50,16 +50,16 @@ que sigue, y cada bloque depende del anterior.
 | # | Qué se hace | Dónde | Se verifica |
 |---|---|---|---|
 | 1.1 | Configurar la comunidad: nombre, dirección, datos de contacto, reglamento vigente con su versión | `/admin/configuracion` | El nombre aparece en los documentos que se emitan después |
-| 1.2 | Cargar la estructura: torres o sectores, pisos, **unidades con su prorrateo**, estacionamientos y sus tipos | `/admin/estructura`, `/admin/maestros` | La suma de prorrateos de las unidades cierra en 100; sin eso el reparto de gastos comunes no cuadra |
+| 1.2 | Cargar la estructura: torres o sectores, pisos, **unidades con su prorrateo**, estacionamientos y sus tipos | `/inventario/estructura`, `/inventario/tipos` y `/admin/maestros` | La suma de prorrateos de las unidades cierra en 100; sin eso el reparto de gastos comunes no cuadra |
 | 1.3 | Cargar los maestros que consumen personas y finanzas: AFP, previsiones de salud, bancos, feriados, condiciones especiales | `/admin/maestros` | Cada maestro tiene sus registros y sus códigos; nada de listas vacías que después fallen en un select |
 | 1.4 | Cargar el **padrón de personas**: RUT validado, nombres, email, teléfono | `/comunidad/personas` (carga masiva por CSV) | Una persona no se duplica por RUT; el listado muestra el total del servidor, no el de la página |
 | 1.5 | Cargar los **vínculos**: quién es propietario o arrendatario de qué unidad y desde cuándo | `/comunidad/personas` → vínculo | Un vínculo con fecha de término deja de dar derechos; el propietario vigente es el que responde ante la unidad |
 | 1.6 | Registrar la **directiva**: período y cargos de cada miembro | `/comunidad/directiva` | El período vigente es uno solo; sin directiva no hay acuerdo de comité posible (y sin acuerdo no hay corte de servicios ni convenio) |
 | 1.7 | Crear las **cuentas de acceso** y asignar el rol de cada una | `/admin/usuarios` (**Sistema → Cuentas y acceso**) | Cada alta emite su invitación y la fila muestra su estado: `pendiente`, `vencida` o `usada`, con sus fechas. Reenviar vence el enlace anterior en el mismo acto. Un residente con rol de acceso `residente` ve su unidad y no la del vecino |
-| 1.8 | Cargar el **fondo de gasto común**, las partidas y el presupuesto del año | `/finanzas` | El presupuesto requiere acuerdo aprobado; la emisión del mes se contrasta contra él y avisa si lo excede, sin bloquear |
-| 1.9 | **Emitir** el gasto común del mes y generar los avisos de cobro | `/finanzas` | El aviso es un documento con folio, congelado: lo que se emite no cambia después. Se descarga el PDF y se lee |
+| 1.8 | Cargar el **fondo de gasto común**, las partidas y el presupuesto del año | `/finanzas/gastos-comunes` y `/admin/gestion/presupuestos` | El presupuesto requiere acuerdo aprobado; la emisión del mes se contrasta contra él y avisa si lo excede, sin bloquear |
+| 1.9 | **Emitir** el gasto común del mes y generar los avisos de cobro | `/finanzas/gastos-comunes` → «Emisión GC» | El aviso es un documento con folio, congelado: lo que se emite no cambia después. Se descarga el PDF y se lee |
 | 1.10 | Registrar **pagos** y ver la morosidad | `/finanzas/pagos` | Lo pagado baja la deuda; lo vencido aparece como moroso; la suma de las cuotas de un convenio cierra al centavo |
-| 1.11 | Cargar **egresos** e ingresos del período | `/finanzas` | La reportería muestra la salud de caja con esos movimientos |
+| 1.11 | Cargar **egresos** e ingresos del período | `/finanzas/gastos-comunes` (pestañas Egresos e Ingresos) | La reportería muestra la salud de caja con esos movimientos |
 
 **Lo que hay que mirar con lupa en esta fase**, porque es donde se rompe en silencio:
 
