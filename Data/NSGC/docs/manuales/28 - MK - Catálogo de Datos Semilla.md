@@ -602,7 +602,7 @@ Patrones de id de portería: `vis-<AAAA-MM-DD>-NN`, `enc-<AAAA-MM-DD>-NN`. La fe
 | **Generador** | `npm run set2:csv` (`scripts/generar-set2-carga.ts`) escribe los siete archivos en `k0mp4ss_fe/apps/web/data/set2-carga/` (versionados). |
 | **Complementos** | `npm run set2:complementos` (`scripts/seed-set2-complementos.ts`) corre **después** de la carga: ficha laboral del personal, nóminas en borrador y cargos de la directiva (la planilla de personas sólo lleva roles), y enlaza las cuentas TEST con su ficha. |
 | **Guardián** | `test/set2-carga.test.ts` (13 casos): escenario pedido, cada fila pasa la validación real del importador y los CSV versionados coinciden byte a byte con el generador. |
-| **Documentación operativa** | `odd/pruebas-manuales/00-LEEME.md` (guía local, no versionada: orden de carga, conteos y trampas). |
+| **Documentación operativa** | Manual **44** (checklist del administrador, versionado) y `odd/pruebas-manuales/00-LEEME.md` (guía local: orden, conteos y trampas). |
 
 | Archivo | Filas | Contenido |
 |---------|-------|-----------|
