@@ -23,13 +23,16 @@ k0mp4ss_fe/apps/web/data/
 ├── finanzas/
 │   ├── tipos-infraccion.ts        ← Seed del Catálogo de Faltas (IN, Sesión 3)
 │   └── punto-cero-2324.json       ← Fixture histórico 2023-2024 (P2): fondo Cuenta Corriente + 182 egresos +44 ingresos +24 saldos CC (fuente INGvsEGR.xlsx, 4+1 con monto 0 filtrados)
-└── inventario/
-    └── estructura.ts              ← Tipos de unidad, sectores y unidades (incluye plazas u-E-*)
+├── inventario/
+│   └── estructura.ts              ← Tipos de unidad, sectores y unidades (incluye plazas u-E-*)
+└── set2-carga/                    ← Las 7 planillas del Set 2 de carga (escenario ficticio completo; ver sección 17)
 ```
 
 > **⚠️ Desde ST**, casi todo vive en el store `compass-store` (`lib/store.ts`) con migraciones versionadas. Las colecciones PI/AD/GD (Sesión 1) nacen **vacías por diseño** dentro del store — ver sección 5. Las colecciones CO/GE (Sesión 2) siguen el mismo patrón; la excepción es `plantillasCO`, que se **siembra** desde `data/comunidad/plantillas-co.ts` — ver sección 6. En la Sesión 3 el patrón se repite para **IR/IN/MT**: `tiposInfraccionIN` se siembra desde `data/finanzas/tipos-infraccion.ts`; `activosIR`, `solicitudesInsumoIR`, `entregasEPP`, `infraccionesIN`, `trabajosMT` y `proyectosMT` nacen vacías — ver sección 7. En la **Sesión 4** lo hace **RA/CV**: `plantillasCV` se siembra desde `data/comunidad/plantillas-cv.ts`; `elementosRA`, `reservasRA` y `avisosCV` nacen vacías — ver sección 8. En la **Sesión 5** llega **FI**: `fondosFI` se siembra inline desde el propio store (3 fondos NSGC); `egresosFI`, `emisionesGC` y `cobrosFI` nacen vacías — ver sección 9. **P2 Punto Cero** añade `punto-cero-2324.json` (fixture versionado) y migra 4º fondo + 182 egresos +44 ingresos vía v27 idempotente.
 
 > **⚠️ Ojo con el dataset de demo**: `scripts/seed-demo-consistente.ts` **no vive en `data/`** — siembra la base con la comunidad de demostración (80 deptos, 4 locales, 100 estacionamientos, 73 dueños, finanzas y portería del día). Sus conteos y patrones de id están en la **sección 15** al final, y no coinciden con los dumps de `data/` porque son datasets distintos.
+>
+> **⚠️ El Set 2 de carga es un tercer dataset**, con sus planillas versionadas dentro de `data/`: `scripts/set2-escenario.ts` genera las siete planillas de `k0mp4ss_fe/apps/web/data/set2-carga/` (80 deptos, 4 locales, **73** estacionamientos, 73 dueños, personal de servicio y finanzas de 2026-06 a 2026-11). Sus conteos están en la **sección 17**.
 
 ---
 
@@ -586,3 +589,38 @@ Patrones de id de portería: `vis-<AAAA-MM-DD>-NN`, `enc-<AAAA-MM-DD>-NN`. La fe
 
 *Última actualización: 07 de Noviembre 2026 — sección 16 completada: el cuarto PDF de `public/archivo-documentos/` no lo referencia ninguna fila y la retirada de la pestaña «Biblioteca» ya ocurrió*
 *Anterior: 06 de Noviembre 2026 — sección 16: semilla del archivo de documentos de la comunidad (3 legales + 1 circular comunitaria)*
+
+### 17. Set 2 de carga — escenario ficticio en siete planillas (03/12/2026)
+
+> Este dataset **no** se siembra con `seed-db-from-data`: entra por la pantalla
+> `/admin/carga-inicial` (los siete CSV de `k0mp4ss_fe/apps/web/data/set2-carga/`). Es el juego de datos con el
+> que se hacen las pruebas manuales del sistema en Set 2.
+
+| Campo | Detalle |
+|-------|---------|
+| **Fuente única** | `k0mp4ss_fe/apps/web/scripts/set2-escenario.ts` — define unidades, personas, vínculos, movimientos, saldos, pagos y personal. No toca la base ni el disco. |
+| **Generador** | `npm run set2:csv` (`scripts/generar-set2-carga.ts`) escribe los siete archivos en `k0mp4ss_fe/apps/web/data/set2-carga/` (versionados). |
+| **Complementos** | `npm run set2:complementos` (`scripts/seed-set2-complementos.ts`) corre **después** de la carga: ficha laboral del personal, nóminas en borrador y cargos de la directiva (la planilla de personas sólo lleva roles), y enlaza las cuentas TEST con su ficha. |
+| **Guardián** | `test/set2-carga.test.ts` (13 casos): escenario pedido, cada fila pasa la validación real del importador y los CSV versionados coinciden byte a byte con el generador. |
+| **Documentación operativa** | `odd/pruebas-manuales/00-LEEME.md` (guía local, no versionada: orden de carga, conteos y trampas). |
+
+| Archivo | Filas | Contenido |
+|---------|-------|-----------|
+| `01-estructura.csv` | 157 | 80 departamentos (5 edificios × 4 pisos × 4 deptos), 4 locales en un mismo sector, 73 estacionamientos privados. Prorrateo = metraje / metraje total. |
+| `02-personas.csv` | 115 | 73 dueños, 33 arrendatarios, 4 ocupantes y 5 personas de servicio. RUT válidos por construcción, únicos. |
+| `03-vinculos.csv` | 198 | 157 propietarios (uno por unidad), 33 arrendatarios, 4 copropietarios y 4 ocupantes. |
+| `04-egresos.csv` | 57 | Gastos 2026-06 a 2026-11: mantención, servicios básicos, aseo, jardinería, seguros y amenities, imputados a los tres fondos. |
+| `05-ingresos.csv` | 25 | Recaudación, arriendos, multas, intereses y un reembolso del seguro. |
+| `06-saldos.csv` | 28 | Deuda de apertura al 2026-10-15 (24 deptos, 2 locales, 2 estacionamientos). Crea un `CobroFI` por unidad. |
+| `07-pagos-historicos.csv` | 16 | Pagos de octubre de 2026 que se anexan al cobro de saldo de apertura. La mitad paga completo; el resto abona una parte. |
+
+**Personal de servicio** (ficha laboral y nómina fuera de las planillas): administrador de la
+comunidad, nochero de domingo (jornada de 8 h, part-time, con salario) y tres conserjes (turno
+mañana, tarde y noche). Las nóminas quedan en **borrador** para 2026-09, 2026-10 y 2026-11.
+
+**Reparto de la estructura**: los 73 estacionamientos son privados y se asignan uno por dueño; los
+4 locales son dos operados por su dueño, uno en venta y uno arrendado. Los departamentos cubren
+dueño residente, arriendo (con cuatro arrendatarios que pueden ver finanzas), vacante, en venta y en
+mantención, más cuatro unidades con copropietario y cuatro con ocupante.
+
+*Última actualización: 03 de Diciembre 2026 — sección 17: escenario de Set 2 de carga con sus siete planillas, personal de servicio y guardián*

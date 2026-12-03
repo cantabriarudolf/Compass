@@ -17,8 +17,8 @@ Hay **siete bloques** y se cargan en este orden, porque cada uno necesita al ant
    sistema rechaza fila por fila con el motivo — no hay vuelta que darle.
 4. **Egresos**: los gastos históricos de la comunidad, un documento por fila.
 5. **Ingresos**: los ingresos históricos a los fondos, con el mismo formato que los egresos.
-6. **Pagos históricos**: lo que cada unidad ya pagó, comprobante por comprobante. Va después del
-   gasto común del período: se anexa a los pagos de ese cobro y **no crea** cobros ni asientos.
+6. **Pagos históricos**: lo que cada unidad ya pagó, comprobante por comprobante. Va después de que
+   exista el cobro del período: se anexa a los pagos de ese cobro y **no crea** cobros ni asientos.
 7. **Saldos de apertura**: la deuda anterior de cada unidad al día de corte. Va **al final**: crea
    un cobro por unidad imputado al fondo de gasto común activo y **rechaza la importación entera**
    si ya hay una emisión de gastos comunes del período del corte o de uno anterior — si no, el mes
@@ -161,9 +161,12 @@ El **detalle** de lo que cada unidad ya pagó, comprobante por comprobante. La p
 
 Cada fila se anexa a los **pagos del cobro de ese período**, el de gasto común cuando la unidad
 tiene más de uno. El pago histórico **no crea un cobro ni un asiento**: si la unidad no tiene cobro
-en ese período, la fila falla con el motivo y hay que emitir el gasto común primero. Es
-**idempotente** por unidad + fecha + monto + medio dentro de la comunidad: reimportar el mismo
-archivo no duplica, cada fila vuelve como «Sin cambios».
+en ese período, la fila falla con el motivo y hay que emitir el gasto común primero. En una
+comunidad que se carga desde cero también sirve el cobro que crea el **saldo de apertura** del
+bloque 7: en ese caso hay que cargar los saldos **antes** de los pagos (el importador prefiere el
+cobro de gasto común cuando existen los dos). Es **idempotente** por unidad + fecha + monto + medio
+dentro de la comunidad: reimportar el mismo archivo no duplica, cada fila vuelve como «Sin
+cambios».
 
 ### Bloque Saldos de apertura (3 columnas)
 
