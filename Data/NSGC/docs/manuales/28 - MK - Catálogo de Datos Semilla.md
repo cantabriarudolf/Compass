@@ -614,6 +614,15 @@ Patrones de id de portería: `vis-<AAAA-MM-DD>-NN`, `enc-<AAAA-MM-DD>-NN`. La fe
 | `06-saldos.csv` | 28 | Deuda de apertura al 2026-10-15 (24 deptos, 2 locales, 2 estacionamientos). Crea un `CobroFI` por unidad. |
 | `07-pagos-historicos.csv` | 16 | Pagos de octubre de 2026 que se anexan al cobro de saldo de apertura. La mitad paga completo; el resto abona una parte. |
 
+**Cómo se carga en Set 2** (después de `wipe` + `seed`, con el cliente de Prisma de Postgres):
+
+1. `/admin/carga-inicial` → subir las siete planillas en el orden `01` → `07`. Los pagos históricos
+   van después de los saldos de apertura porque el cobro al que se anexan es el que crea el saldo
+   (una base limpia no tiene emisión de gasto común: la emisión exige versión del reglamento).
+2. `npm run set2:complementos` → ficha laboral, nóminas en borrador y cargos de directiva.
+3. Verificar los conteos de la tabla de arriba; el detalle operativo y las trampas están en
+   `odd/pruebas-manuales/00-LEEME.md` (guía local).
+
 **Personal de servicio** (ficha laboral y nómina fuera de las planillas): administrador de la
 comunidad, nochero de domingo (jornada de 8 h, part-time, con salario) y tres conserjes (turno
 mañana, tarde y noche). Las nóminas quedan en **borrador** para 2026-09, 2026-10 y 2026-11.
