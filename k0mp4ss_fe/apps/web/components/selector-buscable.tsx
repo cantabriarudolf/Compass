@@ -397,7 +397,7 @@ export function SelectorBuscable({
 
             {error ? (
               <p className="px-2 py-1.5 text-xs text-destructive">
-                No se pudo buscar. Intentá de nuevo.
+                No se pudo buscar. Inténtalo de nuevo.
               </p>
             ) : null}
 

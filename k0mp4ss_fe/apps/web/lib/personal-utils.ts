@@ -90,7 +90,7 @@ export function proximaFechaPreventiva(fechaVisita: string, periodicidadMeses: n
 // (NSGC §3 "Estado de Instalaciones: Checklist basado en la Jornada reportada").
 // Se snapshot-ean en cada cierre para no reescribir históricos.
 const PLANTILLAS_INSTALACIONES: Record<string, string[]> = {
-  "j-manana": ["Portería y accesos ordenados", "Iluminación perimetral operativa", "Basuras del día anterior retiradas", "Salas de uso común revisadas"],
+  "j-manana": ["Conserjería y accesos ordenados", "Iluminación perimetral operativa", "Basuras del día anterior retiradas", "Salas de uso común revisadas"],
   "j-tarde": ["Accesos y rejas cerradas correctamente", "Piscina/quinchos ordenados", "Estacionamientos de visita despejados"],
   "j-noche": ["Perímetro verificado con rondas", "Puertas de acceso aseguradas", "Iluminación nocturna operativa", "Registro de ronda al día"],
 }

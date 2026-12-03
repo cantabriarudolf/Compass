@@ -157,7 +157,7 @@ export function FormularioVinculoUnidad({
     // cuando la comunidad no la sembró deja el vínculo apuntando a la nada.
     if (rol === "propietario" && estadoOcupacionPropiedad.trim() === "") {
       nuevosErrores.estadoOcupacionPropiedad =
-        "Elegí el estado de ocupación de la propiedad: sale del maestro de la comunidad."
+        "Elige el estado de ocupación de la propiedad: sale del maestro de la comunidad."
     }
 
     setErrores(nuevosErrores)

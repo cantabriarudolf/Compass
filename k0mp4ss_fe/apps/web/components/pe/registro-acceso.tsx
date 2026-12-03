@@ -103,7 +103,8 @@ export function RegistroAcceso({
         <CardHeader>
           <CardTitle>¿A qué viene?</CardTitle>
           <CardDescription>
-            Elegí lo que la persona te dice en la puerta. Después el formulario se
+            
+            Elige lo que la persona te dice en la puerta. Después el formulario se
             adapta solo.
           </CardDescription>
         </CardHeader>

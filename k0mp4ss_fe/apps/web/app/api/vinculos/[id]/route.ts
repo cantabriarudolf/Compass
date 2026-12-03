@@ -66,7 +66,7 @@ export async function PUT(req: Request, ctx: CtxTipo): Promise<Response> {
     ) {
       return jsonError(
         400,
-        "Un vínculo no se re-apunta a otra persona ni a otra unidad: cerrá el actual con fecha de término y creá uno nuevo."
+        "Un vínculo no se re-apunta a otra persona ni a otra unidad: cierra el actual con fecha de término y crea uno nuevo."
       )
     }
     // SAFETY: existente es una fila Prisma (fechaFin: string | null) y el

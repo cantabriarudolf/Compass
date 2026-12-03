@@ -35,11 +35,11 @@ import { TIPOS_CERTIFICADO_CT, type TipoCertificadoCT } from "@/lib/schemas"
  */
 /** El rol está acotado y no tiene ningún vínculo vigente: no hay residencia que certificar. */
 export const MENSAJE_SIN_VINCULO =
-  "No registrás un vínculo vigente en esta comunidad: no hay residencia que certificar."
+  "No registras un vínculo vigente en esta comunidad: no hay residencia que certificar."
 
 /** El rol tiene más de un vínculo: el servidor no elige entre dos viviendas. */
 export const MENSAJE_ELEGIR_VINCULO =
-  "Tenés más de un vínculo vigente: elegí la unidad del certificado."
+  "Tienes más de un vínculo vigente: elige la unidad del certificado."
 
 export const RECURSO_DE_EMISION_POR_TIPO: Record<TipoCertificadoCT, string> = {
   residencia: "ct:residencia",

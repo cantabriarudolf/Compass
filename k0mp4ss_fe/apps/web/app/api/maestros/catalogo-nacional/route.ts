@@ -25,7 +25,7 @@ export async function POST(): Promise<Response> {
   const { scope } = resultado
 
   if (!puede(scope.rol, "crear", "mp:catalogo_nacional")) {
-    return jsonError(403, "No tenés permiso para asegurar los catálogos del país.")
+    return jsonError(403, "No tienes permiso para asegurar los catálogos del país.")
   }
 
   try {

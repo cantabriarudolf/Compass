@@ -58,7 +58,7 @@ export default async function CredencialCorreoPage() {
               La pantalla exige la clave <code className="font-mono">cf</code> con
               acción <code className="font-mono">ver</code>, que es la misma que
               valida la API al leer la credencial. Guardarla o rotarla y probar el
-              envío piden <code className="font-mono">editar</code>. Pedile a la
+              envío piden <code className="font-mono">editar</code>. Pídele a la
               administración que revise los permisos de tu membresía.
             </p>
           </CardContent>

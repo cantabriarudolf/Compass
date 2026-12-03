@@ -264,7 +264,7 @@ export async function POST(req: Request): Promise<Response> {
     ) {
       return jsonError(
         400,
-        "Un vínculo no se re-apunta: la persona y la unidad de un vínculo existente no se cambian. Cerrá el vínculo actual y creá uno nuevo, así queda el historial y el cierre automático del tramo anterior hace su trabajo."
+        "Un vínculo no se re-apunta: la persona y la unidad de un vínculo existente no se cambian. Cierra el vínculo actual y crea uno nuevo, así queda el historial y el cierre automático del tramo anterior hace su trabajo."
       )
     }
     // SAFETY: VinculoUnidadSchema ya validó el shape; el cast recupera la

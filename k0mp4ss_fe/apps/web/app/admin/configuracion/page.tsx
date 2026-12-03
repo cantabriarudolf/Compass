@@ -67,7 +67,7 @@ const AYUDA_NOMBRE_REMITENTE =
  * carga en vez de dejar que se busque una y otra vez en el formulario equivocado.
  */
 const AVISO_CREDENCIAL_EN_CONSOLA =
-  "La contraseña del buzón no se edita acá: se carga cifrada en la consola de la comunidad, junto con el servidor, el puerto y la casilla, y esa credencial se usa antes que la del entorno."
+  "La contraseña del buzón no se edita aquí: se carga cifrada en la consola de la comunidad, junto con el servidor, el puerto y la casilla, y esa credencial se usa antes que la del entorno."
 
 /**
  * Lo que se aplica en TODOS los envíos, tenga o no credencial la comunidad: el
@@ -94,7 +94,7 @@ const TITULO_RESPALDO_SERVIDOR =
   "Respaldo del servidor (sólo si la comunidad no cargó su credencial)"
 
 const FRASE_PRECEDENCIA_CREDENCIAL =
-  "Si la comunidad cargó su credencial, esa manda y estos datos no se usan. Si no la cargó, el sistema usa esto. La contraseña de la comunidad se carga allá, no acá."
+  "Si la comunidad cargó su credencial, esa manda y estos datos no se usan. Si no la cargó, el sistema usa esto. La contraseña de la comunidad se carga en esa consola, no aquí."
 
 export default function ConfiguracionPage() {
   const { config: configuracionRemota, error, updateConfig } = useConfiguracion()
@@ -334,7 +334,8 @@ export default function ConfiguracionPage() {
                   />
                 </div>
                 <p className="text-xs leading-relaxed text-muted-foreground md:col-span-2">
-                  El firmante de los papeles no se escribe acá: se deriva de la
+                  
+                  El firmante de los papeles no se escribe aquí: se deriva de la
                   cuenta con rol administrador que tiene ficha en el padrón, con
                   su nombre y su RUT. Se cambia desde Cuentas y Personas. Si la
                   comunidad no tiene administrador con ficha, los papeles no se

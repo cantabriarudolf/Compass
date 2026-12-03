@@ -167,7 +167,7 @@ export async function DELETE(req: Request, ctx: CtxTipo): Promise<Response> {
     if (usuarios > 0) {
       return jsonError(
         409,
-        `No se puede eliminar la persona: ${usuarios} usuario(s) tienen su ficha asignada. Quitá la ficha primero.`
+        `No se puede eliminar la persona: ${usuarios} usuario(s) tienen su ficha asignada. Quita la ficha primero.`
       )
     }
     await prisma.persona.delete({ where: { id } })

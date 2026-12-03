@@ -67,11 +67,11 @@ export interface VisitaRegistrada {
 }
 
 const MSG_NO_ENCONTRADA =
-  "La visita quedó registrada, pero la mantención vinculada no existe en esta comunidad: su próxima fecha no se reprogramó. Revisá el calendario preventivo."
+  "La visita quedó registrada, pero la mantención vinculada no existe en esta comunidad: su próxima fecha no se reprogramó. Revisa el calendario preventivo."
 const MSG_SIN_PERIODICIDAD =
-  "La visita quedó registrada, pero la mantención vinculada no tiene una periodicidad declarada: su próxima fecha no se reprogramó. Definí la periodicidad en el calendario preventivo."
+  "La visita quedó registrada, pero la mantención vinculada no tiene una periodicidad declarada: su próxima fecha no se reprogramó. Define la periodicidad en el calendario preventivo."
 const MSG_ERROR =
-  "La visita quedó registrada, pero no se pudo reprogramar la mantención vinculada. Revisá su próxima fecha a mano."
+  "La visita quedó registrada, pero no se pudo reprogramar la mantención vinculada. Revisa su próxima fecha a mano."
 
 /**
  * Avanza la `proximaFecha` de la mantención vinculada a la visita por su

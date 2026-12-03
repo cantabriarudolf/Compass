@@ -305,8 +305,9 @@ export function PanelReservas() {
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Reservas por autorizar</h1>
         <p className="text-sm text-muted-foreground">
-          Cada solicitud de un elemento que exige autorización espera acá. Autorizala
-          para confirmarla o rechazala indicando el motivo.
+          
+          Cada solicitud de un elemento que exige autorización espera aquí. Autorízala
+          para confirmarla o recházala indicando el motivo.
         </p>
       </div>
 
@@ -320,7 +321,7 @@ export function PanelReservas() {
             onSeleccionar={setSolicitante}
             buscar={buscarSolicitantes}
             placeholder="Nombre o RUT del solicitante…"
-            vacio="Ningún solicitante coincide. Revisá el nombre o el RUT."
+            vacio="Ningún solicitante coincide. Revisa el nombre o el RUT."
           />
           <SelectorBuscable
             etiqueta="Unidad"
@@ -329,7 +330,7 @@ export function PanelReservas() {
             onSeleccionar={setUnidad}
             buscar={buscarUnidadesPanel}
             placeholder="Número, etiqueta o rol SII de la unidad…"
-            vacio="Ninguna unidad coincide. Revisá el número o el rol SII."
+            vacio="Ninguna unidad coincide. Revisa el número o el rol SII."
           />
           {hayFiltro ? (
             <div className="sm:col-span-2">
@@ -382,7 +383,7 @@ export function PanelReservas() {
 
       {errorLista && !isLoading ? (
         <p role="alert" className="text-sm text-destructive">
-          No se pudieron cargar las solicitudes. Intentá de nuevo.
+          No se pudieron cargar las solicitudes. Inténtalo de nuevo.
         </p>
       ) : null}
 
@@ -393,8 +394,8 @@ export function PanelReservas() {
             <p className="text-sm font-medium">No hay reservas esperando autorización.</p>
             <p className="text-xs text-muted-foreground">
               {hayFiltro
-                ? "Ninguna solicitud coincide con este filtro. Probalo con otro solicitante o unidad."
-                : "Cuando alguien reserve un elemento que exige autorización, aparece acá."}
+                ? "Ninguna solicitud coincide con este filtro. Pruébalo con otro solicitante o unidad."
+                : "Cuando alguien reserve un elemento que exige autorización, aparece aquí."}
             </p>
           </CardContent>
         </Card>

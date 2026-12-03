@@ -58,7 +58,7 @@ export default async function PresupuestosPage() {
               <code className="font-mono">fi:gasto_comun</code> con acción{" "}
               <code className="font-mono">ver</code>, que es la misma que valida
               la API al leer el presupuesto de la comunidad. Registrar uno pide{" "}
-              <code className="font-mono">crear</code>. Pedile a la
+              <code className="font-mono">crear</code>. Pídele a la
               administración que revise los permisos de tu membresía.
             </p>
           </CardContent>

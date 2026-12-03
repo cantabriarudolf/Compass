@@ -177,9 +177,10 @@ export function EstadoCuentaResidente() {
           <IconReceipt className="size-7 text-primary" /> Mi Estado de Cuenta
         </h1>
         <p className="text-muted-foreground">
+          
           Lo que debes en tus unidades, período por período. Ves solo la deuda de
           las unidades donde tienes vínculo vigente: la de otro residente no
-          aparece acá.
+          aparece aquí.
         </p>
       </div>
 
@@ -221,8 +222,9 @@ export function EstadoCuentaResidente() {
         <CardContent className="p-0">
           {periodos.length === 0 ? (
             <p className="px-4 py-8 text-center text-sm text-muted-foreground">
+              
               No tienes cobros registrados en tus unidades. Cuando la
-              administración emita el gasto común de un período, aparece acá con
+              administración emita el gasto común de un período, aparece aquí con
               su saldo.
             </p>
           ) : (

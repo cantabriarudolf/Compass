@@ -601,7 +601,7 @@ export function VisitasPanel({
               // búsqueda de unidades tiene más de una página y antes solo se veía la primera.
               buscar={(q, contexto) => buscarUnidades(q, contexto)}
               placeholder="Número, etiqueta o rol SII…"
-              vacio="Ninguna unidad coincide. Revisá el número o el rol SII."
+              vacio="Ninguna unidad coincide. Revisa el número o el rol SII."
             />
             <SelectorBuscable
               etiqueta="Residente destino"
@@ -615,7 +615,7 @@ export function VisitasPanel({
               onSeleccionar={alElegirPersona}
               buscar={(q, contexto) => buscarPersonas(q, contexto)}
               placeholder="Nombre o RUT del residente…"
-              vacio="Ninguna persona coincide. Revisá el nombre o el RUT."
+              vacio="Ninguna persona coincide. Revisa el nombre o el RUT."
             />
           </div>
           <label className="flex items-center gap-2 text-sm">

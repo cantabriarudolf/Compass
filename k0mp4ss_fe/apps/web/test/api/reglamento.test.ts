@@ -52,7 +52,7 @@ const DOC_AJENO = "rl-doc-ajeno"
  * literales: son contrato de la API, no detalle de implementación.
  */
 const MENSAJE_SIN_DOCUMENTO =
-  "Falta el documento legal que respalda la versión: elegí uno del archivo de la comunidad."
+  "Falta el documento legal que respalda la versión: elige uno del archivo de la comunidad."
 const MENSAJE_DOCUMENTO_INEXISTENTE =
   "El documento indicado no existe en el archivo de esta comunidad."
 const MENSAJE_DOCUMENTO_NO_LEGAL =

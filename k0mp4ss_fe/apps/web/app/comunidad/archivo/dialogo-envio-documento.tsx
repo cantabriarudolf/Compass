@@ -171,7 +171,7 @@ export function DialogoEnvioDocumento({
     setError(null)
     setResultado(null)
     if (seleccionados.length === 0) {
-      setError("Elegí al menos un destinatario: sin destinatario no hay entrega.")
+      setError("Elige al menos un destinatario: sin destinatario no hay entrega.")
       return
     }
 

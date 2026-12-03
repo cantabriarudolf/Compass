@@ -282,7 +282,8 @@ export function PanelMantenciones() {
                 </Select>
                 {proveedores.length === 0 && (
                   <p className="text-xs text-muted-foreground">
-                    Sin proveedores registrados: cargá el catálogo en Operaciones →
+                    
+                    Sin proveedores registrados: carga el catálogo en Operaciones →
                     Proveedores y Servicios.
                   </p>
                 )}

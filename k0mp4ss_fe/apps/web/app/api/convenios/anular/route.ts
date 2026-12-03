@@ -156,7 +156,7 @@ export async function POST(req: Request): Promise<Response> {
       if (tomado.count === 0) throw new Error(CONVENIO_NO_DISPONIBLE)
 
       // Las cuotas impagas del convenio: las que el convenio NO cobró. La cuota
-      // 0 nació pagada al suscribir y una pagada no se toca (esa plata entró).
+      // 0 nació pagada al suscribir y una pagada no se toca (ese dinero entró).
       const impagas = await tx.cuotaConvenio.findMany({
         where: {
           convenioId: convenio.id,
@@ -209,7 +209,7 @@ export async function POST(req: Request): Promise<Response> {
           categoria: "FI",
           tipoAccion: "FI_CONVENIO_ANULADO",
           referenciaId: convenio.id,
-          descripcion: `Convenio ${convenio.id} anulado por ${scope.usuarioId} con el motivo: ${motivo}. Se anularon ${anuladas.count} cuota(s) impaga(s) sin borrarlas, con sus cargos marcados en el libro; las cuotas ya pagadas quedan pagadas (esa plata entró).`,
+          descripcion: `Convenio ${convenio.id} anulado por ${scope.usuarioId} con el motivo: ${motivo}. Se anularon ${anuladas.count} cuota(s) impaga(s) sin borrarlas, con sus cargos marcados en el libro; las cuotas ya pagadas quedan pagadas (ese dinero entró).`,
         },
         tx
       )

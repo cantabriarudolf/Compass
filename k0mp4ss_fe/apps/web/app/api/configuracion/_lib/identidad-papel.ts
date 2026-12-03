@@ -159,7 +159,7 @@ export async function identidadDelPapel(
       ok: false,
       response: jsonError(
         409,
-        "El papel no se puede emitir: la comunidad no tiene nombre registrado. Cargá el nombre real de la comunidad y volvé a intentar."
+        "El papel no se puede emitir: la comunidad no tiene nombre registrado. Carga el nombre real de la comunidad y vuelve a intentar."
       ),
     }
   }
@@ -169,7 +169,7 @@ export async function identidadDelPapel(
       ok: false,
       response: jsonError(
         409,
-        "El papel no se puede emitir: la comunidad no tiene administrador designado con ficha en el padrón. Asigná el rol administrador a la persona que administra, con su nombre y RUT, y volvé a intentar."
+        "El papel no se puede emitir: la comunidad no tiene administrador designado con ficha en el padrón. Asigna el rol administrador a la persona que administra, con su nombre y RUT, y vuelve a intentar."
       ),
     }
   }

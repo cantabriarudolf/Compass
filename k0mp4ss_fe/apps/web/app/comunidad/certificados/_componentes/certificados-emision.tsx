@@ -467,7 +467,7 @@ function CertificadosGestion({ tiposEmisibles }: CertificadosEmisionProps) {
     }
     const registro = r.registro
     if (!registro) {
-      setError("El servidor no devolvió el certificado emitido. Revisá el Historial de Emisión antes de reintentar.")
+      setError("El servidor no devolvió el certificado emitido. Revisa el Historial de Emisión antes de reintentar.")
       return
     }
     const descarga = await descargar(registro)
@@ -818,7 +818,7 @@ function CertificadosPropios() {
   const emitirYDescargar = async () => {
     setError(null); setOkMsg(null)
     if (!vinculo) {
-      setError("Elegí la unidad del certificado.")
+      setError("Elige la unidad del certificado.")
       return
     }
     // El resumen y el detalle salen de los datos que el SERVIDOR devolvió para SU
@@ -854,7 +854,7 @@ function CertificadosPropios() {
     }
     const registro = r.registro
     if (!registro) {
-      setError("El servidor no devolvió el certificado emitido. Revisá el Historial de Emisión antes de reintentar.")
+      setError("El servidor no devolvió el certificado emitido. Revisa el Historial de Emisión antes de reintentar.")
       return
     }
     const descarga = await descargarDesdeServidor(registro)
@@ -875,7 +875,7 @@ function CertificadosPropios() {
         <CardTitle className="text-base">Sin vínculo vigente</CardTitle>
         <CardDescription>
           {eVinculos ??
-            "No registrás un vínculo vigente con una unidad de esta comunidad, así que no hay residencia que certificar. Si te mudaste hace poco, pedile a la administración que registre tu vínculo."}
+            "No registras un vínculo vigente con una unidad de esta comunidad, así que no hay residencia que certificar. Si te mudaste hace poco, pídele a la administración que registre tu vínculo."}
         </CardDescription>
       </CardHeader>
     </Card>
@@ -902,7 +902,8 @@ function CertificadosPropios() {
               </SelectContent>
             </Select>
             <p className="text-xs text-muted-foreground">
-              Sólo aparecen tus vínculos vigentes: tenés más de uno y el certificado acredita uno.
+              
+              Sólo aparecen tus vínculos vigentes: tienes más de uno y el certificado acredita uno.
             </p>
           </div>
         )}

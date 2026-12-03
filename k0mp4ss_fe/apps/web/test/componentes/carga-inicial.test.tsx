@@ -309,7 +309,7 @@ describe("pantalla Carga inicial", () => {
       /estructura → personas → vínculos → egresos e ingresos → saldos de apertura/i
     )
     expect(orden).toHaveTextContent(
-      /emití el gasto común del período antes de subir los pagos históricos/i
+      /emite el gasto común del período antes de subir los pagos históricos/i
     )
     expect(document.body).not.toHaveTextContent(/orden recomendado/i)
   })

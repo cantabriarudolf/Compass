@@ -150,8 +150,8 @@ export default function PautaMigracionPage() {
         <p>
           El motivo es concreto: un pago que entra en medio deja el saldo de apertura desactualizado
           por ese monto, y nadie lo descubre hasta que el vecino reclama. La vida del edificio
-          (visitas, encomiendas, reservas) puede seguir; lo que se congela es <strong>plata y
-          padrón</strong>.
+          (visitas, encomiendas, reservas) puede seguir; lo que se congelan son <strong>las finanzas
+          y el padrón</strong>.
         </p>
       </Bloque>
 

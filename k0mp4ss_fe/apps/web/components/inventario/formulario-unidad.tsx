@@ -169,7 +169,8 @@ function FormularioUnidadContent({ unidad, macroSectorId, microSectorId, onSave,
                   No hay sectores creados todavía.
                 </p>
                 <p className="text-[10px] text-muted-foreground">
-                  Las categorías de Maestros Administrativos (Torre, Piso…) definen los tipos de Macro y Micro Sectores que se pueden crear. Cerrá este diálogo y usá el botón Nuevo Macro-Sector.
+                  
+                  Las categorías de Maestros Administrativos (Torre, Piso…) definen los tipos de Macro y Micro Sectores que se pueden crear. Cierra este diálogo y usa el botón Nuevo Macro-Sector.
                 </p>
               </div>
             ) : (
@@ -195,7 +196,8 @@ function FormularioUnidadContent({ unidad, macroSectorId, microSectorId, onSave,
             </Select>
             {macroId && microsFiltrados.length === 0 && (
               <p className="text-[10px] text-destructive font-medium">
-                Este sector no tiene sub-sectores. Cerrá el formulario y usá el botón + junto a Sub-Sectores para crear uno.
+                
+                Este sector no tiene sub-sectores. Cierra el formulario y usa el botón + junto a Sub-Sectores para crear uno.
               </p>
             )}
           </div>

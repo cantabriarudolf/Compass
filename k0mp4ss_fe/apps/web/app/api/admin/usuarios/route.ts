@@ -467,7 +467,7 @@ export async function PATCH(request: NextRequest) {
         return NextResponse.json(
           {
             error:
-              "Un rol operativo necesita ficha de persona: sin ella el alcance por fila le niega todo. Asigná la persona antes del rol.",
+              "Un rol operativo necesita ficha de persona: sin ella el alcance por fila le niega todo. Asigna la persona antes del rol.",
           },
           { status: 400 }
         )

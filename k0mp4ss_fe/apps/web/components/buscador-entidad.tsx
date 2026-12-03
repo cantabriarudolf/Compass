@@ -349,7 +349,7 @@ export function BuscadorEntidad<Fila>({
             </div>
 
             {error ? (
-              <p className="px-2 py-1.5 text-xs text-destructive">No se pudo buscar. Intentá de nuevo.</p>
+              <p className="px-2 py-1.5 text-xs text-destructive">No se pudo buscar. Inténtalo de nuevo.</p>
             ) : null}
 
             {mostrarVacio ? (

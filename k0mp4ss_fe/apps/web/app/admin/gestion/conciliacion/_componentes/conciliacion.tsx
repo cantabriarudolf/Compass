@@ -174,7 +174,7 @@ async function leerJson(url: string, init?: RequestInit): Promise<RespuestaLeida
       ok: false,
       cuerpo: null,
       mensaje:
-        "No se pudo contactar al servidor. Revisá la conexión e intentá de nuevo.",
+        "No se pudo contactar al servidor. Revisa la conexión e inténtalo de nuevo.",
       respondio: false,
     }
   }
@@ -481,10 +481,11 @@ export function ConsolaConciliacion({
           bancaria
         </h1>
         <p className="text-muted-foreground">
+          
           La cartola que exporta el banco se importa y el servidor enlaza cada
           movimiento con lo que ya está registrado; lo que no puede enlazar con
           certeza queda en la cola para que lo resuelva una persona (Ley 21.442
-          art. 24: las cuentas se llevan debidamente conciliadas). Acá no se
+          art. 24: las cuentas se llevan debidamente conciliadas). Aquí no se
           parsea ni se concilia nada: el veredicto es del servidor.
         </p>
       </div>
@@ -630,9 +631,10 @@ export function ConsolaConciliacion({
               : `Cola de no conciliados (${cola.length})`}
           </CardTitle>
           <CardDescription className="text-xs leading-relaxed">
+            
             Los movimientos que la regla no pudo enlazar con certeza: dos
             candidatos con el mismo monto, un cargo sin egreso registrado o una
-            transferencia sin referencia. Escribí la referencia con la que se
+            transferencia sin referencia. Escribe la referencia con la que se
             resuelve —un folio, el id de un egreso o el dato que el banco no
             trajo— y el enlace queda con autor y fecha.
           </CardDescription>

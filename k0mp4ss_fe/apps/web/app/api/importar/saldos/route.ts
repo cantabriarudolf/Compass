@@ -81,7 +81,7 @@ export async function POST(req: Request): Promise<Response> {
     // literal (candado de mensajes de error: nada de interpolar en `error`).
     return jsonError(
       400,
-      "El archivo CSV no se pudo leer: revisá los encabezados y el separador.",
+      "El archivo CSV no se pudo leer: revisa los encabezados y el separador.",
       { detalle: e instanceof Error ? e.message : "" }
     )
   }
@@ -118,7 +118,7 @@ export async function POST(req: Request): Promise<Response> {
     if (bloqueada) {
       return jsonError(
         400,
-        "La importación no se ejecutó: el archivo tiene filas con error. Corregí el archivo y volvé a correr la vista previa hasta que quede sin errores; no se escribió nada.",
+        "La importación no se ejecutó: el archivo tiene filas con error. Corrige el archivo y vuelve a correr la vista previa hasta que quede sin errores; no se escribió nada.",
         { reporte }
       )
     }

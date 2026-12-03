@@ -281,7 +281,7 @@ export function ConsolaUsuarios() {
       // copiado: el enlace sigue a la vista para copiarlo a mano.
       setCopiado(false)
       setErrorCopia(
-        "No se pudo copiar automáticamente: seleccioná el enlace y copialo a mano."
+        "No se pudo copiar automáticamente: selecciona el enlace y cópialo a mano."
       )
     }
   }
@@ -371,8 +371,9 @@ export function ConsolaUsuarios() {
           persona define su contraseña al abrir el enlace, y la administración
           nunca la conoce.{" "}
           <span className="font-medium text-foreground">
+            
             El correo de bienvenida sale con la invitación. Si no pudo salir, la
-            fila de la cuenta dice por qué y el enlace sigue acá para entregarlo
+            fila de la cuenta dice por qué y el enlace sigue aquí para entregarlo
             a mano.
           </span>
         </p>
@@ -426,7 +427,7 @@ export function ConsolaUsuarios() {
               />
             </div>
             <p className="text-xs text-foreground">
-              <span className="font-medium">No se vuelve a mostrar.</span> Si cerrás
+              <span className="font-medium">No se vuelve a mostrar.</span> Si cierras
               este aviso sin copiarlo, el enlace se perdió y la única salida es
               reenviar la invitación, que vence el anterior.
             </p>
@@ -500,7 +501,7 @@ export function ConsolaUsuarios() {
                 >
                   <SelectValue
                     placeholder={
-                      cargandoPersonas ? "Cargando el padrón…" : "Elegí una persona"
+                      cargandoPersonas ? "Cargando el padrón…" : "Elige una persona"
                     }
                   />
                 </SelectTrigger>
@@ -533,7 +534,7 @@ export function ConsolaUsuarios() {
                   aria-label="Rol de acceso"
                   className="w-full"
                 >
-                  <SelectValue placeholder="Elegí el rol de acceso" />
+                  <SelectValue placeholder="Elige el rol de acceso" />
                 </SelectTrigger>
                 <SelectContent>
                   {ROLES.map((opcion) => (

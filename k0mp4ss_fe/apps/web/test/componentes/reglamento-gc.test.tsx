@@ -255,7 +255,7 @@ describe("ReglamentoGC — versión vigente y alta de versión", () => {
     expect(within(tabla).getByText("Activo")).toBeTruthy()
 
     // El párrafo explica por qué importa.
-    expect(screen.getByText(/los números del mes salen de acá/i)).toBeTruthy()
+    expect(screen.getByText(/los números del mes salen de aquí/i)).toBeTruthy()
     expect(screen.queryByText(/sin versión declarada/i)).toBeNull()
   })
 
@@ -540,7 +540,7 @@ describe("ReglamentoGC — versión vigente y alta de versión", () => {
     await user.click(screen.getByRole("button", { name: "Declarar versión" }))
 
     expect(
-      await screen.findByText(/elegí el documento legal que respalda la versión/i)
+      await screen.findByText(/elige el documento legal que respalda la versión/i)
     ).toBeTruthy()
     expect(peticiones.filter((p) => p.metodo === "POST")).toEqual([])
   })

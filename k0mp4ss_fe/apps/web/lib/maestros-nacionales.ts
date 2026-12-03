@@ -47,10 +47,10 @@ export type TipoNacional = (typeof CATALOGOS_NACIONALES)[number]
 
 /** Mensaje estándar del guard 403 sobre una fila nacional (PUT/DELETE). */
 export const MENSAJE_NACIONAL_PROTEGIDO =
-  "Es un catálogo nacional: podés ocultarlo o agregar una entrada propia, no editarlo."
+  "Es un catálogo nacional: puedes ocultarlo o agregar una entrada propia, no editarlo."
 /** Mensaje estándar del guard 403 de borrado sobre una fila nacional. */
 export const MENSAJE_NACIONAL_NO_BORRABLE =
-  "Es un catálogo nacional: podés ocultarlo o agregar una entrada propia, no borrarlo."
+  "Es un catálogo nacional: puedes ocultarlo o agregar una entrada propia, no borrarlo."
 
 /** Ids de la semilla por tipo: fuente única de verdad del catálogo nacional. */
 const IDS_NACIONALES = {

@@ -50,7 +50,7 @@ const TITULO_RESPALDO =
  * manda, el respaldo entra cuando no la hay, y la contraseña se carga en la consola.
  */
 const FRASE_PRECEDENCIA =
-  "Si la comunidad cargó su credencial, esa manda y estos datos no se usan. Si no la cargó, el sistema usa esto. La contraseña de la comunidad se carga allá, no acá."
+  "Si la comunidad cargó su credencial, esa manda y estos datos no se usan. Si no la cargó, el sistema usa esto. La contraseña de la comunidad se carga en esa consola, no aquí."
 
 /** El enlace que lleva a la consola de la comunidad desde la frase de precedencia. */
 const ENLACE_CONSOLA = "Ir a la consola de la comunidad"

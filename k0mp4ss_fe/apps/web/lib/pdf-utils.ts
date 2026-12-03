@@ -145,14 +145,14 @@ export interface IdentidadInstitucional {
  * mensaje para el mismo hecho.
  */
 export const MENSAJE_SIN_ADMINISTRADOR_DESIGNADO =
-  "El papel no se puede emitir: la comunidad no tiene administrador designado con ficha en el padrón. Asigná el rol administrador a la persona que administra, con su nombre y RUT, y volvé a intentar."
+  "El papel no se puede emitir: la comunidad no tiene administrador designado con ficha en el padrón. Asigna el rol administrador a la persona que administra, con su nombre y RUT, y vuelve a intentar."
 
 /**
  * Texto ÚNICO del otro fallo cerrado: sin nombre real no hay documento. El id
  * interno de la comunidad NUNCA se imprime como si fuera su nombre.
  */
 export const MENSAJE_COMUNIDAD_SIN_NOMBRE =
-  "El papel no se puede emitir: la comunidad no tiene nombre registrado. Cargá el nombre real de la comunidad y volvé a intentar."
+  "El papel no se puede emitir: la comunidad no tiene nombre registrado. Carga el nombre real de la comunidad y vuelve a intentar."
 
 /**
  * El bloque impreso a partir de la configuración que sirve `GET /api/configuracion`.
