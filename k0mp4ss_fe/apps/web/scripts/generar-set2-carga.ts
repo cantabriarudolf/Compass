@@ -15,7 +15,7 @@
  * No toca la base ni requiere conexión: sólo valida el escenario y escribe.
  */
 /* global process, console */
-import { mkdirSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, writeFileSync } from "node:fs"
 import { dirname, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import {
@@ -59,8 +59,22 @@ function main(): void {
     writeFileSync(resolve(salida, archivo), csvs[archivo], "utf8")
   }
 
+  // Copia de trabajo junto a la guía operativa local (`odd/` no se versiona).
+  // Si la carpeta no existe (por ejemplo en CI), no se crea.
+  const copiaLocal = resolve(RAIZ_REPO, "odd/pruebas-manuales")
+  let copiaEscrita = false
+  if (existsSync(copiaLocal)) {
+    for (const archivo of ORDEN) {
+      writeFileSync(resolve(copiaLocal, archivo), csvs[archivo], "utf8")
+    }
+    copiaEscrita = true
+  }
+
   const resumen = resumenDelEscenario()
   console.log(`[set2-carga] 7 planillas escritas en ${salida}`)
+  if (copiaEscrita) {
+    console.log(`[set2-carga] copia de trabajo actualizada en ${resolve(RAIZ_REPO, "odd/pruebas-manuales")}`)
+  }
   console.table(resumen)
   console.log(
     "[set2-carga] siguiente paso: subirlas en /admin/carga-inicial en el orden 01→07 y después correr `npm run set2:complementos`.",
