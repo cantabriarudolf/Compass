@@ -931,6 +931,26 @@ const DECLARACIONES: readonly Declaracion[] = [
     motivo:
       "el texto lo redacta un helper de `lib/**` y la ruta sólo le pone el status y el `extra`; los mensajes de `lib/**` que interpolan están declarados en este mismo archivo, y ninguno describe una fila que el que pide no pueda ver.",
   },
+  // app/api/importar/personal/route.ts
+  {
+    archivo: "app/api/importar/personal/route.ts",
+    mensaje:
+      "e instanceof Error ? e.message : \"El archivo CSV no se pudo leer.\"",
+    clase: "indirecto",
+    origen: "lib/**",
+    motivo:
+      "el texto lo redacta un helper de `lib/**` y la ruta sólo le pone el status y el `extra`; los mensajes de `lib/**` que interpolan están declarados en este mismo archivo, y ninguno describe una fila que el que pide no pueda ver.",
+  },
+  // app/api/importar/medidores/route.ts
+  {
+    archivo: "app/api/importar/medidores/route.ts",
+    mensaje:
+      "e instanceof Error ? e.message : \"El archivo CSV no se pudo leer.\"",
+    clase: "indirecto",
+    origen: "lib/**",
+    motivo:
+      "el texto lo redacta un helper de `lib/**` y la ruta sólo le pone el status y el `extra`; los mensajes de `lib/**` que interpolan están declarados en este mismo archivo, y ninguno describe una fila que el que pide no pueda ver.",
+  },
   // app/api/ir/solicitudes-insumo/[id]/entregar/route.ts
   {
     archivo: "app/api/ir/solicitudes-insumo/[id]/entregar/route.ts",
@@ -1206,6 +1226,23 @@ const DECLARACIONES: readonly Declaracion[] = [
     clase: "no-fila",
     motivo:
       "nombra el archivo de entorno que el operador debe revisar; no lee ninguna fila.",
+  },
+  // lib/importar/personal.ts
+  {
+    archivo: "lib/importar/personal.ts",
+    mensaje:
+      "`no existe la AFP «${}» en el catálogo del país; asegúralo en Maestros Administrativos.`",
+    clase: "no-fila",
+    motivo:
+      "nombra la AFP que la fila pidió y el catálogo que hay que revisar; no describe una fila ajena.",
+  },
+  {
+    archivo: "lib/importar/personal.ts",
+    mensaje:
+      "`no existe la previsión «${}» en el catálogo del país; asegúrala en Maestros Administrativos.`",
+    clase: "no-fila",
+    motivo:
+      "nombra la previsión que la fila pidió y el catálogo que hay que revisar; no describe una fila ajena.",
   },
   // lib/importar/personas.ts
   {
