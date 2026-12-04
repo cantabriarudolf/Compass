@@ -58,6 +58,7 @@ const fetchFalso = vi.fn()
 type FondoFalso = { id: string; nombre: string; tipo: string; activo: boolean }
 
 let fondosFalsos: FondoFalso[] = []
+let estadoFalso: Record<string, number> = {}
 
 /**
  * Instala el fetch falso antes de cada caso como fetch global. El hook
@@ -67,6 +68,7 @@ let fondosFalsos: FondoFalso[] = []
  */
 beforeEach(() => {
   fondosFalsos = []
+  estadoFalso = {}
   vi.stubGlobal(
     "fetch",
     (entrada: RequestInfo | URL, init?: RequestInit) => {
@@ -79,6 +81,9 @@ beforeEach(() => {
             total: fondosFalsos.length,
           })
         )
+      }
+      if (String(entrada).startsWith("/api/importar/estado")) {
+        return Promise.resolve(responderJson({ bloques: estadoFalso }))
       }
       return fetchFalso(entrada, init)
     }
@@ -135,6 +140,26 @@ describe("pantalla Carga inicial", () => {
       "/api/importar/saldos/plantilla",
       "/api/importar/vinculos/plantilla",
     ])
+  })
+
+  it("al volver a la pantalla muestra lo que ya está en la base por bloque", async () => {
+    estadoFalso = { estructura: 157, personas: 0, medidores: 84 }
+    renderizarConFondos()
+
+    const estructura = bloque("Estructura")
+    await waitFor(() => {
+      expect(estructura.getByTestId("estado-estructura")).toHaveTextContent(
+        /en la base: 157 unidades/i,
+      )
+    })
+    const personas = bloque("Personas")
+    expect(personas.getByTestId("estado-personas")).toHaveTextContent(
+      /en la base: 0 personas/i,
+    )
+    const medidores = bloque("Medidores")
+    expect(medidores.getByTestId("estado-medidores")).toHaveTextContent(
+      /en la base: 84 unidades con servicios/i,
+    )
   })
 
   it("arrastrar un CSV lo deja listo para la vista previa", async () => {

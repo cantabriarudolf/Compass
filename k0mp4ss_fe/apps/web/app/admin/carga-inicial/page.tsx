@@ -42,6 +42,7 @@ import {
   TableRow,
 } from "@workspace/ui/components/table"
 import { useFondosFI } from "@/lib/api/use-fondos-fi"
+import { useEstadoCarga } from "@/lib/api/use-estado-carga"
 import {
   IconAlertTriangle,
   IconBuildingSkyscraper,
@@ -379,10 +380,32 @@ function esCsv(archivo: File): boolean {
   return archivo.name.toLowerCase().endsWith(".csv") || archivo.type === "text/csv"
 }
 
+/** Cómo se nombra el conteo de cada bloque: «En la base: 157 unidades». */
+const ETIQUETA_CONTEO: Record<string, readonly [string, string]> = {
+  estructura: ["unidad", "unidades"],
+  medidores: ["unidad con servicios", "unidades con servicios"],
+  personas: ["persona", "personas"],
+  personal: ["ficha laboral", "fichas laborales"],
+  vinculos: ["vínculo vigente", "vínculos vigentes"],
+  egresos: ["egreso", "egresos"],
+  ingresos: ["ingreso", "ingresos"],
+  saldos: ["cobro de apertura", "cobros de apertura"],
+  "pagos-historicos": ["pago", "pagos"],
+}
+
 /** Un bloque del importador: plantilla + vista previa + import. */
-function BloqueImportador({ bloque }: { bloque: Bloque }) {
+function BloqueImportador({
+  bloque,
+  cargados,
+  alImportar,
+}: {
+  bloque: Bloque
+  cargados?: number
+  alImportar: () => void
+}) {
   const Icono = bloque.icono
   const router = useRouter()
+  const [sustantivo, plural] = ETIQUETA_CONTEO[bloque.slug] ?? ["registro", "registros"]
 
   const [archivo, setArchivo] = React.useState<File | null>(null)
   const [arrastrando, setArrastrando] = React.useState(false)
@@ -467,9 +490,9 @@ function BloqueImportador({ bloque }: { bloque: Bloque }) {
       setReporte(reporteRecibido)
       if (escritura) {
         setImportado(true)
-        // Los datos que el import acaba de escribir también pueden alimentar
-        // componentes server de esta página o de otra pestaña; refrescar el RSC
-        // actual es barato y evita otra foto vieja.
+        // El conteo de la tarjeta sale de la base: se vuelve a pedir sin esperar
+        // a que el usuario recargue. El refresh del RSC actualiza lo server.
+        alImportar()
         router.refresh()
       }
     } catch (e) {
@@ -494,9 +517,23 @@ function BloqueImportador({ bloque }: { bloque: Bloque }) {
     >
       <Card className="border-muted-foreground/10 shadow-none">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
+          <CardTitle className="flex flex-wrap items-center gap-2 text-base">
             <Icono className="size-5 text-primary" />
             {bloque.titulo}
+            {cargados !== undefined && (
+              <Badge
+                variant={cargados > 0 ? "outline" : "secondary"}
+                className={
+                  cargados > 0
+                    ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                    : undefined
+                }
+                data-testid={`estado-${bloque.slug}`}
+              >
+                {cargados > 0 && <IconCircleCheck className="mr-1 size-3" />}
+                En la base: {cargados} {cargados === 1 ? sustantivo : plural}
+              </Badge>
+            )}
           </CardTitle>
           <CardDescription>{bloque.descripcion}</CardDescription>
         </CardHeader>
@@ -524,9 +561,13 @@ function BloqueImportador({ bloque }: { bloque: Bloque }) {
                 data-plantilla={bloque.slug}
               >
                 <IconDownload className="size-4" />
-                Descargar plantilla
+                Descargar plantilla de ejemplo
               </a>
             </Button>
+            <p className="text-xs text-muted-foreground">
+              La plantilla trae 3 filas de ejemplo para ver el formato; no es tu
+              padrón. El archivo preparado del escenario se sube aparte.
+            </p>
           </div>
 
           <div className="space-y-3">
@@ -760,6 +801,8 @@ function BloqueImportador({ bloque }: { bloque: Bloque }) {
 }
 
 export default function CargaInicialPage() {
+  const { estado, refrescar } = useEstadoCarga()
+
   return (
     <div className="container mx-auto max-w-4xl space-y-6 p-4 md:p-6">
       <header className="space-y-2">
@@ -790,7 +833,12 @@ export default function CargaInicialPage() {
       <AvisoDatosComunidad />
       <div className="space-y-6">
         {BLOQUES.map((bloque) => (
-          <BloqueImportador key={bloque.slug} bloque={bloque} />
+          <BloqueImportador
+            key={bloque.slug}
+            bloque={bloque}
+            cargados={estado?.[bloque.slug]}
+            alImportar={() => void refrescar()}
+          />
         ))}
       </div>
     </div>

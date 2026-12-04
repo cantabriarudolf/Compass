@@ -1227,6 +1227,15 @@ const DECLARACIONES: readonly Declaracion[] = [
     motivo:
       "nombra el archivo de entorno que el operador debe revisar; no lee ninguna fila.",
   },
+  // lib/api/use-estado-carga.ts
+  {
+    archivo: "lib/api/use-estado-carga.ts",
+    mensaje:
+      "`No se pudo leer el estado de la carga (HTTP ${}).`",
+    clase: "no-fila",
+    motivo:
+      "muestra el status HTTP de una lectura de conteos; no describe una fila ni un dato personal.",
+  },
   // lib/importar/personal.ts
   {
     archivo: "lib/importar/personal.ts",
