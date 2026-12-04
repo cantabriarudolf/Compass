@@ -22,6 +22,7 @@
  * fallar.
  */
 import React from "react"
+import { useRouter } from "next/navigation"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -57,6 +58,7 @@ import {
   IconLink,
   IconWallet,
   IconBriefcase,
+  IconGauge,
 } from "@tabler/icons-react"
 
 type ResumenImportador = {
@@ -86,6 +88,13 @@ const BLOQUES = [
     descripcion:
       "Macro y micro sectores, y unidades (Rol SII, metraje, prorrateo, tipo y estado de ocupación).",
     icono: IconBuildingSkyscraper,
+  },
+  {
+    slug: "medidores",
+    titulo: "Medidores",
+    descripcion:
+      "Agua, luz y gas de cada unidad (Rol SII). Completa los servicios de una unidad que ya existe: este bloque no crea unidades. Cada servicio va con su cliente y su medidor; si falta uno, la fila falla. No borra los medidores que no trae.",
+    icono: IconGauge,
   },
   {
     slug: "personas",
@@ -362,11 +371,21 @@ function esReporte(valor: unknown): valor is ReporteImportador {
   return claves.every((k) => typeof r[k] === "number" && Number.isFinite(r[k]))
 }
 
+/** Tope de subida del CSV: el archivo viaja entero al route handler. */
+const TAMANO_MAXIMO_CSV = 10 * 1024 * 1024
+
+/** Extensiones/mimes que el importador acepta. */
+function esCsv(archivo: File): boolean {
+  return archivo.name.toLowerCase().endsWith(".csv") || archivo.type === "text/csv"
+}
+
 /** Un bloque del importador: plantilla + vista previa + import. */
 function BloqueImportador({ bloque }: { bloque: Bloque }) {
   const Icono = bloque.icono
+  const router = useRouter()
 
   const [archivo, setArchivo] = React.useState<File | null>(null)
+  const [arrastrando, setArrastrando] = React.useState(false)
   const [cargando, setCargando] = React.useState<"vista" | "importar" | null>(
     null
   )
@@ -378,15 +397,58 @@ function BloqueImportador({ bloque }: { bloque: Bloque }) {
   const vistaPreviaValida =
     reporte !== null && reporte.resumen.conError === 0 && reporte.resumen.validas > 0
 
-  function elegirArchivo(e: React.ChangeEvent<HTMLInputElement>) {
-    const seleccionado = e.target.files?.[0] ?? null
-    // Un archivo nuevo invalida la vista previa y la confirmación pendiente:
-    // nunca se puede importar un reporte de otro archivo.
+  /**
+   * Deja el archivo listo para la vista previa. Un archivo nuevo invalida la
+   * vista previa y la confirmación pendiente: nunca se puede importar el
+   * reporte de otro archivo.
+   */
+  function aplicarArchivo(seleccionado: File | null) {
     setArchivo(seleccionado)
     setReporte(null)
     setError(null)
     setConfirmando(false)
     setImportado(false)
+  }
+
+  function elegirArchivo(e: React.ChangeEvent<HTMLInputElement>) {
+    const seleccionado = e.target.files?.[0] ?? null
+    if (seleccionado && (!esCsv(seleccionado) || seleccionado.size > TAMANO_MAXIMO_CSV)) {
+      setArchivo(null)
+      setReporte(null)
+      setImportado(false)
+      setError(
+        !esCsv(seleccionado)
+          ? `«${seleccionado.name}» no es un CSV. Si es un .xlsx, guárdalo como CSV e inténtalo de nuevo.`
+          : `«${seleccionado.name}» supera el máximo de 10 MB. Divide la planilla o quita columnas que no uses.`,
+      )
+      return
+    }
+    aplicarArchivo(seleccionado)
+  }
+
+  function soltarArchivo(e: React.DragEvent<HTMLDivElement>) {
+    e.preventDefault()
+    setArrastrando(false)
+    if (cargando !== null) return
+    const seleccionado = e.dataTransfer.files?.[0] ?? null
+    if (!seleccionado) return
+    if (!esCsv(seleccionado)) {
+      setArchivo(null)
+      setReporte(null)
+      setImportado(false)
+      setError(
+        `«${seleccionado.name}» no es un CSV. Si es un .xlsx, guárdalo como CSV e inténtalo de nuevo.`,
+      )
+      return
+    }
+    if (seleccionado.size > TAMANO_MAXIMO_CSV) {
+      setArchivo(null)
+      setReporte(null)
+      setImportado(false)
+      setError(`«${seleccionado.name}» supera el máximo de 10 MB.`)
+      return
+    }
+    aplicarArchivo(seleccionado)
   }
 
   async function enviar(escritura: boolean) {
@@ -403,7 +465,13 @@ function BloqueImportador({ bloque }: { bloque: Bloque }) {
       )
       const reporteRecibido = await leerRespuesta(response)
       setReporte(reporteRecibido)
-      if (escritura) setImportado(true)
+      if (escritura) {
+        setImportado(true)
+        // Los datos que el import acaba de escribir también pueden alimentar
+        // componentes server de esta página o de otra pestaña; refrescar el RSC
+        // actual es barato y evita otra foto vieja.
+        router.refresh()
+      }
     } catch (e) {
       setReporte(null)
       setImportado(false)
@@ -462,13 +530,32 @@ function BloqueImportador({ bloque }: { bloque: Bloque }) {
           </div>
 
           <div className="space-y-3">
-            <div className="space-y-1.5">
+            <div
+              data-zona-arrastre={bloque.slug}
+              onDragOver={(e) => {
+                e.preventDefault()
+                if (cargando === null) setArrastrando(true)
+              }}
+              onDragLeave={(e) => {
+                if (e.currentTarget.contains(e.relatedTarget as Node | null)) return
+                setArrastrando(false)
+              }}
+              onDrop={soltarArchivo}
+              className={
+                arrastrando
+                  ? "space-y-1.5 rounded-lg border-2 border-dashed border-primary bg-primary/5 p-3"
+                  : "space-y-1.5 rounded-lg border-2 border-dashed border-muted-foreground/25 p-3"
+              }
+            >
               <label
                 htmlFor={`archivo-${bloque.slug}`}
                 className="text-sm font-medium"
               >
                 Archivo CSV de {bloque.titulo.toLowerCase()}
               </label>
+              <p className="text-xs text-muted-foreground">
+                Arrastra el CSV aquí o búscalo en tu equipo.
+              </p>
               <Input
                 id={`archivo-${bloque.slug}`}
                 type="file"
@@ -688,8 +775,9 @@ export default function CargaInicialPage() {
           <strong className="font-semibold text-foreground">
             Este no es un orden sugerido: es el orden que el sistema necesita.
           </strong>{" "}
-          Estructura → Personas → Vínculos → Egresos e Ingresos → Saldos de
-          apertura. Si subes un bloque antes que el suyo, todas sus filas fallan
+          Estructura → Medidores → Personas → Personal → Vínculos → Egresos e
+          Ingresos → Saldos de apertura. Si subes un bloque antes que el suyo,
+          todas sus filas fallan
           con el motivo y no se escribe nada. Y la secuencia financiera tiene un
           paso que no es de esta pantalla:{" "}
           <strong className="font-semibold text-foreground">

@@ -1,7 +1,7 @@
 /**
  * Set 2 de carga — guardián del escenario de datos ficticios.
  *
- * Las ocho planillas de `data/set2-carga/` no se editan a mano: las genera
+ * Las nueve planillas de `data/set2-carga/` no se editan a mano: las genera
  * `npm run set2:csv` desde `scripts/set2-escenario.ts`. Este test fija tres
  * cosas que, si se rompen, se descubren recién al subir las planillas a
  * `/admin/carga-inicial`:
@@ -45,11 +45,16 @@ import {
   validarFilasPersonal,
   type PersonaDelPadron,
 } from "@/lib/importar/personal"
+import {
+  ENCABEZADOS_MEDIDORES,
+  validarFilasMedidores,
+} from "@/lib/importar/medidores"
 import { claveDocumento } from "@/lib/rut"
 import {
   CANTIDADES,
   EGRESOS,
   INGRESOS,
+  MEDIDORES,
   PAGOS,
   PERSONAL,
   PERSONAS,
@@ -214,6 +219,17 @@ describe("Set 2 de carga — las planillas pasan la validación del importador",
     expect(validadas).toHaveLength(PERSONAS.length)
     const ruts = validadas.map((fila) => fila.datos?.rut)
     expect(new Set(ruts).size).toBe(ruts.length)
+  })
+
+  it("09-medidores: todas las filas son válidas y completan las unidades", () => {
+    const { parseado } = leerCsv("09-medidores.csv", ENCABEZADOS_MEDIDORES)
+    const validadas = validarFilasMedidores(parseado.filas, {
+      resolverUnidad: (rolSii) =>
+        unidadesPorRolSii.has(rolSii) ? { id: rolSii, rolSii, servicios: {} } : null,
+    })
+    expect(validadas.filter((fila) => fila.errores.length > 0)).toEqual([])
+    expect(validadas).toHaveLength(MEDIDORES.length)
+    expect(validadas).toHaveLength(84)
   })
 
   it("08-personal: todas las filas son válidas y el administrador es propietario", () => {

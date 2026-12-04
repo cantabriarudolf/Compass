@@ -76,6 +76,10 @@ const MATRIZ: Record<Rol, Record<string, Set<Accion>>> = {
     // diaria: el wildcard ya lo cubre, pero el granular deja la regla visible y le
     // da a las rutas una clave propia (la raíz `fi` las habría dejado heredadas).
     "fi:importar": new Set<Accion>(["crear"]),
+    // Carga masiva de medidores: acto de CARGA del inventario. El wildcard ya lo
+    // cubre; la clave granular deja la regla visible y evita que la raíz `mp`
+    // abra la importación a un rol que sólo tiene lectura del padrón.
+    "mp:importar": new Set<Accion>(["crear"]),
   },
   // Miembro del Comité: lectura financiera + auditoría; aprueba gastos; RE centro de mando lectura; CT historial lectura
   comite: {
@@ -113,6 +117,9 @@ const MATRIZ: Record<Rol, Record<string, Set<Accion>>> = {
     // al prefijo `mp` (que el comité tiene con ver/editar) y cualquier miembro podría
     // re-sembrar el catálogo global. El administrador lo alcanza por el wildcard.
     "mp:catalogo_nacional": new Set<Accion>([]),
+    // Carga masiva de medidores: es carga del inventario, no lectura del padrón.
+    // Vacío a propósito para cortar el fallback de prefijo de `mp`.
+    "mp:importar": new Set<Accion>([]),
     "re": new Set<Accion>(["ver"]),
     "re:centro_mando": new Set<Accion>(["ver"]),
     // SERIE-FASE2 §V4 (decisión del plan): el comité LEE los adelantos PL
@@ -218,6 +225,7 @@ const MATRIZ: Record<Rol, Record<string, Set<Accion>>> = {
   // Conserjería / Seguridad: bitácora, visitas, encomiendas, iniciar/cerrar turno, directorio, reporte diario PE, IR mantenimiento, lectura del calendario preventivo
   conserjeria: {
     "mp:propios": new Set<Accion>(["ver", "editar"]),
+    "mp:importar": new Set<Accion>([]),
     "pe": new Set<Accion>(["ver", "crear", "editar"]),
     "pe:bitacora": new Set<Accion>(["ver", "crear", "editar"]),
     // Encomiendas (decisión owner 2026-11-05): recibir y entregar un paquete es dejar
@@ -299,6 +307,7 @@ const MATRIZ: Record<Rol, Record<string, Set<Accion>>> = {
   // Propietario / Residente: estado cuenta propio, pago GC, reserva amenities, reclamos, votos, certificados propios, directorio, IR mantenimiento solo
   residente: {
     "mp:propios": new Set<Accion>(["ver", "editar"]),
+    "mp:importar": new Set<Accion>([]),
     // F34 · el residente emite SU certificado, y sólo el que la ley le deja.
     // La emisión dejó de ser un `ct` genérico: `POST /api/certificados-ct` despacha
     // por tipología a las claves finas. `ct` ver es la lectura (colección y detalle,
@@ -410,6 +419,7 @@ const MATRIZ: Record<Rol, Record<string, Set<Accion>>> = {
   // Personal de Mantención: lista tareas asignadas + reporte incidentes físicos, IR mantenimiento + interno
   mantencion: {
     "mp:propios": new Set<Accion>(["ver", "editar"]),
+    "mp:importar": new Set<Accion>([]),
     "mt": new Set<Accion>(["ver", "crear", "editar", "ejecutar"]),
     // Vacío a propósito (D1): mantención ya tiene `mt` completo (ver/crear/editar/
     // ejecutar), así que `mt:tarea` no agregaba nada. Set vacío = sin fallback.

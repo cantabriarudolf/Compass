@@ -10,10 +10,17 @@
  */
 import React from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { cleanup, render, screen, waitFor, within } from "@testing-library/react"
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { SWRConfig } from "swr"
 import CargaInicialPage from "@/app/admin/carga-inicial/page"
+
+// La pantalla usa `useRouter().refresh()` después de importar. Sin el mock, el
+// componente cliente no tiene router de App Router en jsdom.
+const { refreshFalso } = vi.hoisted(() => ({ refreshFalso: vi.fn() }))
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: refreshFalso }),
+}))
 
 /** El bloque <section> de la página lleva aria-label con el título. */
 function bloque(titulo: string) {
@@ -97,10 +104,11 @@ function renderizarConFondos(): ReturnType<typeof render> {
 }
 
 describe("pantalla Carga inicial", () => {
-  it("lista los ocho bloques con su botón de descarga apuntando a la ruta correcta", () => {
+  it("lista los nueve bloques con su botón de descarga apuntando a la ruta correcta", () => {
     render(<CargaInicialPage />)
 
     expect(screen.getByRole("region", { name: "Estructura" })).toBeTruthy()
+    expect(screen.getByRole("region", { name: "Medidores" })).toBeTruthy()
     expect(screen.getByRole("region", { name: "Personas" })).toBeTruthy()
     expect(screen.getByRole("region", { name: "Personal" })).toBeTruthy()
     expect(screen.getByRole("region", { name: "Vínculos" })).toBeTruthy()
@@ -108,7 +116,7 @@ describe("pantalla Carga inicial", () => {
     expect(screen.getByRole("region", { name: "Pagos históricos" })).toBeTruthy()
 
     const descargas = screen.getAllByRole("link", { name: /descargar plantilla/i })
-    expect(descargas.length).toBe(8)
+    expect(descargas.length).toBe(9)
     expect(
       descargas.map((d) => d.getAttribute("href")).sort()
     ).toEqual([
@@ -120,12 +128,56 @@ describe("pantalla Carga inicial", () => {
       "/api/importar/egresos/plantilla",
       "/api/importar/estructura/plantilla",
       "/api/importar/ingresos/plantilla",
+      "/api/importar/medidores/plantilla",
       "/api/importar/pagos-historicos/plantilla",
       "/api/importar/personal/plantilla",
       "/api/importar/personas/plantilla",
       "/api/importar/saldos/plantilla",
       "/api/importar/vinculos/plantilla",
     ])
+  })
+
+  it("arrastrar un CSV lo deja listo para la vista previa", async () => {
+    const user = userEvent.setup()
+    fetchFalso.mockResolvedValueOnce(
+      responderJson(
+        reporte([{ linea: 2, accion: "crear", errores: [] }], {
+          total: 1,
+          validas: 1,
+          conError: 0,
+          crear: 1,
+          actualizar: 0,
+          sinCambios: 0,
+        }),
+      ),
+    )
+    render(<CargaInicialPage />)
+
+    const zona = document.querySelector('[data-zona-arrastre="estructura"]') as HTMLElement
+    expect(zona).toBeTruthy()
+    fireEvent.dragOver(zona)
+    fireEvent.drop(zona, {
+      dataTransfer: { files: [archivoCsv("estructura.csv", "header\nfila")] },
+    })
+
+    const b = bloque("Estructura")
+    expect(b.getByText(/archivo seleccionado: estructura.csv/i)).toBeTruthy()
+    await user.click(b.getByRole("button", { name: /ver vista previa/i }))
+    await waitFor(() => {
+      expect(String(fetchFalso.mock.calls[0]?.[0])).toBe("/api/importar/estructura?dryRun=1")
+    })
+  })
+
+  it("arrastrar un archivo que no es CSV muestra el error y no llama a la API", () => {
+    render(<CargaInicialPage />)
+
+    const zona = document.querySelector('[data-zona-arrastre="estructura"]') as HTMLElement
+    fireEvent.drop(zona, {
+      dataTransfer: { files: [new File(["x"], "estructura.xlsx", { type: "application/vnd.ms-excel" })] },
+    })
+
+    expect(screen.getByText(/no es un CSV/i)).toBeTruthy()
+    expect(fetchFalso).not.toHaveBeenCalled()
   })
 
   it("vista previa con una fila con error: muestra el detalle y deshabilita Importar", async () => {
@@ -308,7 +360,7 @@ describe("pantalla Carga inicial", () => {
     expect(orden).toHaveTextContent(/este no es un orden sugerido/i)
     expect(orden).toHaveTextContent(/orden que el sistema necesita/i)
     expect(orden).toHaveTextContent(
-      /estructura → personas → vínculos → egresos e ingresos → saldos de apertura/i
+      /estructura → medidores → personas → personal → vínculos → egresos e ingresos → saldos de apertura/i
     )
     expect(orden).toHaveTextContent(
       /emite el gasto común del período antes de subir los pagos históricos/i

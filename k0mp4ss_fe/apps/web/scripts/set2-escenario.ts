@@ -388,6 +388,32 @@ export const UNIDADES: UnidadEscenario[] = (() => {
 
 export const unidadesPorRolSii = new Map(UNIDADES.map((u) => [u.rolSii, u]))
 
+/** Un medidor del escenario: la unidad ya existe; el bloque no crea unidades. */
+export interface MedidorEscenario {
+  rolSii: string
+  agua?: { cliente: string; medidor: string }
+  luz?: { cliente: string; medidor: string }
+}
+
+/**
+ * Medidores de las unidades habitables (80 deptos + 4 locales). Los
+ * estacionamientos no tienen suministro. Los deptos llevan agua y luz; los
+ * locales, sólo agua (el caso de una fila con un par y otro vacío).
+ */
+export const MEDIDORES: MedidorEscenario[] = UNIDADES.filter(
+  (unidad) => unidad.categoria !== "estacionamiento",
+).map((unidad) => {
+  const codigo = unidad.rolSii.replace(/[^0-9A-Za-z]/g, "")
+  const medidor: MedidorEscenario = {
+    rolSii: unidad.rolSii,
+    agua: { cliente: `C-AG-${codigo}`, medidor: `M-AG-${codigo}` },
+  }
+  if (unidad.categoria === "departamento") {
+    medidor.luz = { cliente: `C-LZ-${codigo}`, medidor: `M-LZ-${codigo}` }
+  }
+  return medidor
+})
+
 // ────────────────────────────────────────────────────────────────────────────
 // Dueños, arrendatarios, ocupantes y personal
 // ────────────────────────────────────────────────────────────────────────────
@@ -1002,6 +1028,7 @@ export type ArchivoCarga =
   | "06-saldos.csv"
   | "07-pagos-historicos.csv"
   | "08-personal.csv"
+  | "09-medidores.csv"
 
 export const ENCABEZADOS = {
   estructura: [
@@ -1021,6 +1048,15 @@ export const ENCABEZADOS = {
   ingresos: ["fecha", "monto", "descripcion", "categoria", "fondo"],
   saldos: ["unidad", "fecha_corte", "monto"],
   pagos: ["unidad", "fecha", "monto", "medio"],
+  medidores: [
+    "rol_sii",
+    "agua_cliente",
+    "agua_medidor",
+    "luz_cliente",
+    "luz_medidor",
+    "gas_cliente",
+    "gas_medidor",
+  ],
   personal: [
     "rut",
     "cargo",
@@ -1132,6 +1168,18 @@ export function csvsDelEscenario(): Record<ArchivoCarga, string> {
       })),
     ),
     "08-personal.csv": serializar(ENCABEZADOS.personal, PERSONAL.map(filaPersonal)),
+    "09-medidores.csv": serializar(
+      ENCABEZADOS.medidores,
+      MEDIDORES.map((medidor) => ({
+        rol_sii: medidor.rolSii,
+        agua_cliente: medidor.agua?.cliente ?? "",
+        agua_medidor: medidor.agua?.medidor ?? "",
+        luz_cliente: medidor.luz?.cliente ?? "",
+        luz_medidor: medidor.luz?.medidor ?? "",
+        gas_cliente: "",
+        gas_medidor: "",
+      })),
+    ),
   }
 }
 
@@ -1155,6 +1203,7 @@ export interface ResumenEscenario {
   vinculosArrendatario: number
   vinculosCopropietario: number
   vinculosOcupante: number
+  medidores: number
   egresos: number
   ingresos: number
   saldos: number
@@ -1180,6 +1229,7 @@ export function resumenDelEscenario(): ResumenEscenario {
     vinculosArrendatario: conteo("arrendatario"),
     vinculosCopropietario: conteo("copropietario"),
     vinculosOcupante: conteo("ocupante"),
+    medidores: MEDIDORES.length,
     egresos: EGRESOS.length,
     ingresos: INGRESOS.length,
     saldos: SALDOS.length,
@@ -1258,6 +1308,27 @@ export function verificarEscenario(): void {
     const propietarios = propietariosPorUnidad.get(unidad.rolSii) ?? 0
     if (propietarios !== 1) {
       problemas.push(`la unidad ${unidad.rolSii} tiene ${propietarios} propietarios vigentes (debe tener 1)`)
+    }
+  }
+
+  // Medidores: unidad existente, clave única y al menos un par completo.
+  const medidoresPorUnidad = new Set<string>()
+  for (const medidor of MEDIDORES) {
+    if (!unidadesPorRolSii.has(medidor.rolSii)) {
+      problemas.push(`medidor con unidad inexistente: ${medidor.rolSii}`)
+    }
+    if (medidoresPorUnidad.has(medidor.rolSii)) {
+      problemas.push(`medidor duplicado: ${medidor.rolSii}`)
+    }
+    medidoresPorUnidad.add(medidor.rolSii)
+    const pares = [medidor.agua, medidor.luz].filter(
+      (par): par is { cliente: string; medidor: string } => par !== undefined,
+    )
+    if (pares.length === 0) problemas.push(`medidor sin pares: ${medidor.rolSii}`)
+    for (const par of pares) {
+      if (par.cliente.trim() === "" || par.medidor.trim() === "") {
+        problemas.push(`medidor con par incompleto: ${medidor.rolSii}`)
+      }
     }
   }
 

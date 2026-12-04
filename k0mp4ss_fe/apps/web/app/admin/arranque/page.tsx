@@ -12,6 +12,7 @@ import {
 import { puede } from "@/lib/authz"
 import { withComunidadScope } from "@/lib/api/with-comunidad-scope"
 import { calcularArranque, type PasoArranque } from "@/lib/onboarding-arranque"
+import { BotonActualizarArranque } from "@/components/boton-actualizar-arranque"
 
 /**
  * /admin/arranque — qué le falta a la comunidad para operar (F47 · S3).
@@ -63,12 +64,15 @@ export default async function ArranquePage() {
         <h1 className="flex items-center gap-2 text-3xl font-bold tracking-tight">
           <IconListCheck className="size-7 text-primary" /> Arranque de la comunidad
         </h1>
-        <Link
-          href="/admin/arranque/pauta"
-          className="w-fit text-sm font-medium text-primary underline underline-offset-2"
-        >
-          Ver la pauta de migración paso a paso
-        </Link>
+        <div className="flex flex-wrap items-center gap-3">
+          <Link
+            href="/admin/arranque/pauta"
+            className="w-fit text-sm font-medium text-primary underline underline-offset-2"
+          >
+            Ver la pauta de migración paso a paso
+          </Link>
+          <BotonActualizarArranque />
+        </div>
         <p className="text-muted-foreground" role="status">
           {faltantes === 0
             ? "No falta ningún paso: la comunidad tiene todo lo que necesita para operar."
