@@ -2,12 +2,11 @@
 /**
  * seed-set2-complementos — completa el Set 2 después de subir las planillas.
  *
- * Las siete planillas de carga inicial NO llevan tres cosas que el escenario sí
- * necesita: la ficha laboral del personal (cargo, jornada, sueldo), las nóminas
- * por pagar y los cargos de la directiva (la planilla de personas sólo lleva
- * roles). Este seed las siembra resolviendo a las personas por su RUT, y enlaza
- * las cuentas TEST (`admin@test.cl`, `conserjeria@test.cl`, …) con la ficha que
- * les corresponde para que las pruebas se hagan con un residente real.
+ * Las planillas de carga inicial ya cubren el padrón, la ficha laboral
+ * (`08-personal.csv`) y los vínculos, pero no las nóminas ni los cargos de la
+ * directiva. Este seed los siembra resolviendo a las personas por su RUT, y
+ * enlaza las cuentas TEST (`admin@test.cl`, `conserjeria@test.cl`, …) con la
+ * ficha que les corresponde para que las pruebas se hagan con un residente real.
  *
  * Uso (desde k0mp4ss_fe/apps/web), después de importar 01→07:
  *   npm run set2:complementos [-- --comunidad-id=comunidad-a]

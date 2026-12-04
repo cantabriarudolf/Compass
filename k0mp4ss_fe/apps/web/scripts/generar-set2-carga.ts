@@ -1,6 +1,6 @@
 #!/usr/bin/env -S npx vite-node
 /**
- * generar-set2-carga — escribe las siete planillas del Set 2 de carga.
+ * generar-set2-carga — escribe las ocho planillas del Set 2 de carga.
  *
  * Los archivos destino son los que se suben a `/admin/carga-inicial` en este
  * orden: estructura, personas, vínculos, egresos, ingresos, saldos de apertura y
@@ -33,6 +33,7 @@ const ORDEN: ArchivoCarga[] = [
   "05-ingresos.csv",
   "06-saldos.csv",
   "07-pagos-historicos.csv",
+  "08-personal.csv",
 ]
 
 /** Raíz del repo: `apps/web/scripts` → cuatro niveles arriba. */
@@ -71,13 +72,13 @@ function main(): void {
   }
 
   const resumen = resumenDelEscenario()
-  console.log(`[set2-carga] 7 planillas escritas en ${salida}`)
+  console.log(`[set2-carga] ${ORDEN.length} planillas escritas en ${salida}`)
   if (copiaEscrita) {
     console.log(`[set2-carga] copia de trabajo actualizada en ${resolve(RAIZ_REPO, "odd/pruebas-manuales")}`)
   }
   console.table(resumen)
   console.log(
-    "[set2-carga] siguiente paso: subirlas en /admin/carga-inicial en el orden 01→07 y después correr `npm run set2:complementos`.",
+    "[set2-carga] siguiente paso: subirlas en /admin/carga-inicial en el orden 01→07 y el 08 después de 02-personas; después correr `npm run set2:complementos`.",
   )
 }
 

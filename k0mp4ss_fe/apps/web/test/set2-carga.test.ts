@@ -1,7 +1,7 @@
 /**
  * Set 2 de carga — guardián del escenario de datos ficticios.
  *
- * Las siete planillas de `odd/pruebas-manuales/` no se editan a mano: las genera
+ * Las ocho planillas de `data/set2-carga/` no se editan a mano: las genera
  * `npm run set2:csv` desde `scripts/set2-escenario.ts`. Este test fija tres
  * cosas que, si se rompen, se descubren recién al subir las planillas a
  * `/admin/carga-inicial`:
@@ -41,12 +41,19 @@ import {
   validarFilaPagos,
 } from "@/lib/importar/pagos-historicos"
 import {
+  ENCABEZADOS_PERSONAL,
+  validarFilasPersonal,
+  type PersonaDelPadron,
+} from "@/lib/importar/personal"
+import { claveDocumento } from "@/lib/rut"
+import {
   CANTIDADES,
   EGRESOS,
   INGRESOS,
   PAGOS,
   PERSONAL,
   PERSONAS,
+  DIRECTIVA,
   SALDOS,
   UNIDADES,
   VINCULOS,
@@ -207,6 +214,53 @@ describe("Set 2 de carga — las planillas pasan la validación del importador",
     expect(validadas).toHaveLength(PERSONAS.length)
     const ruts = validadas.map((fila) => fila.datos?.rut)
     expect(new Set(ruts).size).toBe(ruts.length)
+  })
+
+  it("08-personal: todas las filas son válidas y el administrador es propietario", () => {
+    const personasDelPadron = new Map<string, PersonaDelPadron>(
+      PERSONAS.map((persona) => [
+        claveDocumento(persona.rut),
+        {
+          id: persona.clave,
+          rut: persona.rut,
+          roles: persona.roles,
+          datosLaborales: null,
+        },
+      ]),
+    )
+    const afps = new Set(["AFP Habitat", "AFP Cuprum", "AFP Modelo", "AFP Planvital", "AFP Provida", "AFP Uno"])
+    const previsiones = new Map([
+      ["FONASA", "fonasa"],
+      ["Isapre Banmédica", "isapre"],
+      ["Isapre Colmena", "isapre"],
+      ["Isapre Consalud", "isapre"],
+      ["Isapre Cruz Blanca", "isapre"],
+      ["Isapre Vida Tres", "isapre"],
+    ])
+
+    const { parseado } = leerCsv("08-personal.csv", ENCABEZADOS_PERSONAL)
+    const validadas = validarFilasPersonal(parseado.filas, {
+      resolverPersona: (rut) => personasDelPadron.get(claveDocumento(rut)) ?? null,
+      resolverAfp: (referencia) =>
+        afps.has(referencia) ? { id: referencia, nombre: referencia } : null,
+      resolverPrevision: (referencia) => {
+        const tipo = previsiones.get(referencia)
+        return tipo ? { id: referencia, nombre: referencia, tipo } : null
+      },
+    })
+    expect(validadas.filter((fila) => fila.errores.length > 0)).toEqual([])
+    expect(validadas).toHaveLength(PERSONAL.length)
+
+    // El owner pidió que el administrador sea además propietario: una sola
+    // persona, un RUT, con el rol y el vínculo; no dos fichas.
+    const administrador = PERSONAL.find((trabajador) => trabajador.clave === "personal-administrador")
+    expect(administrador).toBeDefined()
+    const personaAdmin = PERSONAS.find((persona) => persona.rut === administrador?.rut)
+    expect(personaAdmin?.roles).toEqual(expect.arrayContaining(["propietario", "personal"]))
+    expect(
+      VINCULOS.some((vinculo) => vinculo.rutPersona === administrador?.rut && vinculo.rol === "propietario"),
+    ).toBe(true)
+    expect(DIRECTIVA.map((cargo) => cargo.cargoDirectiva)).toEqual(["presidente", "tesorero", "secretario"])
   })
 
   it("03-vinculos: todas las filas son válidas", () => {

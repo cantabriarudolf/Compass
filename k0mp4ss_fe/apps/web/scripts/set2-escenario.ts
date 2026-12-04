@@ -468,7 +468,62 @@ primeros(deptosResidenciales, CANTIDADES.copropietarios).forEach((depto, i) => {
 })
 
 // Personal de servicio: 1 administrador, 3 conserjes por turno y 1 nochero de
-// domingo. La nómina y la ficha laboral las siembra el seed de complementos.
+// domingo. La ficha laboral entra por la planilla `08-personal.csv`; las
+// nóminas y los cargos de directiva los siembra el seed de complementos.
+//
+// **El administrador es también propietario**: no se crea una segunda persona
+// con su RUT. Se usa una de las 73 personas dueñas (la 9ª), se le suma el rol
+// `personal` y se le arma su ficha laboral sobre esa misma identidad. Es el
+// caso que el owner preguntó: una persona, un RUT, roles acumulados.
+const administradorComoDuenio = duenios[8]
+if (!administradorComoDuenio) {
+  throw new Error("El escenario necesita al menos 9 dueños para el administrador propietario.")
+}
+if (!administradorComoDuenio.roles.includes("personal")) {
+  administradorComoDuenio.roles.push("personal")
+}
+
+function laboralDePersona(
+  persona: PersonaInterna,
+  clave: string,
+  cargo: string,
+  turno: string,
+  sueldoBase: number,
+  jornadaSemanal: number,
+  jornadaBaseHoras: number,
+  diasTrabajados: number,
+  afpId: string,
+  nombreAfp: string,
+  saludId: string,
+  nombreSalud: string,
+  saludTipo: "fonasa" | "isapre",
+  observaciones: string,
+  usuarioTest?: string,
+): PersonalEscenario {
+  return {
+    clave,
+    rut: persona.rut,
+    cargo,
+    turno,
+    tipoContrato: "indefinido",
+    fechaIngreso: "2023-03-01",
+    jornadaSemanal,
+    jornadaBaseHoras,
+    diasTrabajados,
+    sueldoBase,
+    movilizacion: jornadaSemanal >= 30 ? 55_000 : 20_000,
+    colacion: jornadaSemanal >= 30 ? 65_000 : 25_000,
+    bonoAsistencia: jornadaSemanal >= 30 ? 40_000 : 0,
+    afpId,
+    nombreAfp,
+    saludId,
+    nombreSalud,
+    saludTipo,
+    observaciones,
+    usuarioTest,
+  }
+}
+
 function crearPersonal(
   clave: string,
   cargo: string,
@@ -488,20 +543,15 @@ function crearPersonal(
   const persona = crearPersona(siguienteIndice(), clave, ["personal"])
   return {
     persona,
-    laboral: {
+    laboral: laboralDePersona(
+      persona,
       clave,
-      rut: persona.rut,
       cargo,
       turno,
-      tipoContrato: "indefinido",
-      fechaIngreso: "2023-03-01",
+      sueldoBase,
       jornadaSemanal,
       jornadaBaseHoras,
       diasTrabajados,
-      sueldoBase,
-      movilizacion: jornadaSemanal >= 30 ? 55_000 : 20_000,
-      colacion: jornadaSemanal >= 30 ? 65_000 : 25_000,
-      bonoAsistencia: jornadaSemanal >= 30 ? 40_000 : 0,
       afpId,
       nombreAfp,
       saludId,
@@ -509,26 +559,30 @@ function crearPersonal(
       saludTipo,
       observaciones,
       usuarioTest,
-    },
+    ),
   }
 }
 
-const personalAdministrador = crearPersonal(
-  "personal-administrador",
-  "Administrador de la comunidad",
-  "Jornada completa (lunes a viernes)",
-  1_250_000,
-  45,
-  45,
-  30,
-  "afp-cuprum",
-  "AFP Cuprum",
-  "isapre-colmena",
-  "Isapre Colmena",
-  "isapre",
-  "Administración de la comunidad: presupuesto, cobranza, personal y proveedores.",
-  "admin@test.cl",
-)
+const personalAdministrador = {
+  persona: administradorComoDuenio,
+  laboral: laboralDePersona(
+    administradorComoDuenio,
+    "personal-administrador",
+    "Administrador de la comunidad",
+    "Jornada completa (lunes a viernes)",
+    1_250_000,
+    45,
+    45,
+    30,
+    "afp-cuprum",
+    "AFP Cuprum",
+    "isapre-colmena",
+    "Isapre Colmena",
+    "isapre",
+    "Administración de la comunidad: presupuesto, cobranza, personal y proveedores. Es además propietario de una unidad.",
+    "admin@test.cl",
+  ),
+}
 
 const personalNochero = crearPersonal(
   "personal-nochero-domingo",
@@ -605,11 +659,16 @@ const personal = [
 
 export const PERSONAL: PersonalEscenario[] = personal.map((p) => p.laboral)
 
+// El administrador ya está en `duenios`; sólo se suman las cuatro personas
+// nuevas del personal. Un RUT repetido sería dos personas con el mismo
+// documento, que es exactamente lo que el escenario no debe enseñar.
 export const PERSONAS: PersonaEscenario[] = [
   ...duenios,
   ...arrendatarios,
   ...ocupantes,
-  ...personal.map((p) => p.persona),
+  ...personal
+    .map((p) => p.persona)
+    .filter((persona) => !duenios.includes(persona as PersonaInterna)),
 ]
 
 export const personasPorRut = new Map(PERSONAS.map((p) => [p.rut, p]))
@@ -942,6 +1001,7 @@ export type ArchivoCarga =
   | "05-ingresos.csv"
   | "06-saldos.csv"
   | "07-pagos-historicos.csv"
+  | "08-personal.csv"
 
 export const ENCABEZADOS = {
   estructura: [
@@ -961,6 +1021,17 @@ export const ENCABEZADOS = {
   ingresos: ["fecha", "monto", "descripcion", "categoria", "fondo"],
   saldos: ["unidad", "fecha_corte", "monto"],
   pagos: ["unidad", "fecha", "monto", "medio"],
+  personal: [
+    "rut",
+    "cargo",
+    "fecha_ingreso",
+    "tipo_contrato",
+    "afp",
+    "prevision_salud",
+    "jornada_horas",
+    "sueldo_base",
+    "cargas",
+  ],
 } as const
 
 function escaparCsv(valor: string): string {
@@ -1022,6 +1093,20 @@ function filaMovimiento(movimiento: MovimientoEscenario): Record<string, string>
   }
 }
 
+function filaPersonal(trabajador: PersonalEscenario): Record<string, string> {
+  return {
+    rut: trabajador.rut,
+    cargo: trabajador.cargo,
+    fecha_ingreso: trabajador.fechaIngreso,
+    tipo_contrato: trabajador.tipoContrato,
+    afp: trabajador.nombreAfp,
+    prevision_salud: trabajador.nombreSalud,
+    jornada_horas: String(trabajador.jornadaBaseHoras),
+    sueldo_base: String(trabajador.sueldoBase),
+    cargas: "0",
+  }
+}
+
 export function csvsDelEscenario(): Record<ArchivoCarga, string> {
   return {
     "01-estructura.csv": serializar(ENCABEZADOS.estructura, UNIDADES.map(filaEstructura)),
@@ -1046,6 +1131,7 @@ export function csvsDelEscenario(): Record<ArchivoCarga, string> {
         medio: pago.medio,
       })),
     ),
+    "08-personal.csv": serializar(ENCABEZADOS.personal, PERSONAL.map(filaPersonal)),
   }
 }
 
@@ -1203,9 +1289,44 @@ export function verificarEscenario(): void {
   }
 
   // Personal: la ficha laboral enlaza a una persona del escenario y el RUT existe.
+  const afpsValidas = new Set(["AFP Habitat", "AFP Cuprum", "AFP Modelo", "AFP Planvital", "AFP Provida", "AFP Uno"])
+  const previsionesValidas = new Set([
+    "FONASA",
+    "Isapre Banmédica",
+    "Isapre Colmena",
+    "Isapre Consalud",
+    "Isapre Cruz Blanca",
+    "Isapre Vida Tres",
+  ])
   for (const trabajador of PERSONAL) {
     if (!rutsValidos.has(trabajador.rut)) problemas.push(`personal sin persona: ${trabajador.rut}`)
     if (trabajador.sueldoBase <= 0) problemas.push(`sueldo inválido para ${trabajador.clave}`)
+    if (trabajador.fechaIngreso.length !== 10) problemas.push(`fecha de ingreso inválida: ${trabajador.clave}`)
+    if (trabajador.jornadaBaseHoras <= 0 || trabajador.jornadaBaseHoras > 80) {
+      problemas.push(`jornada inválida: ${trabajador.clave}`)
+    }
+    if (!["indefinido", "plazo_fijo", "honorarios"].includes(trabajador.tipoContrato)) {
+      problemas.push(`tipo de contrato inválido: ${trabajador.clave}`)
+    }
+    if (!afpsValidas.has(trabajador.nombreAfp)) problemas.push(`AFP fuera del catálogo: ${trabajador.nombreAfp}`)
+    if (!previsionesValidas.has(trabajador.nombreSalud)) {
+      problemas.push(`previsión fuera del catálogo: ${trabajador.nombreSalud}`)
+    }
+  }
+
+  // El owner pidió que el administrador sea además propietario: una sola
+  // persona (un RUT) con los dos roles y su vínculo de propiedad.
+  const administrador = PERSONAL.find((trabajador) => trabajador.clave === "personal-administrador")
+  if (!administrador) {
+    problemas.push("falta el administrador en el personal")
+  } else {
+    const persona = personasPorRut.get(administrador.rut)
+    if (!persona?.roles.includes("propietario")) {
+      problemas.push("el administrador no tiene el rol propietario")
+    }
+    if (!VINCULOS.some((v) => v.rutPersona === administrador.rut && v.rol === "propietario")) {
+      problemas.push("el administrador no tiene vínculo de propiedad")
+    }
   }
 
   if (problemas.length > 0) {
