@@ -4,8 +4,8 @@
  * /admin/carga-inicial — pantalla única del importador CSV de carga inicial
  * (ODD carga-inicial-csv U3 · F48 T3).
  *
- * Siete bloques idénticos (estructura, personas, vínculos, egresos, ingresos,
- * saldos de apertura y pagos históricos), uno por ruta del importador. El flujo
+ * Ocho bloques idénticos (estructura, personas, personal, vínculos, egresos,
+ * ingresos, saldos de apertura y pagos históricos), uno por ruta del importador. El flujo
  * por bloque es siempre el mismo:
  *   1. «Descargar plantilla» — enlace directo a la ruta de plantilla (nada
  *      de fetch en JS: el navegador descarga con content-disposition).
@@ -56,6 +56,7 @@ import {
   IconUserHeart,
   IconLink,
   IconWallet,
+  IconBriefcase,
 } from "@tabler/icons-react"
 
 type ResumenImportador = {
@@ -92,6 +93,13 @@ const BLOQUES = [
     descripcion:
       "Residentes, personal y demás personas de la comunidad (por RUT). Importarlas antes que los vínculos.",
     icono: IconUserHeart,
+  },
+  {
+    slug: "personal",
+    titulo: "Personal",
+    descripcion:
+      "Ficha laboral del personal de servicio (RUT, cargo, AFP, previsión, jornada y sueldo). Requiere que la persona ya esté en el padrón: este bloque no crea personas. Suma el rol «personal» y conserva la ficha médica y las horas extras que ya existan. No genera nóminas.",
+    icono: IconBriefcase,
   },
   {
     slug: "vinculos",

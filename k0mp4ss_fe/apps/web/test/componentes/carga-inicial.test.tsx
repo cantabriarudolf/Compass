@@ -97,17 +97,18 @@ function renderizarConFondos(): ReturnType<typeof render> {
 }
 
 describe("pantalla Carga inicial", () => {
-  it("lista los siete bloques con su botón de descarga apuntando a la ruta correcta", () => {
+  it("lista los ocho bloques con su botón de descarga apuntando a la ruta correcta", () => {
     render(<CargaInicialPage />)
 
     expect(screen.getByRole("region", { name: "Estructura" })).toBeTruthy()
     expect(screen.getByRole("region", { name: "Personas" })).toBeTruthy()
+    expect(screen.getByRole("region", { name: "Personal" })).toBeTruthy()
     expect(screen.getByRole("region", { name: "Vínculos" })).toBeTruthy()
     expect(screen.getByRole("region", { name: "Saldos de apertura" })).toBeTruthy()
     expect(screen.getByRole("region", { name: "Pagos históricos" })).toBeTruthy()
 
     const descargas = screen.getAllByRole("link", { name: /descargar plantilla/i })
-    expect(descargas.length).toBe(7)
+    expect(descargas.length).toBe(8)
     expect(
       descargas.map((d) => d.getAttribute("href")).sort()
     ).toEqual([
@@ -120,6 +121,7 @@ describe("pantalla Carga inicial", () => {
       "/api/importar/estructura/plantilla",
       "/api/importar/ingresos/plantilla",
       "/api/importar/pagos-historicos/plantilla",
+      "/api/importar/personal/plantilla",
       "/api/importar/personas/plantilla",
       "/api/importar/saldos/plantilla",
       "/api/importar/vinculos/plantilla",
