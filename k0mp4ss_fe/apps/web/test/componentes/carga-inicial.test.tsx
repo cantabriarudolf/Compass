@@ -59,6 +59,8 @@ type FondoFalso = { id: string; nombre: string; tipo: string; activo: boolean }
 
 let fondosFalsos: FondoFalso[] = []
 let estadoFalso: Record<string, number> = {}
+let cerradaFalso = false
+let cerradaEnFalso: string | null = null
 
 /**
  * Instala el fetch falso antes de cada caso como fetch global. El hook
@@ -69,6 +71,8 @@ let estadoFalso: Record<string, number> = {}
 beforeEach(() => {
   fondosFalsos = []
   estadoFalso = {}
+  cerradaFalso = false
+  cerradaEnFalso = null
   vi.stubGlobal(
     "fetch",
     (entrada: RequestInfo | URL, init?: RequestInit) => {
@@ -83,7 +87,13 @@ beforeEach(() => {
         )
       }
       if (String(entrada).startsWith("/api/importar/estado")) {
-        return Promise.resolve(responderJson({ bloques: estadoFalso }))
+        return Promise.resolve(
+          responderJson({
+            bloques: estadoFalso,
+            cerrada: cerradaFalso,
+            cerradaEn: cerradaEnFalso,
+          }),
+        )
       }
       return fetchFalso(entrada, init)
     }
@@ -160,6 +170,20 @@ describe("pantalla Carga inicial", () => {
     expect(medidores.getByTestId("estado-medidores")).toHaveTextContent(
       /en la base: 84 unidades con servicios/i,
     )
+  })
+
+  it("con la carga cerrada muestra el panel y no ofrece las tarjetas", async () => {
+    cerradaFalso = true
+    cerradaEnFalso = "2026-12-04"
+    estadoFalso = { estructura: 157, personas: 114, vinculos: 198 }
+    renderizarConFondos()
+
+    await screen.findByTestId("carga-cerrada")
+    expect(screen.getByText(/carga inicial cerrada/i)).toBeTruthy()
+    expect(screen.getByText(/cerrada el 2026-12-04/i)).toBeTruthy()
+    expect(screen.queryByRole("region", { name: "Estructura" })).toBeNull()
+    expect(screen.getByRole("button", { name: /reabrir carga/i })).toBeTruthy()
+    expect(screen.getByRole("button", { name: /limpiar datos/i })).toBeTruthy()
   })
 
   it("arrastrar un CSV lo deja listo para la vista previa", async () => {

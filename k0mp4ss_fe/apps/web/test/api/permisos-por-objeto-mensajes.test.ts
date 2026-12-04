@@ -941,6 +941,15 @@ const DECLARACIONES: readonly Declaracion[] = [
     motivo:
       "el texto lo redacta un helper de `lib/**` y la ruta sólo le pone el status y el `extra`; los mensajes de `lib/**` que interpolan están declarados en este mismo archivo, y ninguno describe una fila que el que pide no pueda ver.",
   },
+  // app/api/importar/cerrar/route.ts
+  {
+    archivo: "app/api/importar/cerrar/route.ts",
+    mensaje:
+      "`No se puede cerrar la carga inicial: falta cargar ${}.`",
+    clase: "no-fila",
+    motivo:
+      "nombra los bloques que faltan cargar (estructura, personas, vínculos); no describe una fila ajena.",
+  },
   // app/api/importar/medidores/route.ts
   {
     archivo: "app/api/importar/medidores/route.ts",

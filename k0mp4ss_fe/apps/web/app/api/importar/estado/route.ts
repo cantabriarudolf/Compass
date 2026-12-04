@@ -16,6 +16,7 @@ import { puede } from "@/lib/authz"
 import { prisma } from "@/lib/prisma"
 import { jsonError, withComunidadScope } from "@/lib/api/with-comunidad-scope"
 import { errorGenerico } from "@/app/api/personas/route"
+import { leerCierre } from "@/lib/importar/cierre"
 
 function esObjeto(valor: unknown): valor is Record<string, unknown> {
   return typeof valor === "object" && valor !== null && !Array.isArray(valor)
@@ -77,7 +78,10 @@ export async function GET(): Promise<Response> {
       0,
     )
 
+    const cierre = await leerCierre(prisma, scope.comunidadId)
+
     return Response.json({
+      ...cierre,
       bloques: {
         estructura: unidades,
         medidores,

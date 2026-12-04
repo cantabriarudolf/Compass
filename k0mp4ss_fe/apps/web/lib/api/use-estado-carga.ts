@@ -12,6 +12,8 @@ import useSWR from "swr"
 
 export interface EstadoCarga {
   bloques: Record<string, number>
+  cerrada?: boolean
+  cerradaEn?: string | null
 }
 
 async function fetcher(url: string): Promise<EstadoCarga> {
@@ -31,6 +33,8 @@ export function useEstadoCarga() {
 
   return {
     estado: data?.bloques ?? null,
+    cerrada: data?.cerrada ?? false,
+    cerradaEn: data?.cerradaEn ?? null,
     isLoading,
     refrescar: mutate,
   }

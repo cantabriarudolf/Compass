@@ -12,6 +12,7 @@
  * la raíz heredaría ese permiso por el fallback de prefijo.
  */
 import { puede } from "@/lib/authz"
+import { rechazarSiCargaCerrada } from "@/lib/importar/cierre"
 import { prisma } from "@/lib/prisma"
 import { jsonError, withComunidadScope } from "@/lib/api/with-comunidad-scope"
 import { errorGenerico } from "@/app/api/personas/route"
@@ -35,6 +36,9 @@ export async function POST(req: Request): Promise<Response> {
   if (!puede(scope.rol, "crear", "mp:importar")) {
     return jsonError(403, "Permiso denegado.")
   }
+
+  const cerrada = await rechazarSiCargaCerrada(prisma, scope.comunidadId)
+  if (cerrada) return cerrada
 
   let csv: string
   try {

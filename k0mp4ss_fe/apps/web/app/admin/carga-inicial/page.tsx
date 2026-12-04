@@ -34,6 +34,14 @@ import {
 } from "@workspace/ui/components/card"
 import { Input } from "@workspace/ui/components/input"
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@workspace/ui/components/dialog"
+import {
   Table,
   TableBody,
   TableCell,
@@ -801,7 +809,85 @@ function BloqueImportador({
 }
 
 export default function CargaInicialPage() {
-  const { estado, refrescar } = useEstadoCarga()
+  const { estado, cerrada, cerradaEn, refrescar } = useEstadoCarga()
+  const router = useRouter()
+  const [dialogo, setDialogo] = React.useState<"cerrar" | "limpiar" | null>(null)
+  const [confirmacion, setConfirmacion] = React.useState("")
+  const [accion, setAccion] = React.useState<"cerrar" | "reabrir" | "limpiar" | null>(null)
+  const [errorAccion, setErrorAccion] = React.useState<string | null>(null)
+
+  const puedeCerrar = Boolean(
+    estado &&
+      (estado.estructura ?? 0) > 0 &&
+      (estado.personas ?? 0) > 0 &&
+      (estado.vinculos ?? 0) > 0,
+  )
+
+  function abrirDialogo(tipo: "cerrar" | "limpiar") {
+    setDialogo(tipo)
+    setConfirmacion("")
+    setErrorAccion(null)
+  }
+
+  async function ejecutar(url: string, body?: Record<string, unknown>): Promise<void> {
+    const respuesta = await fetch(url, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body ?? {}),
+    })
+    const cuerpo = (await respuesta.json().catch(() => null)) as { error?: string } | null
+    if (!respuesta.ok) {
+      throw new Error(
+        cuerpo?.error ?? `No se pudo completar la acción (HTTP ${respuesta.status}).`,
+      )
+    }
+  }
+
+  async function cerrar() {
+    setAccion("cerrar")
+    setErrorAccion(null)
+    try {
+      await ejecutar("/api/importar/cerrar", { confirmo: "CERRAR" })
+      setDialogo(null)
+      await refrescar()
+      router.refresh()
+    } catch (e) {
+      setErrorAccion(e instanceof Error ? e.message : "No se pudo cerrar la carga inicial.")
+    } finally {
+      setAccion(null)
+    }
+  }
+
+  async function reabrir() {
+    setAccion("reabrir")
+    setErrorAccion(null)
+    try {
+      await ejecutar("/api/importar/reabrir")
+      await refrescar()
+      router.refresh()
+    } catch (e) {
+      setErrorAccion(e instanceof Error ? e.message : "No se pudo reabrir la carga inicial.")
+    } finally {
+      setAccion(null)
+    }
+  }
+
+  async function limpiar() {
+    if (confirmacion !== "LIMPIAR") return
+    setAccion("limpiar")
+    setErrorAccion(null)
+    try {
+      await ejecutar("/api/importar/limpiar", { confirmo: "LIMPIAR" })
+      setDialogo(null)
+      setConfirmacion("")
+      await refrescar()
+      router.refresh()
+    } catch (e) {
+      setErrorAccion(e instanceof Error ? e.message : "No se pudo limpiar la carga inicial.")
+    } finally {
+      setAccion(null)
+    }
+  }
 
   return (
     <div className="container mx-auto max-w-4xl space-y-6 p-4 md:p-6">
@@ -829,18 +915,177 @@ export default function CargaInicialPage() {
           , porque ese bloque no crea cobros.
         </p>
       </header>
-      <AvisoFondos />
-      <AvisoDatosComunidad />
-      <div className="space-y-6">
-        {BLOQUES.map((bloque) => (
-          <BloqueImportador
-            key={bloque.slug}
-            bloque={bloque}
-            cargados={estado?.[bloque.slug]}
-            alImportar={() => void refrescar()}
-          />
-        ))}
-      </div>
+      {cerrada ? (
+        <Card
+          data-testid="carga-cerrada"
+          className="border-amber-500/30 bg-amber-50/60 shadow-none dark:border-amber-500/20 dark:bg-amber-950/20"
+        >
+          <CardHeader>
+            <CardTitle>Carga inicial cerrada</CardTitle>
+            <CardDescription>
+              {cerradaEn
+                ? `Cerrada el ${cerradaEn}.`
+                : "Cerrada por la administración."}{" "}
+              Los importadores están bloqueados.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4 text-sm text-muted-foreground">
+            <p>
+              La base conserva lo cargado. Para volver a importar, reabre la carga;
+              para empezar de cero, limpia los datos.
+            </p>
+            {errorAccion && (
+              <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-destructive">
+                {errorAccion}
+              </p>
+            )}
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                onClick={() => void reabrir()}
+                disabled={accion !== null}
+              >
+                {accion === "reabrir" ? "Reabriendo…" : "Reabrir carga"}
+              </Button>
+              <Button
+                type="button"
+                variant="destructive"
+                onClick={() => abrirDialogo("limpiar")}
+                disabled={accion !== null}
+              >
+                Limpiar datos
+              </Button>
+            </div>
+            <p className="text-xs">
+              Limpiar borra unidades, personas, vínculos, medidores, movimientos,
+              cobros, nóminas y directiva. Conserva la comunidad, los usuarios, los
+              catálogos, los fondos y la configuración. Si hay datos operativos
+              (avisos, bitácora, reservas, multas, actas, convenios), se rechaza.
+            </p>
+          </CardContent>
+        </Card>
+      ) : (
+        <>
+          <AvisoFondos />
+          <AvisoDatosComunidad />
+          <div className="space-y-6">
+            {BLOQUES.map((bloque) => (
+              <BloqueImportador
+                key={bloque.slug}
+                bloque={bloque}
+                cargados={estado?.[bloque.slug]}
+                alImportar={() => void refrescar()}
+              />
+            ))}
+          </div>
+          <Card data-testid="cierre-carga" className="border-muted-foreground/10 shadow-none">
+            <CardHeader>
+              <CardTitle className="text-base">Terminar la carga inicial</CardTitle>
+              <CardDescription>
+                Cuando termines de cargar los bloques, cierra la carga: los
+                importadores quedan bloqueados y la pantalla pasa a modo lectura.
+                Es reversible.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {errorAccion && (
+                <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
+                  {errorAccion}
+                </p>
+              )}
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  type="button"
+                  onClick={() => abrirDialogo("cerrar")}
+                  disabled={!puedeCerrar || accion !== null}
+                >
+                  Cerrar carga inicial
+                </Button>
+                {!puedeCerrar && (
+                  <p className="text-xs text-muted-foreground">
+                    Falta cargar estructura, personas y vínculos para poder cerrar.
+                  </p>
+                )}
+                <Button
+                  type="button"
+                  variant="destructive"
+                  onClick={() => abrirDialogo("limpiar")}
+                  disabled={accion !== null}
+                >
+                  Limpiar datos de carga
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </>
+      )}
+
+      <Dialog open={dialogo === "cerrar"} onOpenChange={(abierto) => !abierto && setDialogo(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Cerrar la carga inicial</DialogTitle>
+            <DialogDescription>
+              Los importadores quedan bloqueados hasta que la reabras. No se borra
+              ningún dato.
+            </DialogDescription>
+          </DialogHeader>
+          {errorAccion && (
+            <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
+              {errorAccion}
+            </p>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDialogo(null)} disabled={accion !== null}>
+              Cancelar
+            </Button>
+            <Button onClick={() => void cerrar()} disabled={accion !== null}>
+              {accion === "cerrar" ? "Cerrando…" : "Cerrar carga inicial"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={dialogo === "limpiar"} onOpenChange={(abierto) => !abierto && setDialogo(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Limpiar la carga inicial</DialogTitle>
+            <DialogDescription>
+              Borra los datos de las nueve planillas y los complementos (nóminas,
+              directiva). Conserva la comunidad, los usuarios, los catálogos, los
+              fondos y la configuración. Si hay datos operativos, se rechaza.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2">
+            <p className="text-sm text-muted-foreground">
+              Escribe <strong className="font-semibold text-foreground">LIMPIAR</strong> para confirmar.
+            </p>
+            <Input
+              value={confirmacion}
+              onChange={(e) => setConfirmacion(e.target.value)}
+              placeholder="LIMPIAR"
+              aria-label="Escribe LIMPIAR para confirmar"
+              autoComplete="off"
+            />
+          </div>
+          {errorAccion && (
+            <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
+              {errorAccion}
+            </p>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDialogo(null)} disabled={accion !== null}>
+              Cancelar
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={() => void limpiar()}
+              disabled={confirmacion !== "LIMPIAR" || accion !== null}
+            >
+              {accion === "limpiar" ? "Limpiando…" : "Limpiar datos"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

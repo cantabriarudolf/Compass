@@ -12,6 +12,8 @@ import {
 import { puede } from "@/lib/authz"
 import { withComunidadScope } from "@/lib/api/with-comunidad-scope"
 import { calcularArranque, type PasoArranque } from "@/lib/onboarding-arranque"
+import { prisma } from "@/lib/prisma"
+import { leerCierre } from "@/lib/importar/cierre"
 import { BotonActualizarArranque } from "@/components/boton-actualizar-arranque"
 
 /**
@@ -50,6 +52,7 @@ export default async function ArranquePage() {
   }
 
   const { pasos, faltantes } = await calcularArranque(scope.comunidadId, scope.usuarioId)
+  const cierre = await leerCierre(prisma, scope.comunidadId)
   // Los pendientes primero, y cada grupo en el orden del manual (S2): el sort de
   // JS es estable, así que el orden dentro de cada estado no cambia. El número que
   // muestra cada fila es el del manual, no el de la lista reordenada.
@@ -79,6 +82,25 @@ export default async function ArranquePage() {
             : `Faltan ${faltantes} de ${pasos.length} pasos. Abajo está cada uno con lo que mide hoy y la pantalla donde se carga.`}
         </p>
       </div>
+
+      {cierre.cerrada && (
+        <div
+          data-testid="carga-cerrada-arranque"
+          className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm text-emerald-800 dark:text-emerald-300"
+        >
+          <p className="font-medium">
+            Carga inicial cerrada{cierre.cerradaEn ? ` el ${cierre.cerradaEn}` : ""}.
+          </p>
+          <p className="text-xs">
+            Los pasos que siguen (acuerdo, presupuesto, emisión) son de operación,
+            no de carga masiva.{" "}
+            <Link href="/admin/carga-inicial" className="underline underline-offset-2">
+              Ver o reabrir la carga inicial
+            </Link>
+            .
+          </p>
+        </div>
+      )}
 
       <ol className="flex flex-col gap-3" aria-label="Pasos del arranque">
         {ordenados.map((paso) => (

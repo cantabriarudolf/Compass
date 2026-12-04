@@ -13,6 +13,11 @@ model Comunidad {
   id        String   @id @default(cuid())
   nombre    String
   slug      String   @unique
+  // Carga inicial masiva: la cierra el administrador cuando terminó de cargar
+  // los bloques. Bloquea los importadores y oculta la pantalla del menú; se
+  // reabre con `reabrir` y se limpia con `limpiar`.
+  cargaInicialCompletada   Boolean   @default(false)
+  cargaInicialCompletadaEn DateTime?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
