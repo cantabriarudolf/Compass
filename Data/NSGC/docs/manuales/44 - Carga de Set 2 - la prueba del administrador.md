@@ -178,7 +178,18 @@ No es parte de la carga de este escenario, pero es lo que falta para emitir gast
 
 ---
 
-## 3. La sesión, en orden
+## 3. Cerrar la carga y empezar de cero
+
+- **Cerrar**: con estructura, personas y vínculos cargados, la tarjeta «Terminar la carga inicial»
+  habilita **«Cerrar carga inicial»**. Desde ahí los importadores quedan bloqueados y la pantalla
+  pasa a modo lectura; se revierte con **«Reabrir carga»**.
+- **Limpiar**: **«Limpiar datos»** (escribiendo `LIMPIAR`) borra las nueve planillas y los
+  complementos y deja la comunidad lista para una carga nueva. Conserva comunidad, usuarios,
+  catálogos, fondos y configuración; si hay datos operativos, la rechaza con el detalle.
+- Después de limpiar, las cuentas TEST quedan sin ficha: `npm run set2:complementos` las vuelve a
+  enlazar (o se crean de nuevo desde Cuentas y acceso).
+
+## 4. La sesión, en orden
 
 - [ ] Entrar con `admin@test.cl` y confirmar que la comunidad activa es `comunidad-a`.
 - [ ] Abrir `/admin/arranque`: debe mostrar hechos catálogo, tipos, estados, configuración, fondos y
@@ -203,7 +214,7 @@ No es parte de la carga de este escenario, pero es lo que falta para emitir gast
 
 ---
 
-## 4. Cómo saber que quedó
+## 5. Cómo saber que quedó
 
 | Qué | Dónde se mira | Debe decir |
 |---|---|---|
@@ -224,7 +235,7 @@ hasta que la cifra cierre.
 
 ---
 
-## 5. Lo que esta prueba **no** hace
+## 6. Lo que esta prueba **no** hace
 
 - No emite gasto común: para eso falta la versión del reglamento y su documento legal (2.6).
 - No crea presupuesto ni acuerdo del comité.

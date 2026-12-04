@@ -290,6 +290,30 @@ período**: volver a subir el mismo archivo no duplica la deuda.
 Esto es justamente para el caso real: el administrador reenvía la planilla corregida y se sube
 otra vez sin miedo.
 
+## 🔒 Cerrar y limpiar la carga inicial
+
+Cuando terminaste de cargar los bloques, **cierra la carga** en la misma pantalla:
+
+- El cierre exige **estructura, personas y vínculos** vigentes; sin esos tres no bloquea nada útil.
+- Desde ese momento los importadores responden **409** y la pantalla queda en modo lectura. Se
+  revierte con **«Reabrir carga»**, sin borrar nada.
+- La tarjeta **«En la base: N»** y el arranque (`/admin/arranque`) muestran el cierre; los pasos que
+  quedan pendientes en el arranque (acuerdo, presupuesto, emisión) son de operación, no de carga
+  masiva.
+
+Para empezar **de cero**, la tarjeta ofrece **«Limpiar datos»**:
+
+- Exige escribir **LIMPIAR**.
+- Borra los datos de las nueve planillas y los complementos (nóminas, adelantos y períodos de
+  directiva). **Conserva** la comunidad, los usuarios y membresías, la configuración, los fondos,
+  los catálogos del país, los tipos de unidad, los estados de ocupación, los documentos y los
+  proveedores.
+- Las cuentas no se borran: quedan sin ficha (`personaId` nulo) hasta que se vuelvan a enlazar.
+- Si hay **datos operativos** que apuntarían a unidades o personas borradas (avisos, notificaciones,
+  bitácora, reservas, multas, actas, acuerdos, convenios, cortes, solicitudes, visitas técnicas o
+  amenities), la limpieza se **rechaza entera** con el detalle. No se borra una operación real para
+  “dejar limpio” un entorno.
+
 ## 🚫 Qué NO se puede cargar todavía (por CSV)
 
 El importador cubre **nueve bloques** y nada más. Todavía **no** se puede cargar por CSV:
