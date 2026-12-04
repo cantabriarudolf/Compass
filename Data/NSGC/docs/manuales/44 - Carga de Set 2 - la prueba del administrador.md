@@ -147,11 +147,12 @@ Dos cosas que conviene saber:
   administradora; sin esa ligazón responden 409. Por eso, en un cliente real, además de la cuenta
   inicial se crea una cuenta **para la persona que administra** con rol «administrador». El
   firmante se deriva solo: no se escribe a mano en la configuración.
-- En **esta prueba**, las cuentas TEST ya vienen enlazadas a una ficha del escenario (`admin@test.cl`
-  → administrador de la comunidad, `conserjeria@test.cl` → conserje de mañana, `residente@test.cl`
-  y `arrendatario@test.cl` → arrendatarios, `comite@test.cl` → presidente). Para entrar como
-  residente alcanza con esas credenciales. Crear una cuenta nueva sirve para probar el camino real
-  de la invitación, no para que la prueba funcione.
+- Si al final corrés `npm run set2:complementos` (el atajo del escenario), las cuentas TEST quedan
+  enlazadas a una ficha (`admin@test.cl` → administrador, `conserjeria@test.cl` → conserje de
+  mañana, `residente@test.cl` y `arrendatario@test.cl` → arrendatarios, `comite@test.cl` →
+  presidente). Si hacés **toda la carga a mano**, esas cuentas no traen ficha: creá la cuenta de la
+  persona que administra (Javiera Sánchez, RUT 15.400.008-9) con rol «administrador» y usá esa
+  cuenta para firmar; las demás cuentas son opcionales.
 
 ### 2.6 Reglamento y emisión (sólo si se prueba finanzas de punta a punta)
 
