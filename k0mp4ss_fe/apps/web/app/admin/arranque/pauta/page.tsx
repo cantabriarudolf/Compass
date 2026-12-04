@@ -128,11 +128,6 @@ const PASOS: ReadonlyArray<{
  */
 const A_MANO: ReadonlyArray<{ dato: string; donde: string; cuantas: string }> = [
   {
-    dato: "Ficha laboral del personal",
-    donde: "/personas/personal → «Crear ficha»",
-    cuantas: "una por trabajador (cargo, AFP, previsión, ingreso, sueldo y jornada)",
-  },
-  {
     dato: "Parámetros legales de remuneraciones",
     donde: "/finanzas/remuneraciones → «Parámetros Legales»",
     cuantas: "una vez (UF, ingreso mínimo, tope de gratificación y tasa SIS); sin ellos no genera nóminas",
@@ -298,13 +293,25 @@ export default function PautaMigracionPage() {
         </ul>
       </Bloque>
 
-      <Bloque titulo="Fuera de los doce pasos: pagos históricos">
+      <Bloque titulo="Fuera de los doce pasos: dos planillas más">
         <p>
-          El detalle de lo que cada unidad ya pagó <strong>sí tiene carga masiva</strong> (el séptimo
-          CSV de Carga inicial). Se sube <strong>después</strong> de que exista el cobro del
-          período: la emisión de gasto común o, en una carga desde cero, el saldo de apertura. No
-          crea cobros ni asientos; se anexa a un cobro que ya existe.
+          Además de los bloques del arranque, Carga inicial tiene dos planillas que no son pasos
+          obligatorios pero ahorran trabajo:
         </p>
+        <ul className="list-disc space-y-2 pl-5">
+          <li>
+            <strong>Personal (ficha laboral)</strong>: carga masiva por CSV. Se sube{" "}
+            <strong>después de Personas</strong> (usa el RUT que ya está en el padrón), suma el rol
+            «personal» sin borrar los roles que la persona tenía y resuelve AFP y previsión contra
+            el catálogo del país. <strong>No genera nóminas</strong>: eso sigue siendo la operación
+            mensual de Remuneraciones.
+          </li>
+          <li>
+            <strong>Pagos históricos</strong>: el detalle de lo que cada unidad ya pagó. Se sube{" "}
+            <strong>después</strong> de que exista el cobro del período (la emisión de gasto común
+            o, en una carga desde cero, el saldo de apertura). No crea cobros ni asientos.
+          </li>
+        </ul>
       </Bloque>
 
       <Bloque titulo="Cómo saber que salió bien">
@@ -318,8 +325,8 @@ export default function PautaMigracionPage() {
       <Bloque titulo="Lo que el sistema NO trae (para no esperarlo)">
         <ul className="list-disc space-y-1 pl-5">
           <li>
-            <strong>Ninguna de las cargas a mano tiene plantilla</strong>: ficha laboral, nóminas,
-            directiva, cuentas, documentos, amenities y proveedores se completan en pantalla.
+            <strong>Las cargas a mano no tienen plantilla</strong>: nóminas, directiva, cuentas,
+            documentos, reglamento, amenities y proveedores se completan en pantalla.
           </li>
           <li>
             <strong>Fotos y PDF</strong>: se suben uno por uno al archivo de la comunidad.

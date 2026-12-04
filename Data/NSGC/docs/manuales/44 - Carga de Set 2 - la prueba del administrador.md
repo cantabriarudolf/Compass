@@ -3,7 +3,7 @@
 Esta es la guía para hacer, **como lo haría un administrador de comunidad**, la carga del escenario
 de pruebas de Set 2: qué se sube, dónde, qué entra en bloque y qué se completa a mano.
 
-El escenario ya está armado en siete archivos preparados. No hay que llenar planillas: se suben tal
+El escenario ya está armado en ocho archivos preparados. No hay que llenar planillas: se suben tal
 cual. Lo que no tiene carga masiva se completa en pantalla, y está listado acá con la ruta y los
 valores que corresponden a este escenario.
 
@@ -31,7 +31,7 @@ En un cliente real, esos datos son los pasos 1, 2 y 9 de la pauta
 
 ---
 
-## 1. Carga masiva: las siete planillas
+## 1. Carga masiva: las ocho planillas
 
 Los archivos de esta prueba están en `k0mp4ss_fe/apps/web/data/set2-carga/` (versionados). Para un
 cliente real, la plantilla vacía de cada bloque se descarga desde la misma tarjeta de
@@ -43,21 +43,25 @@ cliente real, la plantilla vacía de cada bloque se descarga desde la misma tarj
 | # | Bloque | Archivo | Filas | Depende de |
 |---|---|---|---|---|
 | 1 | Estructura | `01-estructura.csv` | 157 | tipos y estados de ocupación |
-| 2 | Personas | `02-personas.csv` | 115 | — |
-| 3 | Vínculos | `03-vinculos.csv` | 198 | estructura y personas |
-| 4 | Egresos | `04-egresos.csv` | 57 | fondos |
-| 5 | Ingresos | `05-ingresos.csv` | 25 | fondos |
-| 6 | Saldos de apertura | `06-saldos.csv` | 28 | estructura y fondo de gasto común |
-| 7 | Pagos históricos | `07-pagos-historicos.csv` | 16 | saldos (crean el cobro de octubre) |
+| 2 | Personas | `02-personas.csv` | 114 | — |
+| 3 | Personal | `08-personal.csv` | 5 | personas (el RUT ya tiene que existir) |
+| 4 | Vínculos | `03-vinculos.csv` | 198 | estructura y personas |
+| 5 | Egresos | `04-egresos.csv` | 57 | fondos |
+| 6 | Ingresos | `05-ingresos.csv` | 25 | fondos |
+| 7 | Saldos de apertura | `06-saldos.csv` | 28 | estructura y fondo de gasto común |
+| 8 | Pagos históricos | `07-pagos-historicos.csv` | 16 | saldos (crean el cobro de octubre) |
 
 **Cómo se sube cada una**: `/admin/carga-inicial` → tarjeta del bloque → «Ver vista previa» →
 revisar que «Con error» sea **0** → «Importar». Si una fila da error, se corrige el archivo y se
 vuelve a subir completo: la carga es idempotente y no duplica.
 
-**Ojo con el orden de las dos últimas**: los pagos históricos no crean cobros. En una base limpia el
-cobro al que se anexan es el que crea el **saldo de apertura** (octubre de 2026), así que van
-después de los saldos y fechados en octubre. Si se suben antes, fallan con «no existe el cobro del
-período».
+**Dos ordenes que no son el número del archivo**:
+
+- El **08-personal** se sube **después de 02-personas**: la ficha laboral se cuelga de una persona
+  que ya existe en el padrón. El importador no crea personas.
+- Los **pagos históricos** van **después de los saldos de apertura**: no crean cobros. En una base
+  limpia el cobro al que se anexan es el que crea el saldo de apertura (octubre de 2026), así que
+  van fechados en octubre. Si se suben antes, fallan con «no existe el cobro del período».
 
 ---
 
@@ -66,24 +70,28 @@ período».
 Todo lo de esta sección se completa pantalla por pantalla. La pantalla **es** el formulario; no hay
 CSV ni plantilla.
 
-### 2.1 Ficha laboral del personal (5 fichas)
+### 2.1 Ficha laboral: ya viene en la planilla
 
-Dónde: **Personas → Personal** (`/personas/personal`). Cada persona ya existe (viene en la planilla
-de personas con rol «personal»), pero la ficha laboral está vacía: se abre con «Crear ficha».
+No se completa a mano: la carga `08-personal.csv` (después de `02-personas`) deja las cinco fichas
+con cargo, fecha de ingreso, AFP, previsión, jornada y sueldo. El bloque **no crea personas**: usa
+el RUT que ya está en el padrón y le suma el rol «personal» sin borrarle los roles que tenía.
 
-| RUT | Nombre | Cargo | Jornada semanal | Días trabajados | Sueldo base | Movilización | Colación | Bono |
-|---|---|---|---|---|---|---|---|---|
-| 15.400.110-7 | Fernanda Valenzuela | Administrador de la comunidad | 45 h | 30 | 1.250.000 | 55.000 | 65.000 | 40.000 |
-| 15.400.111-5 | Pablo Tapia | Nochero de domingo | **8 h** | 30 | 320.000 | 20.000 | 25.000 | 0 |
-| 15.400.112-3 | Josefa Vásquez | Conserje turno mañana | 45 h | 30 | 780.000 | 55.000 | 65.000 | 40.000 |
-| 15.400.113-1 | Antonia Morales | Conserje turno tarde | 45 h | 30 | 780.000 | 55.000 | 65.000 | 40.000 |
-| 15.400.114-K | Emilia Silva | Conserje turno noche | 45 h | 30 | 820.000 | 55.000 | 65.000 | 40.000 |
+| RUT | Nombre | Cargo | Jornada | Sueldo base | Movilización | Colación | Bono |
+|---|---|---|---|---|---|---|---|
+| 15.400.008-9 | Javiera Sánchez | Administrador de la comunidad (además propietaria) | 45 h | 1.250.000 | 55.000 | 65.000 | 40.000 |
+| 15.400.110-7 | Fernanda Valenzuela | Nochero de domingo | **8 h** | 320.000 | 20.000 | 25.000 | 0 |
+| 15.400.111-5 | Pablo Tapia | Conserje turno mañana | 45 h | 780.000 | 55.000 | 65.000 | 40.000 |
+| 15.400.112-3 | Josefa Vásquez | Conserje turno tarde | 45 h | 780.000 | 55.000 | 65.000 | 40.000 |
+| 15.400.113-1 | Antonia Morales | Conserje turno noche | 45 h | 820.000 | 55.000 | 65.000 | 40.000 |
+
+El administrador es **una sola persona**: el mismo RUT que ya es dueño y residente de una unidad,
+con el rol «personal» sumado y su vínculo de propiedad intacto. No hay dos fichas ni dos personas.
 
 El nochero es un **contrato mensual de 8 horas semanales**: cubre las noches de domingo y se le paga
 su salario completo. La parcialidad se declara en la jornada (8 h), no recortando los días del mes.
 
-Además de esos campos, cada ficha pide AFP, previsión de salud y fecha de ingreso (2023-03-01 para
-las cinco). AFP y previsión salen del catálogo del país.
+Si querés corregir una ficha, se edita en **Personas → Personal** (`/personas/personal`); reimportar
+el CSV no duplica ni pisa la ficha médica, las horas extras ni las evaluaciones que ya tuviera.
 
 ### 2.2 Parámetros legales de remuneraciones (una vez)
 
@@ -165,12 +173,13 @@ No es parte de la carga de este escenario, pero es lo que falta para emitir gast
 - [ ] Abrir `/admin/arranque`: debe mostrar hechos catálogo, tipos, estados, configuración, fondos y
       usuarios; pendientes estructura, personas y vínculos.
 - [ ] Subir `01-estructura.csv` (157) y verificar el conteo en `/inventario/estructura`.
-- [ ] Subir `02-personas.csv` (115) y verificar en `/personas/residentes`.
+- [ ] Subir `02-personas.csv` (114) y verificar en `/personas/residentes`.
+- [ ] Subir `08-personal.csv` (5) y verificar en `/personas/personal` que las cinco fichas
+      tengan cargo y sueldo (el administrador conserva además su unidad como propietario).
 - [ ] Subir `03-vinculos.csv` (198) y verificar una unidad con su propietario.
 - [ ] Subir `04-egresos.csv` (57) y `05-ingresos.csv` (25).
 - [ ] Subir `06-saldos.csv` (28).
 - [ ] Subir `07-pagos-historicos.csv` (16).
-- [ ] Crear las 5 fichas laborales (2.1).
 - [ ] Cargar los parámetros legales (2.2) y generar las 5 nóminas de 2026-11 (2.3).
 - [ ] Registrar el período de directiva con los tres cargos (2.4).
 - [ ] Revisar en `/admin/arranque` que el paso «Configuración de la comunidad» diga
@@ -186,13 +195,13 @@ No es parte de la carga de este escenario, pero es lo que falta para emitir gast
 | Qué | Dónde se mira | Debe decir |
 |---|---|---|
 | Unidades | `/inventario/estructura` | **157** (80 deptos, 4 locales, 73 estacionamientos) |
-| Personas | `/personas/residentes` + `/personas/personal` | **115** (73 dueños, 33 arrendatarios, 4 ocupantes, 5 de servicio) |
+| Personas | `/personas/residentes` + `/personas/personal` | **114** (73 dueños, 33 arrendatarios, 4 ocupantes, 4 de servicio nuevos; el administrador es uno de los dueños) |
 | Vínculos vigentes | `/comunidad/personas` | **198** |
 | Egresos / ingresos | `/finanzas/gastos-comunes` | **57** / **25** |
 | Cobros de apertura | `/finanzas/gastos-comunes` → Morosidad | **28** cobros (16 con pago aplicado) |
 | Nóminas en borrador | `/finanzas/remuneraciones` | **5** (una por trabajador del período 2026-11) |
 | Directiva | `/comunidad/directiva` | **3** cargos en el período vigente |
-| Fichas laborales | `/personas/personal` | **5**, ninguna «Sin ficha laboral» |
+| Fichas laborales | `/personas/personal` | **5**, cargadas por `08-personal`; ninguna «Sin ficha laboral» |
 | Firmante | `/admin/arranque` → Configuración | «Configuración creada · firmante designado» |
 
 Si una de estas cifras no coincide, el error está en el bloque que la produce: se corrige el archivo
@@ -209,4 +218,4 @@ hasta que la cifra cierre.
 - No reemplaza la pauta de migración: la fecha de corte, la ventana de congelamiento y el orden
   general están en `/admin/arranque/pauta` y en el manual 43.
 
-*Última actualización: 03 de Diciembre 2026.*
+*Última actualización: 03 de Diciembre 2026 — incluye la ficha laboral en bloque (`08-personal`) y el administrador propietario.*

@@ -35,18 +35,19 @@ congela es **todo lo que mueve plata o padrón**.
 
 ## 3. Qué hay que preparar antes (todo junto, antes de empezar)
 
-Siete planillas en CSV. Las plantillas se descargan desde `/admin/carga-inicial`; no hay que
+Ocho planillas en CSV. Las plantillas se descargan desde `/admin/carga-inicial`; no hay que
 armarlas a mano.
 
 | # | Qué | De dónde sale |
 |---|---|---|
 | 1 | **Estructura**: sectores y unidades | La planilla del edificio: torre/piso, número, rol SII, tipo, estado de ocupación |
 | 2 | **Personas**: el padrón | Nómina de copropietarios y residentes, con RUT y correo |
-| 3 | **Vínculos**: quién vive dónde | Qué persona es propietaria, arrendataria, ocupante de cada unidad |
-| 4 | **Egresos**: gastos históricos | El libro de gastos de los años que se quieran cargar |
-| 5 | **Ingresos**: plata que entró | El libro de ingresos de esos años |
-| 6 | **Saldos de apertura** | Una fila por unidad: cuánto debe a la fecha de corte |
-| 7 | **Pagos históricos** | El detalle de lo ya pagado, si se quiere: se anexa al cobro del período |
+| 3 | **Personal**: ficha laboral | Cargo, fecha de ingreso, contrato, AFP, previsión, jornada y sueldo del personal de servicio |
+| 4 | **Vínculos**: quién vive dónde | Qué persona es propietaria, arrendataria, ocupante de cada unidad |
+| 5 | **Egresos**: gastos históricos | El libro de gastos de los años que se quieran cargar |
+| 6 | **Ingresos**: plata que entró | El libro de ingresos de esos años |
+| 7 | **Saldos de apertura** | Una fila por unidad: cuánto debe a la fecha de corte |
+| 8 | **Pagos históricos** | El detalle de lo ya pagado, si se quiere: se anexa al cobro del período |
 
 **Antes de la ventana**, dos cosas que el sistema no puede adivinar y que deben existir cargadas:
 los **tipos de unidad** y los **estados de ocupación** de esa comunidad. Si faltan, la estructura se
@@ -59,14 +60,15 @@ rechaza con el motivo, fila por fila.
 2. Tipos de unidad y estados de ocupación
 3. Estructura               (crea los sectores y las unidades)
 4. Personas                 (el padrón)
-5. Vínculos                 (falla si falta la persona o la unidad)
-6. Egresos e ingresos       (el histórico de movimientos)
-7. Saldos de apertura       (la deuda a la fecha de corte)
-8. Configuración            (identidad, firmante, casilla de correo)
-9. Fondos                   (sin fondo de gasto común no se puede emitir)
-10. Acuerdo aprobado → presupuesto
-11. Primera emisión         (del período siguiente al corte; exige la versión del reglamento)
-12. Usuarios                (para que cada vecino entre y vea su deuda)
+5. Personal                 (la ficha laboral; necesita el RUT del padrón)
+6. Vínculos                 (falla si falta la persona o la unidad)
+7. Egresos e ingresos       (el histórico de movimientos)
+8. Saldos de apertura       (la deuda a la fecha de corte)
+9. Configuración            (identidad, firmante, casilla de correo)
+10. Fondos                  (sin fondo de gasto común no se puede emitir)
+11. Acuerdo aprobado → presupuesto
+12. Primera emisión         (del período siguiente al corte; exige la versión del reglamento)
+13. Usuarios                (para que cada vecino entre y vea su deuda)
 ```
 
 Los **pagos históricos** van después de los saldos: no crean cobros, se anexan al que exista —
@@ -90,16 +92,15 @@ Antes de dar la ventana por cerrada, cinco verificaciones:
 
 ## 6. Qué es masivo y qué es a mano
 
-Sólo **siete datos** entran en bloque por CSV: estructura, personas, vínculos, egresos, ingresos,
-saldos de apertura y pagos históricos. Los seis primeros son los de la tabla de la sección 3; el
-séptimo va después del cobro del período. Todos tienen **plantilla descargable** en
-`/admin/carga-inicial`, vista previa que no escribe y recarga idempotente.
+Sólo **ocho datos** entran en bloque por CSV: estructura, personas, personal, vínculos, egresos,
+ingresos, saldos de apertura y pagos históricos. Son los de la tabla de la sección 3; los pagos van
+después del cobro del período. Todos tienen **plantilla descargable** en `/admin/carga-inicial`,
+vista previa que no escribe y recarga idempotente.
 
 Todo lo demás se completa **pantalla por pantalla** y **no tiene plantilla**:
 
 | Dato | Dónde | Cuántos |
 |---|---|---|
-| Ficha laboral del personal | `/personas/personal` → «Crear ficha» | una por trabajador (cargo, AFP, previsión, ingreso, sueldo y jornada) |
 | Parámetros legales de remuneraciones | `/finanzas/remuneraciones` → «Parámetros Legales» | una vez (UF, ingreso mínimo, tope de gratificación y tasa SIS) |
 | Nóminas | `/finanzas/remuneraciones` → «Generar liquidación» | una por trabajador y período; queda en borrador hasta confirmarla |
 | Directiva y cargos | `/comunidad/directiva` → «Registrar período» | un período con sus miembros y el cargo de cada uno |
@@ -117,7 +118,9 @@ documento como respaldo. Sin ellos la emisión responde `sin_version`.
 ## 7. Lo que el sistema **no** trae y conviene saber antes
 
 - **Gobernanza**: directiva, períodos y actas se cargan a mano, uno por uno.
-- **Ficha laboral** del personal: se carga sobre cada persona, a mano.
+- **Nóminas**: la ficha laboral sí entra por CSV, pero la liquidación es una operación mensual con
+  parámetros legales, no un dato de arranque.
+- **Cuentas de acceso**: una por una, con invitación de un solo uso.
 - **Fotos, PDF y documentos**: se suben a mano, uno por uno.
 - **Medidores y etiqueta de sector**: el CSV no los trae; se completan por unidad después.
 - **Pagos históricos**: hay bloque CSV, pero necesita el cobro del período ya emitido (o el saldo de

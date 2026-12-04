@@ -6,20 +6,23 @@ subirlas al sistema para que la carga sea una vez y sin duplicados.
 
 ## 🚦 El orden importa: estructura → personas → vínculos → finanzas
 
-Hay **siete bloques** y se cargan en este orden, porque cada uno necesita al anterior:
+Hay **ocho bloques** y se cargan en este orden, porque cada uno necesita el anterior:
 
 1. **Estructura**: los sectores (macro y micro) y las unidades con su Rol SII, metraje, prorrateo,
    tipo y estado de ocupación.
 2. **Personas**: el padrón de gente (propietarios, residentes, personal, directiva, contratistas),
    una fila por persona con su RUT.
-3. **Vínculos**: quién vive o trabaja en cada unidad. El vínculo necesita **la unidad ya cargada**
+3. **Personal**: la ficha laboral del personal de servicio, por RUT. Necesita que la persona ya
+   esté en el padrón (no crea personas), le suma el rol «personal» y resuelve AFP y previsión
+   contra el catálogo del país. No genera nóminas.
+4. **Vínculos**: quién vive o trabaja en cada unidad. El vínculo necesita **la unidad ya cargada**
    (la busca por Rol SII) y **la persona ya cargada** (la busca por RUT). Si lo subís antes, el
    sistema rechaza fila por fila con el motivo — no hay vuelta que darle.
-4. **Egresos**: los gastos históricos de la comunidad, un documento por fila.
-5. **Ingresos**: los ingresos históricos a los fondos, con el mismo formato que los egresos.
-6. **Pagos históricos**: lo que cada unidad ya pagó, comprobante por comprobante. Va después de que
+5. **Egresos**: los gastos históricos de la comunidad, un documento por fila.
+6. **Ingresos**: los ingresos históricos a los fondos, con el mismo formato que los egresos.
+7. **Pagos históricos**: lo que cada unidad ya pagó, comprobante por comprobante. Va después de que
    exista el cobro del período: se anexa a los pagos de ese cobro y **no crea** cobros ni asientos.
-7. **Saldos de apertura**: la deuda anterior de cada unidad al día de corte. Va **al final**: crea
+8. **Saldos de apertura**: la deuda anterior de cada unidad al día de corte. Va **al final**: crea
    un cobro por unidad imputado al fondo de gasto común activo y **rechaza la importación entera**
    si ya hay una emisión de gastos comunes del período del corte o de uno anterior — si no, el mes
    se cobraría dos veces.
@@ -40,8 +43,8 @@ usarla, el servidor le responde **403 Permiso denegado**.
 
 Lo que se ve:
 
-- **Siete tarjetas iguales**: *Estructura*, *Personas*, *Vínculos*, *Egresos*, *Ingresos*, *Pagos
-  históricos* y *Saldos de apertura*, cada una con su descripción.
+- **Ocho tarjetas iguales**: *Estructura*, *Personas*, *Personal*, *Vínculos*, *Egresos*,
+  *Ingresos*, *Pagos históricos* y *Saldos de apertura*, cada una con su descripción.
 - En cada tarjeta:
   1. Un **aviso amarillo** permanente: que un `.xlsx` hay que guardarlo como CSV, y que las filas
      de ejemplo de la plantilla vienen marcadas con «EJEMPLO-» y el importador las rechaza a
@@ -99,6 +102,30 @@ Sólo **padrón básico**: identidad, contacto y roles del sistema.
 | `roles` | Roles del sistema **separados por `|`**: `propietario`, `residente`, `personal`, `directiva`, `contratista` | `propietario\|residente` |
 
 El nombre completo se arma solo (`nombres` + espacio + `apellidos`); no hay columna para él.
+
+### Bloque Personal (9 columnas)
+
+La **ficha laboral** del personal de servicio. La plantilla es `plantilla-personal.csv`. Se sube
+**después de Personas** (el archivo del escenario se llama `08-personal.csv` por el orden de los
+archivos preparados; el número no manda sobre la dependencia).
+
+| Encabezado | Qué es | Ejemplo de valor |
+| --- | --- | --- |
+| `rut` | RUT de una persona **que ya existe en el padrón**. Es la clave | `12.345.678-5` |
+| `cargo` | Cargo que ejerce | `Conserje turno mañana` |
+| `fecha_ingreso` | Fecha de ingreso, **AAAA-MM-DD** | `2024-03-01` |
+| `tipo_contrato` | `indefinido`, `plazo_fijo` u `honorarios` (opcional) | `indefinido` |
+| `afp` | AFP **del catálogo del país**, por nombre o id | `AFP Habitat` |
+| `prevision_salud` | Previsión **del catálogo del país**, por nombre o id | `FONASA` |
+| `jornada_horas` | Jornada semanal en horas (opcional, 1 a 80) | `45` |
+| `sueldo_base` | Sueldo base mensual, **mayor que 0** | `780000` |
+| `cargas` | Cargas familiares (opcional, entero ≥ 0) | `0` |
+
+El importador **no crea personas ni maestros**: si el RUT no está en el padrón o la AFP no existe,
+la fila falla con el motivo. Suma el rol «personal» a los roles que la persona ya tiene (un
+administrador que además es propietario conserva `propietario|residente`) y **conserva** la ficha
+médica, las horas extras y las evaluaciones que ya tuviera. **No genera nóminas**: las
+liquidaciones se generan en Remuneraciones, con sus parámetros legales.
 
 ### Bloque Vínculos (5 columnas)
 
@@ -238,11 +265,13 @@ otra vez sin miedo.
 
 ## 🚫 Qué NO se puede cargar todavía (por CSV)
 
-El importador cubre **siete bloques** y nada más. Todavía **no** se puede cargar por CSV:
+El importador cubre **ocho bloques** y nada más. Todavía **no** se puede cargar por CSV:
 
 - **Emisiones y cobros de gastos comunes**: se generan emitiendo en la pantalla de Gastos Comunes.
-- **Ficha laboral del personal** (jornadas, contratos, remuneraciones).
+- **Nóminas**: la ficha laboral sí entra por CSV, pero la liquidación es una operación mensual con
+  parámetros legales y confirmación; no es un dato de arranque.
 - **Datos de gobernanza** (directiva, períodos, actas).
+- **Cuentas de acceso**: se crean una por una, con invitación de un solo uso.
 - **Fotos ni documentos** (imágenes, certificados, actas en PDF).
 
 Esos módulos **siguen cargándose por su pantalla** de siempre. En el padrón de personas vía CSV
@@ -254,7 +283,7 @@ falla — primero se emite, después se carga el detalle de lo pagado.
 
 ## 🪜 El arranque completo: los doce pasos
 
-Los siete bloques de arriba son la mitad de la puesta en marcha. La otra mitad vive en
+Los ocho bloques de arriba son la mitad de la puesta en marcha. La otra mitad vive en
 **`/admin/arranque`** (menú de **Sistema**): una pantalla que mide **doce pasos** contra la base y
 anuncia cuántos faltan («faltan N de 12»). Cada paso muestra **el número medido** —«0 unidades», «2
 fondos de gasto común activos»— y el enlace a la pantalla donde se resuelve.
@@ -277,7 +306,7 @@ paso vuelve a **pendiente**. El orden es este y la pantalla no lo reordena:
 | 11 | Emisión de gasto común | Emisiones hechas | `/finanzas/gastos-comunes` |
 | 12 | Usuarios de la comunidad | Usuarios **además de tu cuenta**: una comunidad de una sola cuenta no tiene a quién notificar | `/admin/usuarios` |
 
-Los pasos 1 a 6 son los que resuelven los siete bloques de carga de este manual (el catálogo del
+Los pasos 1 a 6 son los que resuelven los ocho bloques de carga de este manual (el catálogo del
 país va por su botón en `/admin/maestros`, los demás por CSV); el detalle de **pagos históricos**
 necesita además el paso 11, la emisión del período. Del 7 en adelante se cargan por pantalla, uno
 por módulo.
