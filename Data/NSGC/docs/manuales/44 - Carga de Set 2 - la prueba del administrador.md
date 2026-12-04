@@ -54,7 +54,13 @@ cliente real, la plantilla vacía de cada bloque se descarga desde la misma tarj
 
 **Cómo se sube cada una**: `/admin/carga-inicial` → tarjeta del bloque → **arrastra el CSV** a la
 zona o búscalo con el selector → «Ver vista previa» → revisar que «Con error» sea **0** →
-«Importar». Si una fila da error, se corrige el archivo y se
+«Importar». Cada tarjeta muestra **«En la base: N»**: al volver a la pantalla, ese número te dice
+qué bloque ya está cargado (no hace falta recordar la sesión anterior).
+
+**La plantilla no es el escenario**: el botón «Descargar plantilla de ejemplo» baja 3 filas de
+ejemplo para ver el formato. Los datos completos de esta prueba son los archivos preparados de
+`data/set2-carga/` (`01-estructura.csv` tiene **157 filas**: 80 deptos en 5 edificios × 4 pisos × 4,
+4 locales y 73 estacionamientos; no 3). Si una fila da error, se corrige el archivo y se
 vuelve a subir completo: la carga es idempotente y no duplica.
 
 **Dos ordenes que no son el número del archivo**:

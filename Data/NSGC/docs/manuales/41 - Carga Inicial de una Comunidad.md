@@ -51,12 +51,17 @@ Lo que se ve:
   1. Un **aviso amarillo** permanente: que un `.xlsx` hay que guardarlo como CSV, y que las filas
      de ejemplo de la plantilla vienen marcadas con «EJEMPLO-» y el importador las rechaza a
      propósito.
-  2. Botón **«Descargar plantilla»**.
+  2. Botón **«Descargar plantilla de ejemplo»**. La plantilla trae **3 filas de ejemplo** para
+     mostrar el formato; no es el padrón de la comunidad. Los archivos preparados de un escenario
+     concreto se suben aparte.
   3. Zona de **archivo CSV**: se puede **arrastrar** el archivo a la tarjeta o buscarlo con el
      selector; después, botón **«Ver vista previa»**.
   4. El **reporte fila por fila** (con badges: Total, Válidas, Con error, Crear, Actualizar,
      Sin cambios).
   5. Botón **«Importar»**, que queda deshabilitado hasta que la vista previa salga sin errores.
+- Cada tarjeta muestra **«En la base: N»** con lo que hay cargado en ese bloque. Es una medición
+  de la base, no un estado guardado: al cambiar de menú y volver, el número sigue ahí; si el dato se
+  borra, baja.
 
 Cada bloque usa **su propio archivo**: no se puede mezclar todo en una sola planilla.
 
