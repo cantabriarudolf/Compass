@@ -6,23 +6,25 @@ subirlas al sistema para que la carga sea una vez y sin duplicados.
 
 ## 🚦 El orden importa: estructura → personas → vínculos → finanzas
 
-Hay **ocho bloques** y se cargan en este orden, porque cada uno necesita el anterior:
+Hay **nueve bloques** y se cargan en este orden, porque cada uno necesita el anterior:
 
 1. **Estructura**: los sectores (macro y micro) y las unidades con su Rol SII, metraje, prorrateo,
    tipo y estado de ocupación.
-2. **Personas**: el padrón de gente (propietarios, residentes, personal, directiva, contratistas),
+2. **Medidores**: agua, luz y gas de cada unidad que ya existe (por Rol SII). Cada servicio va con
+   su cliente y su medidor; el bloque no crea unidades y no borra los medidores que no trae.
+3. **Personas**: el padrón de gente (propietarios, residentes, personal, directiva, contratistas),
    una fila por persona con su RUT.
-3. **Personal**: la ficha laboral del personal de servicio, por RUT. Necesita que la persona ya
+4. **Personal**: la ficha laboral del personal de servicio, por RUT. Necesita que la persona ya
    esté en el padrón (no crea personas), le suma el rol «personal» y resuelve AFP y previsión
    contra el catálogo del país. No genera nóminas.
-4. **Vínculos**: quién vive o trabaja en cada unidad. El vínculo necesita **la unidad ya cargada**
+5. **Vínculos**: quién vive o trabaja en cada unidad. El vínculo necesita **la unidad ya cargada**
    (la busca por Rol SII) y **la persona ya cargada** (la busca por RUT). Si lo subís antes, el
    sistema rechaza fila por fila con el motivo — no hay vuelta que darle.
-5. **Egresos**: los gastos históricos de la comunidad, un documento por fila.
-6. **Ingresos**: los ingresos históricos a los fondos, con el mismo formato que los egresos.
-7. **Pagos históricos**: lo que cada unidad ya pagó, comprobante por comprobante. Va después de que
+6. **Egresos**: los gastos históricos de la comunidad, un documento por fila.
+7. **Ingresos**: los ingresos históricos a los fondos, con el mismo formato que los egresos.
+8. **Pagos históricos**: lo que cada unidad ya pagó, comprobante por comprobante. Va después de que
    exista el cobro del período: se anexa a los pagos de ese cobro y **no crea** cobros ni asientos.
-8. **Saldos de apertura**: la deuda anterior de cada unidad al día de corte. Va **al final**: crea
+9. **Saldos de apertura**: la deuda anterior de cada unidad al día de corte. Va **al final**: crea
    un cobro por unidad imputado al fondo de gasto común activo y **rechaza la importación entera**
    si ya hay una emisión de gastos comunes del período del corte o de uno anterior — si no, el mes
    se cobraría dos veces.
@@ -43,14 +45,15 @@ usarla, el servidor le responde **403 Permiso denegado**.
 
 Lo que se ve:
 
-- **Ocho tarjetas iguales**: *Estructura*, *Personas*, *Personal*, *Vínculos*, *Egresos*,
-  *Ingresos*, *Pagos históricos* y *Saldos de apertura*, cada una con su descripción.
+- **Nueve tarjetas iguales**: *Estructura*, *Medidores*, *Personas*, *Personal*, *Vínculos*,
+  *Egresos*, *Ingresos*, *Pagos históricos* y *Saldos de apertura*, cada una con su descripción.
 - En cada tarjeta:
   1. Un **aviso amarillo** permanente: que un `.xlsx` hay que guardarlo como CSV, y que las filas
      de ejemplo de la plantilla vienen marcadas con «EJEMPLO-» y el importador las rechaza a
      propósito.
   2. Botón **«Descargar plantilla»**.
-  3. Selector de **archivo CSV** y botón **«Ver vista previa»**.
+  3. Zona de **archivo CSV**: se puede **arrastrar** el archivo a la tarjeta o buscarlo con el
+     selector; después, botón **«Ver vista previa»**.
   4. El **reporte fila por fila** (con badges: Total, Válidas, Con error, Crear, Actualizar,
      Sin cambios).
   5. Botón **«Importar»**, que queda deshabilitado hasta que la vista previa salga sin errores.
@@ -87,6 +90,25 @@ existen, esa fila da error y hay que crearlos primero por pantalla (Módulos 01 
 Administrativos). Las dos cosas que el CSV no trae: la etiqueta visual de los sectores (los
 sectores nuevos quedan con la etiqueta genérica «Sector») y los medidores de servicios de la
 unidad (quedan vacíos; se cargan por pantalla).
+
+### Bloque Medidores (7 columnas)
+
+Los **servicios de una unidad que ya existe**: agua, luz y gas. La plantilla es
+`plantilla-medidores.csv`. Se sube **después de Estructura**; el archivo del escenario se llama
+`09-medidores.csv` por el orden de los archivos preparados, pero la dependencia manda: la unidad
+tiene que existir.
+
+| Encabezado | Qué es | Ejemplo de valor |
+| --- | --- | --- |
+| `rol_sii` | Rol SII de la unidad (clave) | `8842-1101` |
+| `agua_cliente`, `agua_medidor` | Cliente y medidor de agua | `C-AG-88421101` / `M-AG-88421101` |
+| `luz_cliente`, `luz_medidor` | Cliente y medidor de luz | `C-LZ-88421101` / `M-LZ-88421101` |
+| `gas_cliente`, `gas_medidor` | Cliente y medidor de gas | vacío |
+
+Cada servicio va como **par completo**: si mandas el cliente sin el medidor (o al revés), la fila
+falla con el motivo. La fila tiene que traer **al menos un** par. El importador **no crea unidades**
+ni sectores, y el merge **conserva** los servicios que la fila no trae: una planilla de sólo agua no
+borra la luz ya cargada.
 
 ### Bloque Personas (6 columnas)
 
@@ -265,7 +287,7 @@ otra vez sin miedo.
 
 ## 🚫 Qué NO se puede cargar todavía (por CSV)
 
-El importador cubre **ocho bloques** y nada más. Todavía **no** se puede cargar por CSV:
+El importador cubre **nueve bloques** y nada más. Todavía **no** se puede cargar por CSV:
 
 - **Emisiones y cobros de gastos comunes**: se generan emitiendo en la pantalla de Gastos Comunes.
 - **Nóminas**: la ficha laboral sí entra por CSV, pero la liquidación es una operación mensual con
@@ -283,7 +305,7 @@ falla — primero se emite, después se carga el detalle de lo pagado.
 
 ## 🪜 El arranque completo: los doce pasos
 
-Los ocho bloques de arriba son la mitad de la puesta en marcha. La otra mitad vive en
+Los nueve bloques de arriba son la mitad de la puesta en marcha. La otra mitad vive en
 **`/admin/arranque`** (menú de **Sistema**): una pantalla que mide **doce pasos** contra la base y
 anuncia cuántos faltan («faltan N de 12»). Cada paso muestra **el número medido** —«0 unidades», «2
 fondos de gasto común activos»— y el enlace a la pantalla donde se resuelve.
@@ -306,7 +328,7 @@ paso vuelve a **pendiente**. El orden es este y la pantalla no lo reordena:
 | 11 | Emisión de gasto común | Emisiones hechas | `/finanzas/gastos-comunes` |
 | 12 | Usuarios de la comunidad | Usuarios **además de tu cuenta**: una comunidad de una sola cuenta no tiene a quién notificar | `/admin/usuarios` |
 
-Los pasos 1 a 6 son los que resuelven los ocho bloques de carga de este manual (el catálogo del
+Los pasos 1 a 6 son los que resuelven los bloques de estructura, personas, vínculos y finanzas; medidores, personal y pagos históricos se cargan además por su tarjeta (el catálogo del
 país va por su botón en `/admin/maestros`, los demás por CSV); el detalle de **pagos históricos**
 necesita además el paso 11, la emisión del período. Del 7 en adelante se cargan por pantalla, uno
 por módulo.

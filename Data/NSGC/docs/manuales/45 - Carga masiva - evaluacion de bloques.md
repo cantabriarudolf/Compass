@@ -1,6 +1,6 @@
 # 45 — Carga masiva: qué se puede cargar en bloque y qué no
 
-Después de sumar el bloque **Personal** (ficha laboral) a la carga inicial, quedan datos que todavía
+Después de sumar los bloques **Personal** (ficha laboral) y **Medidores** a la carga inicial, quedan datos que todavía
 se completan pantalla por pantalla. Esta es la evaluación de cada uno: si se **puede** convertir en
 una planilla, cuánto vale, cuánto cuesta y qué riesgo tiene. No es una lista de deseos: es el
 registro para decidir qué se desarrolla después, con el criterio de que una planilla se justifica
@@ -8,8 +8,8 @@ cuando el dato es **repetitivo y verificable**, no cuando es un acto legal o un 
 
 ## Lo que ya entra en bloque
 
-Ocho planillas en `/admin/carga-inicial`: estructura, personas, **personal**, vínculos, egresos,
-ingresos, saldos de apertura y pagos históricos. Todas con plantilla descargable, vista previa que no
+Nueve planillas en `/admin/carga-inicial`: estructura, **medidores**, personas, **personal**, vínculos,
+egresos, ingresos, saldos de apertura y pagos históricos. Todas con plantilla descargable, vista previa que no
 escribe, recarga idempotente y validación por fila.
 
 ## La evaluación
@@ -20,7 +20,7 @@ invitaciones, cálculo legal).
 
 | Dato que hoy es manual | ¿Se puede en bloque? | Cómo sería | Valor | Esfuerzo | Riesgo / límite | Recomendación |
 |---|---|---|---|---|---|---|
-| **Medidores y etiqueta de sector** (hoy por unidad) | **Sí** | Columnas **opcionales** en la planilla de estructura: `agua_cliente`, `agua_medidor`, `luz_cliente`, `luz_medidor`, `gas_cliente`, `gas_medidor`, `etiqueta_sector` | Alto: es el dato más tedioso de completar unidad por unidad | Chico/medio (contrato de la planilla de estructura, compatible hacia atrás) | El CSV hoy no los trae y la pantalla los edita después; hay que definir qué pasa si una columna viene vacía (no borrar el valor existente) | **Primera candidata.** Alto valor, bajo riesgo, reusa la planilla que ya se sube |
+| **Medidores** | **Sí, hecho (03/12/2026)** | Bloque propio `09-medidores.csv` (no columnas en estructura: el parser exige los encabezados exactos) con `rol_sii`, agua, luz y gas; par cliente+medidor por servicio | Alto: era el dato más tedioso de completar unidad por unidad | Chico/medio, ya implementado | El merge conserva los servicios que la fila no trae; no crea unidades; `mp:importar` sólo administrador | **Hecho.** 84 filas en el escenario; 8 tests de importador. La **etiqueta de sector** sigue a mano (es del sector, no de la unidad) |
 | **Cargos de directiva** (presidente, tesorero, secretario) | **Sí** | CSV `rut, cargo, fecha_asuncion, capacidad`; valida un cargo por persona y un período vigente; escribe `datosGobernanza` | Medio: son 3 a 9 filas, pero se equivocan seguido | Chico/medio | La elegibilidad (propietario/conyugue/apoderado) y el período vigente tienen reglas; el importador no debe crear el período, sólo los cargos | **Segunda candidata.** Es la deuda que queda de F62 junto con nóminas |
 | **Proveedores** (PE) | **Sí** | CSV `rut, nombre, rubro, contacto, telefono, email, sitio_web`; RUT único por comunidad | Medio en comunidades con muchos proveedores | Chico | El RUT comparte espacio con el padrón de personas (ya resuelto en otros seeds); no crear desde acá las mantenciones | **Tercera candidata.** Bajo riesgo, sirve para el onboarding real |
 | **Amenities reservables** (RA) | **Sí** | CSV `nombre, tipo, aforo, tarifa, garantia, duracion_bloque_horas` | Bajo/medio: son pocos (2 quinchos, salón, piscina) | Chico | Reglas de reserva (anticipación, cancelación, penalización) tienen defaults; la planilla debe declararlos o usar los de la comunidad | **Cuarta candidata.** Barata, pero no bloquea el arranque |

@@ -35,19 +35,20 @@ congela es **todo lo que mueve plata o padrón**.
 
 ## 3. Qué hay que preparar antes (todo junto, antes de empezar)
 
-Ocho planillas en CSV. Las plantillas se descargan desde `/admin/carga-inicial`; no hay que
+Nueve planillas en CSV. Las plantillas se descargan desde `/admin/carga-inicial`; no hay que
 armarlas a mano.
 
 | # | Qué | De dónde sale |
 |---|---|---|
 | 1 | **Estructura**: sectores y unidades | La planilla del edificio: torre/piso, número, rol SII, tipo, estado de ocupación |
-| 2 | **Personas**: el padrón | Nómina de copropietarios y residentes, con RUT y correo |
-| 3 | **Personal**: ficha laboral | Cargo, fecha de ingreso, contrato, AFP, previsión, jornada y sueldo del personal de servicio |
-| 4 | **Vínculos**: quién vive dónde | Qué persona es propietaria, arrendataria, ocupante de cada unidad |
-| 5 | **Egresos**: gastos históricos | El libro de gastos de los años que se quieran cargar |
-| 6 | **Ingresos**: plata que entró | El libro de ingresos de esos años |
-| 7 | **Saldos de apertura** | Una fila por unidad: cuánto debe a la fecha de corte |
-| 8 | **Pagos históricos** | El detalle de lo ya pagado, si se quiere: se anexa al cobro del período |
+| 2 | **Medidores**: servicios por unidad | Agua, luz y gas de cada unidad, con cliente y medidor |
+| 3 | **Personas**: el padrón | Nómina de copropietarios y residentes, con RUT y correo |
+| 4 | **Personal**: ficha laboral | Cargo, fecha de ingreso, contrato, AFP, previsión, jornada y sueldo del personal de servicio |
+| 5 | **Vínculos**: quién vive dónde | Qué persona es propietaria, arrendataria, ocupante de cada unidad |
+| 6 | **Egresos**: gastos históricos | El libro de gastos de los años que se quieran cargar |
+| 7 | **Ingresos**: plata que entró | El libro de ingresos de esos años |
+| 8 | **Saldos de apertura** | Una fila por unidad: cuánto debe a la fecha de corte |
+| 9 | **Pagos históricos** | El detalle de lo ya pagado, si se quiere: se anexa al cobro del período |
 
 **Antes de la ventana**, dos cosas que el sistema no puede adivinar y que deben existir cargadas:
 los **tipos de unidad** y los **estados de ocupación** de esa comunidad. Si faltan, la estructura se
@@ -59,6 +60,7 @@ rechaza con el motivo, fila por fila.
 1. Catálogo del país        (un botón en Maestros: AFP, salud, bancos, índices, feriados)
 2. Tipos de unidad y estados de ocupación
 3. Estructura               (crea los sectores y las unidades)
+3b. Medidores               (agua/luz/gas de esas unidades)
 4. Personas                 (el padrón)
 5. Personal                 (la ficha laboral; necesita el RUT del padrón)
 6. Vínculos                 (falla si falta la persona o la unidad)
@@ -87,13 +89,13 @@ Antes de dar la ventana por cerrada, cinco verificaciones:
 2. **Los números coinciden**: unidades cargadas = unidades de la planilla; personas = padrón;
    vínculos = cada unidad con al menos un propietario.
 3. **La deuda total del sistema = la deuda total de la planilla** a la fecha de corte.
-4. **El arranque no tiene faltantes**: `/admin/arranque` en cero (o sólo los pasos que se deciden no usar).
+4. **El arranque no tiene faltantes**: `/admin/arranque` en cero (o sólo los pasos que se deciden no usar). Si acabas de cargar y la pantalla se ve vieja, el botón **«Actualizar»** vuelve a medir; al volver con el botón atrás, la pantalla se refresca sola.
 5. **Un vecino de prueba entra y ve su unidad y su deuda.** Si eso funciona, el resto es repetir.
 
 ## 6. Qué es masivo y qué es a mano
 
-Sólo **ocho datos** entran en bloque por CSV: estructura, personas, personal, vínculos, egresos,
-ingresos, saldos de apertura y pagos históricos. Son los de la tabla de la sección 3; los pagos van
+Sólo **nueve datos** entran en bloque por CSV: estructura, medidores, personas, personal, vínculos,
+egresos, ingresos, saldos de apertura y pagos históricos. Son los de la tabla de la sección 3; los pagos van
 después del cobro del período. Todos tienen **plantilla descargable** en `/admin/carga-inicial`,
 vista previa que no escribe y recarga idempotente.
 
@@ -109,7 +111,7 @@ Todo lo demás se completa **pantalla por pantalla** y **no tiene plantilla**:
 | Versión del reglamento | `/admin/configuracion` → «Reglamento de gasto común» | una por versión, respaldada por un documento legal del archivo |
 | Amenities reservables | `/admin/elementos` | uno por espacio, con aforo y tarifa |
 | Proveedores y mantenciones | `/operaciones/proveedores` y `/admin/mantenciones` | uno por proveedor y un plan por mantención |
-| Medidores y etiqueta de sector | `/inventario/estructura` | por unidad: el CSV de estructura no los trae |
+| Etiqueta de sector | `/inventario/estructura` | por sector: el CSV crea el sector con la etiqueta genérica |
 
 Antes de la primera emisión hay dos pasos a mano que la bloquean si faltan: el **documento legal**
 del reglamento en el archivo y la **versión del reglamento** declarada en Configuración con ese
@@ -122,7 +124,7 @@ documento como respaldo. Sin ellos la emisión responde `sin_version`.
   parámetros legales, no un dato de arranque.
 - **Cuentas de acceso**: una por una, con invitación de un solo uso.
 - **Fotos, PDF y documentos**: se suben a mano, uno por uno.
-- **Medidores y etiqueta de sector**: el CSV no los trae; se completan por unidad después.
+- **Etiqueta de sector**: el CSV crea el sector con la etiqueta genérica; se ajusta después.
 - **Pagos históricos**: hay bloque CSV, pero necesita el cobro del período ya emitido (o el saldo de
   apertura). El saldo de cada unidad sigue siendo la fuente de la deuda.
 

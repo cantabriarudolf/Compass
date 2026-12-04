@@ -168,9 +168,9 @@ const A_MANO: ReadonlyArray<{ dato: string; donde: string; cuantas: string }> = 
     cuantas: "uno por proveedor y un plan por mantención",
   },
   {
-    dato: "Medidores y etiqueta de sector",
+    dato: "Etiqueta de sector",
     donde: "/inventario/estructura",
-    cuantas: "por unidad: el CSV de estructura no los trae",
+    cuantas: "por sector: el CSV lo crea con la etiqueta genérica",
   },
 ]
 
@@ -293,12 +293,17 @@ export default function PautaMigracionPage() {
         </ul>
       </Bloque>
 
-      <Bloque titulo="Fuera de los doce pasos: dos planillas más">
+      <Bloque titulo="Fuera de los doce pasos: tres planillas más">
         <p>
-          Además de los bloques del arranque, Carga inicial tiene dos planillas que no son pasos
+          Además de los bloques del arranque, Carga inicial tiene tres planillas que no son pasos
           obligatorios pero ahorran trabajo:
         </p>
         <ul className="list-disc space-y-2 pl-5">
+          <li>
+            <strong>Medidores</strong>: agua, luz y gas de una unidad que ya existe, con cliente y
+            medidor. Se sube <strong>después de Estructura</strong>; no crea unidades ni borra los
+            servicios que la fila no trae.
+          </li>
           <li>
             <strong>Personal (ficha laboral)</strong>: carga masiva por CSV. Se sube{" "}
             <strong>después de Personas</strong> (usa el RUT que ya está en el padrón), suma el rol

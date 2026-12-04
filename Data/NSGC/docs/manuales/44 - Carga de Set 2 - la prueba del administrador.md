@@ -3,7 +3,7 @@
 Esta es la guía para hacer, **como lo haría un administrador de comunidad**, la carga del escenario
 de pruebas de Set 2: qué se sube, dónde, qué entra en bloque y qué se completa a mano.
 
-El escenario ya está armado en ocho archivos preparados. No hay que llenar planillas: se suben tal
+El escenario ya está armado en nueve archivos preparados. No hay que llenar planillas: se suben tal
 cual. Lo que no tiene carga masiva se completa en pantalla, y está listado acá con la ruta y los
 valores que corresponden a este escenario.
 
@@ -31,7 +31,7 @@ En un cliente real, esos datos son los pasos 1, 2 y 9 de la pauta
 
 ---
 
-## 1. Carga masiva: las ocho planillas
+## 1. Carga masiva: las nueve planillas
 
 Los archivos de esta prueba están en `k0mp4ss_fe/apps/web/data/set2-carga/` (versionados). Para un
 cliente real, la plantilla vacía de cada bloque se descarga desde la misma tarjeta de
@@ -43,20 +43,24 @@ cliente real, la plantilla vacía de cada bloque se descarga desde la misma tarj
 | # | Bloque | Archivo | Filas | Depende de |
 |---|---|---|---|---|
 | 1 | Estructura | `01-estructura.csv` | 157 | tipos y estados de ocupación |
-| 2 | Personas | `02-personas.csv` | 114 | — |
-| 3 | Personal | `08-personal.csv` | 5 | personas (el RUT ya tiene que existir) |
-| 4 | Vínculos | `03-vinculos.csv` | 198 | estructura y personas |
-| 5 | Egresos | `04-egresos.csv` | 57 | fondos |
-| 6 | Ingresos | `05-ingresos.csv` | 25 | fondos |
-| 7 | Saldos de apertura | `06-saldos.csv` | 28 | estructura y fondo de gasto común |
-| 8 | Pagos históricos | `07-pagos-historicos.csv` | 16 | saldos (crean el cobro de octubre) |
+| 2 | Medidores | `09-medidores.csv` | 84 | estructura (la unidad ya existe) |
+| 3 | Personas | `02-personas.csv` | 114 | — |
+| 4 | Personal | `08-personal.csv` | 5 | personas (el RUT ya tiene que existir) |
+| 5 | Vínculos | `03-vinculos.csv` | 198 | estructura y personas |
+| 6 | Egresos | `04-egresos.csv` | 57 | fondos |
+| 7 | Ingresos | `05-ingresos.csv` | 25 | fondos |
+| 8 | Saldos de apertura | `06-saldos.csv` | 28 | estructura y fondo de gasto común |
+| 9 | Pagos históricos | `07-pagos-historicos.csv` | 16 | saldos (crean el cobro de octubre) |
 
-**Cómo se sube cada una**: `/admin/carga-inicial` → tarjeta del bloque → «Ver vista previa» →
-revisar que «Con error» sea **0** → «Importar». Si una fila da error, se corrige el archivo y se
+**Cómo se sube cada una**: `/admin/carga-inicial` → tarjeta del bloque → **arrastra el CSV** a la
+zona o búscalo con el selector → «Ver vista previa» → revisar que «Con error» sea **0** →
+«Importar». Si una fila da error, se corrige el archivo y se
 vuelve a subir completo: la carga es idempotente y no duplica.
 
 **Dos ordenes que no son el número del archivo**:
 
+- El **09-medidores** se sube **después de 01-estructura**: los medidores se cuelgan de una unidad
+  que ya existe. El importador no crea unidades.
 - El **08-personal** se sube **después de 02-personas**: la ficha laboral se cuelga de una persona
   que ya existe en el padrón. El importador no crea personas.
 - Los **pagos históricos** van **después de los saldos de apertura**: no crean cobros. En una base
@@ -174,6 +178,8 @@ No es parte de la carga de este escenario, pero es lo que falta para emitir gast
 - [ ] Abrir `/admin/arranque`: debe mostrar hechos catálogo, tipos, estados, configuración, fondos y
       usuarios; pendientes estructura, personas y vínculos.
 - [ ] Subir `01-estructura.csv` (157) y verificar el conteo en `/inventario/estructura`.
+- [ ] Subir `09-medidores.csv` (84) y verificar una unidad en `/inventario/estructura` con sus
+      medidores de agua y luz.
 - [ ] Subir `02-personas.csv` (114) y verificar en `/personas/residentes`.
 - [ ] Subir `08-personal.csv` (5) y verificar en `/personas/personal` que las cinco fichas
       tengan cargo y sueldo (el administrador conserva además su unidad como propietario).
@@ -196,6 +202,7 @@ No es parte de la carga de este escenario, pero es lo que falta para emitir gast
 | Qué | Dónde se mira | Debe decir |
 |---|---|---|
 | Unidades | `/inventario/estructura` | **157** (80 deptos, 4 locales, 73 estacionamientos) |
+| Medidores | `/inventario/estructura` (ficha de una unidad) | **84** unidades con servicios (80 deptos con agua+luz y 4 locales con agua) |
 | Personas | `/personas/residentes` + `/personas/personal` | **114** (73 dueños, 33 arrendatarios, 4 ocupantes, 4 de servicio nuevos; el administrador es uno de los dueños) |
 | Vínculos vigentes | `/comunidad/personas` | **198** |
 | Egresos / ingresos | `/finanzas/gastos-comunes` | **57** / **25** |
@@ -219,4 +226,4 @@ hasta que la cifra cierre.
 - No reemplaza la pauta de migración: la fecha de corte, la ventana de congelamiento y el orden
   general están en `/admin/arranque/pauta` y en el manual 43.
 
-*Última actualización: 03 de Diciembre 2026 — incluye la ficha laboral en bloque (`08-personal`) y el administrador propietario.*
+*Última actualización: 03 de Diciembre 2026 — incluye la ficha laboral en bloque (`08-personal`), los medidores (`09-medidores`) y el administrador propietario.*

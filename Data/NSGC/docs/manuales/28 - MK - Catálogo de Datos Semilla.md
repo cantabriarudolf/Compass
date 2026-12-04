@@ -25,14 +25,14 @@ k0mp4ss_fe/apps/web/data/
 │   └── punto-cero-2324.json       ← Fixture histórico 2023-2024 (P2): fondo Cuenta Corriente + 182 egresos +44 ingresos +24 saldos CC (fuente INGvsEGR.xlsx, 4+1 con monto 0 filtrados)
 ├── inventario/
 │   └── estructura.ts              ← Tipos de unidad, sectores y unidades (incluye plazas u-E-*)
-└── set2-carga/                    ← Las 8 planillas del Set 2 de carga (escenario ficticio completo; ver sección 17)
+└── set2-carga/                    ← Las 9 planillas del Set 2 de carga (escenario ficticio completo; ver sección 17)
 ```
 
 > **⚠️ Desde ST**, casi todo vive en el store `compass-store` (`lib/store.ts`) con migraciones versionadas. Las colecciones PI/AD/GD (Sesión 1) nacen **vacías por diseño** dentro del store — ver sección 5. Las colecciones CO/GE (Sesión 2) siguen el mismo patrón; la excepción es `plantillasCO`, que se **siembra** desde `data/comunidad/plantillas-co.ts` — ver sección 6. En la Sesión 3 el patrón se repite para **IR/IN/MT**: `tiposInfraccionIN` se siembra desde `data/finanzas/tipos-infraccion.ts`; `activosIR`, `solicitudesInsumoIR`, `entregasEPP`, `infraccionesIN`, `trabajosMT` y `proyectosMT` nacen vacías — ver sección 7. En la **Sesión 4** lo hace **RA/CV**: `plantillasCV` se siembra desde `data/comunidad/plantillas-cv.ts`; `elementosRA`, `reservasRA` y `avisosCV` nacen vacías — ver sección 8. En la **Sesión 5** llega **FI**: `fondosFI` se siembra inline desde el propio store (3 fondos NSGC); `egresosFI`, `emisionesGC` y `cobrosFI` nacen vacías — ver sección 9. **P2 Punto Cero** añade `punto-cero-2324.json` (fixture versionado) y migra 4º fondo + 182 egresos +44 ingresos vía v27 idempotente.
 
 > **⚠️ Ojo con el dataset de demo**: `scripts/seed-demo-consistente.ts` **no vive en `data/`** — siembra la base con la comunidad de demostración (80 deptos, 4 locales, 100 estacionamientos, 73 dueños, finanzas y portería del día). Sus conteos y patrones de id están en la **sección 15** al final, y no coinciden con los dumps de `data/` porque son datasets distintos.
 >
-> **⚠️ El Set 2 de carga es un tercer dataset**, con sus planillas versionadas dentro de `data/`: `scripts/set2-escenario.ts` genera las ocho planillas de `k0mp4ss_fe/apps/web/data/set2-carga/` (80 deptos, 4 locales, **73** estacionamientos, 73 dueños, personal de servicio y finanzas de 2026-06 a 2026-11). Sus conteos están en la **sección 17**.
+> **⚠️ El Set 2 de carga es un tercer dataset**, con sus planillas versionadas dentro de `data/`: `scripts/set2-escenario.ts` genera las nueve planillas de `k0mp4ss_fe/apps/web/data/set2-carga/` (80 deptos, 4 locales, **73** estacionamientos, 73 dueños, personal de servicio y finanzas de 2026-06 a 2026-11). Sus conteos están en la **sección 17**.
 
 ---
 
@@ -590,18 +590,18 @@ Patrones de id de portería: `vis-<AAAA-MM-DD>-NN`, `enc-<AAAA-MM-DD>-NN`. La fe
 *Última actualización: 07 de Noviembre 2026 — sección 16 completada: el cuarto PDF de `public/archivo-documentos/` no lo referencia ninguna fila y la retirada de la pestaña «Biblioteca» ya ocurrió*
 *Anterior: 06 de Noviembre 2026 — sección 16: semilla del archivo de documentos de la comunidad (3 legales + 1 circular comunitaria)*
 
-### 17. Set 2 de carga — escenario ficticio en ocho planillas (03/12/2026)
+### 17. Set 2 de carga — escenario ficticio en nueve planillas (03/12/2026)
 
 > Este dataset **no** se siembra con `seed-db-from-data`: entra por la pantalla
-> `/admin/carga-inicial` (los ocho CSV de `k0mp4ss_fe/apps/web/data/set2-carga/`). Es el juego de datos con el
+> `/admin/carga-inicial` (los nueve CSV de `k0mp4ss_fe/apps/web/data/set2-carga/`). Es el juego de datos con el
 > que se hacen las pruebas manuales del sistema en Set 2.
 
 | Campo | Detalle |
 |-------|---------|
 | **Fuente única** | `k0mp4ss_fe/apps/web/scripts/set2-escenario.ts` — define unidades, personas, vínculos, movimientos, saldos, pagos y personal. No toca la base ni el disco. |
-| **Generador** | `npm run set2:csv` (`scripts/generar-set2-carga.ts`) escribe los ocho archivos en `k0mp4ss_fe/apps/web/data/set2-carga/` (versionados). |
+| **Generador** | `npm run set2:csv` (`scripts/generar-set2-carga.ts`) escribe los nueve archivos en `k0mp4ss_fe/apps/web/data/set2-carga/` (versionados). |
 | **Complementos** | `npm run set2:complementos` (`scripts/seed-set2-complementos.ts`) corre **después** de la carga: nóminas en borrador, cargos de la directiva y enlace de las cuentas TEST con su ficha. La ficha laboral ya entra por `08-personal.csv`. |
-| **Guardián** | `test/set2-carga.test.ts` (14 casos): escenario pedido, cada fila pasa la validación real del importador y los CSV versionados coinciden byte a byte con el generador. |
+| **Guardián** | `test/set2-carga.test.ts` (15 casos): escenario pedido, cada fila pasa la validación real del importador y los CSV versionados coinciden byte a byte con el generador. |
 | **Documentación operativa** | Manual **44** (checklist del administrador, versionado) y `odd/pruebas-manuales/00-LEEME.md` (guía local: orden, conteos y trampas). |
 
 | Archivo | Filas | Contenido |
@@ -614,14 +614,16 @@ Patrones de id de portería: `vis-<AAAA-MM-DD>-NN`, `enc-<AAAA-MM-DD>-NN`. La fe
 | `06-saldos.csv` | 28 | Deuda de apertura al 2026-10-15 (24 deptos, 2 locales, 2 estacionamientos). Crea un `CobroFI` por unidad. |
 | `07-pagos-historicos.csv` | 16 | Pagos de octubre de 2026 que se anexan al cobro de saldo de apertura. La mitad paga completo; el resto abona una parte. |
 | `08-personal.csv` | 5 | Ficha laboral (cargo, fecha de ingreso, contrato, AFP, previsión, jornada y sueldo) del administrador, el nochero de domingo y los tres conserjes. Se sube después de `02-personas`. |
+| `09-medidores.csv` | 84 | Agua, luz y gas de las 80 unidades residenciales y los 4 locales (los estacionamientos no tienen suministro). Se sube después de `01-estructura`. |
 
 **Cómo se carga en Set 2** (después de `wipe` + `seed`, con el cliente de Prisma de Postgres):
 
-1. `/admin/carga-inicial` → subir las ocho planillas: `01` → `02` → `08-personal` → `03` → `07`.
-   El `08` va después de personas porque la ficha laboral se cuelga de una persona del padrón; los
-   pagos históricos van después de los saldos de apertura porque el cobro al que se anexan es el
-   que crea el saldo (una base limpia no tiene emisión de gasto común: la emisión exige versión del
-   reglamento).
+1. `/admin/carga-inicial` → subir las nueve planillas: `01` → `09-medidores` → `02` →
+   `08-personal` → `03` → `07`. El `09` va después de la estructura (la unidad ya tiene que
+   existir); el `08` después de personas porque la ficha laboral se cuelga de una persona del
+   padrón; los pagos históricos van después de los saldos de apertura porque el cobro al que se
+   anexan es el que crea el saldo (una base limpia no tiene emisión de gasto común: la emisión exige
+   versión del reglamento).
 2. `npm run set2:complementos` → nóminas en borrador, cargos de directiva y enlace de cuentas TEST.
 3. Verificar los conteos de la tabla de arriba; el detalle operativo y las trampas están en
    `odd/pruebas-manuales/00-LEEME.md` (guía local).
@@ -636,4 +638,4 @@ part-time, con salario) y tres conserjes (turno mañana, tarde y noche). La fich
 dueño residente, arriendo (con cuatro arrendatarios que pueden ver finanzas), vacante, en venta y en
 mantención, más cuatro unidades con copropietario y cuatro con ocupante.
 
-*Última actualización: 03 de Diciembre 2026 — sección 17: escenario de Set 2 de carga con sus ocho planillas, personal de servicio (ficha laboral en CSV) y guardián*
+*Última actualización: 03 de Diciembre 2026 — sección 17: escenario de Set 2 de carga con sus nueve planillas (medidores incluidos), personal de servicio y guardián*
