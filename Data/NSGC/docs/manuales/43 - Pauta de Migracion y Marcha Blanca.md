@@ -41,7 +41,7 @@ armarlas a mano.
 | # | Qué | De dónde sale |
 |---|---|---|
 | 1 | **Estructura**: sectores y unidades | La planilla del edificio: torre/piso, número, rol SII, tipo, estado de ocupación |
-| 2 | **Medidores**: servicios por unidad | Agua, luz y gas de cada unidad, con cliente y medidor |
+| 2 | **Medidores** (opcional) | Agua, luz y gas de cada unidad, con cliente y medidor. Puede venir en las columnas opcionales de Estructura |
 | 3 | **Personas**: el padrón | Nómina de copropietarios y residentes, con RUT y correo |
 | 4 | **Personal**: ficha laboral | Cargo, fecha de ingreso, contrato, AFP, previsión, jornada y sueldo del personal de servicio |
 | 5 | **Vínculos**: quién vive dónde | Qué persona es propietaria, arrendataria, ocupante de cada unidad |
@@ -60,7 +60,7 @@ rechaza con el motivo, fila por fila.
 1. Catálogo del país        (un botón en Maestros: AFP, salud, bancos, índices, feriados)
 2. Tipos de unidad y estados de ocupación
 3. Estructura               (crea los sectores y las unidades)
-3b. Medidores               (agua/luz/gas de esas unidades)
+3b. Medidores (opcional)     (si no vinieron en las columnas de Estructura)
 4. Personas                 (el padrón)
 5. Personal                 (la ficha laboral; necesita el RUT del padrón)
 6. Vínculos                 (falla si falta la persona o la unidad)

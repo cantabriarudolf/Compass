@@ -606,7 +606,7 @@ Patrones de id de portería: `vis-<AAAA-MM-DD>-NN`, `enc-<AAAA-MM-DD>-NN`. La fe
 
 | Archivo | Filas | Contenido |
 |---------|-------|-----------|
-| `01-estructura.csv` | 157 | 80 departamentos (5 edificios × 4 pisos × 4 deptos), 4 locales en un mismo sector, 73 estacionamientos privados. Prorrateo = metraje / metraje total. |
+| `01-estructura.csv` | 157 | 80 departamentos (5 edificios × 4 pisos × 4 deptos), 4 locales en un mismo sector, 73 estacionamientos privados. Incluye las seis columnas opcionales de medidores (84 unidades con servicios). Prorrateo = metraje / metraje total. |
 | `02-personas.csv` | 114 | 73 dueños, 33 arrendatarios, 4 ocupantes y 4 personas de servicio nuevas. El administrador es una de las 73 personas dueñas (roles `propietario|residente|personal`): una sola ficha, un solo RUT. |
 | `03-vinculos.csv` | 198 | 157 propietarios (uno por unidad), 33 arrendatarios, 4 copropietarios y 4 ocupantes. |
 | `04-egresos.csv` | 57 | Gastos 2026-06 a 2026-11: mantención, servicios básicos, aseo, jardinería, seguros y amenities, imputados a los tres fondos. |
@@ -614,16 +614,15 @@ Patrones de id de portería: `vis-<AAAA-MM-DD>-NN`, `enc-<AAAA-MM-DD>-NN`. La fe
 | `06-saldos.csv` | 28 | Deuda de apertura al 2026-10-15 (24 deptos, 2 locales, 2 estacionamientos). Crea un `CobroFI` por unidad. |
 | `07-pagos-historicos.csv` | 16 | Pagos de octubre de 2026 que se anexan al cobro de saldo de apertura. La mitad paga completo; el resto abona una parte. |
 | `08-personal.csv` | 5 | Ficha laboral (cargo, fecha de ingreso, contrato, AFP, previsión, jornada y sueldo) del administrador, el nochero de domingo y los tres conserjes. Se sube después de `02-personas`. |
-| `09-medidores.csv` | 84 | Agua, luz y gas de las 80 unidades residenciales y los 4 locales (los estacionamientos no tienen suministro). Se sube después de `01-estructura`. |
+| `09-medidores.csv` | 84 | Agua, luz y gas de las 80 unidades residenciales y los 4 locales (los estacionamientos no tienen suministro). **Opcional**: el `01` ya trae los medidores; este bloque sirve para actualizarlos o para una estructura ya cargada. |
 
 **Cómo se carga en Set 2** (después de `wipe` + `seed`, con el cliente de Prisma de Postgres):
 
-1. `/admin/carga-inicial` → subir las nueve planillas: `01` → `09-medidores` → `02` →
-   `08-personal` → `03` → `07`. El `09` va después de la estructura (la unidad ya tiene que
-   existir); el `08` después de personas porque la ficha laboral se cuelga de una persona del
+1. `/admin/carga-inicial` → subir las planillas: `01` (con medidores) → `02` → `08-personal` →
+   `03` → `07`. El `08` va después de personas porque la ficha laboral se cuelga de una persona del
    padrón; los pagos históricos van después de los saldos de apertura porque el cobro al que se
    anexan es el que crea el saldo (una base limpia no tiene emisión de gasto común: la emisión exige
-   versión del reglamento).
+   versión del reglamento). El `09-medidores` es opcional: el `01` ya trae los medidores.
 2. `npm run set2:complementos` → nóminas en borrador, cargos de directiva y enlace de cuentas TEST.
 3. Verificar los conteos de la tabla de arriba; el detalle operativo y las trampas están en
    `odd/pruebas-manuales/00-LEEME.md` (guía local).

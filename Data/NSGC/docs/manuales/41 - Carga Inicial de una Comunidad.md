@@ -72,7 +72,7 @@ Las plantillas se bajan con el botón de cada tarjeta y llegan como CSV
 fila de **encabezados** y debajo **tres filas de ejemplo** marcadas con `EJEMPLO-`. Los archivos
 traen marca UTF-8 para que Excel no te destroce los acentos al abrirlos.
 
-### Bloque Estructura (9 columnas)
+### Bloque Estructura (9 columnas + 6 opcionales de medidores)
 
 Un solo CSV con los encabezados juntos, **una fila por unidad**. Los sectores no van en filas
 aparte: se derivan de las columnas `macro_sector` / `micro_sector`, y si no existen en la
@@ -90,6 +90,11 @@ comunidad **se crean solos** (si existen, se reusan por nombre y no se tocan).
 | `prorrateo` | Coeficiente de prorrateo | `0.0125` |
 | `estado_ocupacion` | **Estado de ocupación**: también tiene que existir ya creado (se compara sin mayúsculas ni acentos) | `Vacante` |
 
+La planilla de estructura acepta **seis columnas opcionales** para los medidores: `agua_cliente`,
+`agua_medidor`, `luz_cliente`, `luz_medidor`, `gas_cliente`, `gas_medidor`. Si vienen, la unidad se
+crea o actualiza con sus servicios; si no vienen (o vienen vacías), los servicios existentes **no se
+tocan**. Con esto, una carga nueva puede traer la unidad y sus medidores en la **misma fila**.
+
 **Ojo**: el importador **nunca inventa maestros**. Si el `tipo_unidad` o el `estado_ocupacion` no
 existen, esa fila da error y hay que crearlos primero por pantalla (Módulos 01 y 04 — Maestros
 Administrativos). Las dos cosas que el CSV no trae: la etiqueta visual de los sectores (los
@@ -102,6 +107,11 @@ Los **servicios de una unidad que ya existe**: agua, luz y gas. La plantilla es
 `plantilla-medidores.csv`. Se sube **después de Estructura**; el archivo del escenario se llama
 `09-medidores.csv` por el orden de los archivos preparados, pero la dependencia manda: la unidad
 tiene que existir.
+
+> **Es opcional si la planilla de estructura ya trae las columnas de medidores.** Este bloque queda
+> para **actualizar** medidores de una comunidad que ya tiene la estructura, o para cargarlos cuando
+> la estructura vino sin esas columnas. Si lo subís después de Estructura, es idempotente: no
+> duplica unidades y sólo cambia los pares que la fila trae.
 
 | Encabezado | Qué es | Ejemplo de valor |
 | --- | --- | --- |

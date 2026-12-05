@@ -43,7 +43,7 @@ cliente real, la plantilla vacía de cada bloque se descarga desde la misma tarj
 | # | Bloque | Archivo | Filas | Depende de |
 |---|---|---|---|---|
 | 1 | Estructura | `01-estructura.csv` | 157 | tipos y estados de ocupación |
-| 2 | Medidores | `09-medidores.csv` | 84 | estructura (la unidad ya existe) |
+| — | Medidores (opcional) | `09-medidores.csv` | 84 | estructura (la unidad ya existe) |
 | 3 | Personas | `02-personas.csv` | 114 | — |
 | 4 | Personal | `08-personal.csv` | 5 | personas (el RUT ya tiene que existir) |
 | 5 | Vínculos | `03-vinculos.csv` | 198 | estructura y personas |
@@ -63,10 +63,15 @@ ejemplo para ver el formato. Los datos completos de esta prueba son los archivos
 4 locales y 73 estacionamientos; no 3). Si una fila da error, se corrige el archivo y se
 vuelve a subir completo: la carga es idempotente y no duplica.
 
+**El `01` del escenario ya trae los medidores** en las seis columnas opcionales (`agua_cliente`,
+`agua_medidor`, `luz_cliente`, `luz_medidor`, `gas_cliente`, `gas_medidor`). Por eso el `09` es
+**opcional**: si lo subís igual, es idempotente y sólo actualiza los pares que trae; no crea
+unidades ni duplica.
+
 **Dos ordenes que no son el número del archivo**:
 
-- El **09-medidores** se sube **después de 01-estructura**: los medidores se cuelgan de una unidad
-  que ya existe. El importador no crea unidades.
+- El **09-medidores**, si lo usás, se sube **después de 01-estructura**: los medidores se cuelgan de
+  una unidad que ya existe. El importador no crea unidades.
 - El **08-personal** se sube **después de 02-personas**: la ficha laboral se cuelga de una persona
   que ya existe en el padrón. El importador no crea personas.
 - Los **pagos históricos** van **después de los saldos de apertura**: no crean cobros. En una base
@@ -194,9 +199,9 @@ No es parte de la carga de este escenario, pero es lo que falta para emitir gast
 - [ ] Entrar con `admin@test.cl` y confirmar que la comunidad activa es `comunidad-a`.
 - [ ] Abrir `/admin/arranque`: debe mostrar hechos catálogo, tipos, estados, configuración, fondos y
       usuarios; pendientes estructura, personas y vínculos.
-- [ ] Subir `01-estructura.csv` (157) y verificar el conteo en `/inventario/estructura`.
-- [ ] Subir `09-medidores.csv` (84) y verificar una unidad en `/inventario/estructura` con sus
-      medidores de agua y luz.
+- [ ] Subir `01-estructura.csv` (157, con medidores) y verificar el conteo en
+      `/inventario/estructura` y una unidad con sus medidores.
+- [ ] (Opcional) Subir `09-medidores.csv` (84) sólo si querés actualizar los medidores; no duplica.
 - [ ] Subir `02-personas.csv` (114) y verificar en `/personas/residentes`.
 - [ ] Subir `08-personal.csv` (5) y verificar en `/personas/personal` que las cinco fichas
       tengan cargo y sueldo (el administrador conserva además su unidad como propietario).
