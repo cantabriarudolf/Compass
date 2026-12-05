@@ -79,7 +79,7 @@ function main(): void {
   }
   console.table(resumen)
   console.log(
-    "[set2-carga] siguiente paso: 01 → 09 (después de Estructura) → 02 → 08 (después de Personas) → 03 … 07; después correr `npm run set2:complementos`.",
+    "[set2-carga] siguiente paso: 01 (ya trae medidores) → 02 → 08 (después de Personas) → 03 … 07; el 09 es opcional para actualizar medidores. Después correr `npm run set2:complementos`.",
   )
 }
 

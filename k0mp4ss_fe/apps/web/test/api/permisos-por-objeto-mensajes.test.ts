@@ -1245,6 +1245,15 @@ const DECLARACIONES: readonly Declaracion[] = [
     motivo:
       "muestra el status HTTP de una lectura de conteos; no describe una fila ni un dato personal.",
   },
+  // lib/importar/medidores-fila.ts
+  {
+    archivo: "lib/importar/medidores-fila.ts",
+    mensaje:
+      "`no puede superar los ${} caracteres.`",
+    clase: "no-fila",
+    motivo:
+      "límite de largo del texto de un medidor; no describe una fila ajena.",
+  },
   // lib/importar/personal.ts
   {
     archivo: "lib/importar/personal.ts",

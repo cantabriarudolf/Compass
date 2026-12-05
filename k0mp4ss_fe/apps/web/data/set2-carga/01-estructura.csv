@@ -1,158 +1,158 @@
-﻿macro_sector,micro_sector,rol_sii,numero,etiqueta,tipo_unidad,metraje,prorrateo,estado_ocupacion
-Edificio 5,Piso 4,8842-5403,403,Depto,Depto Tipo B,48,0.008522,En Uso
-Edificio 2,Piso 4,8842-2404,404,Depto,Depto Tipo B,48,0.008522,En Uso
-Edificio 1,Piso 4,8842-1404,404,Depto,Depto Tipo B,48,0.008522,En Uso
-Edificio 5,Piso 2,8842-5204,204,Depto,Depto Tipo B,48,0.008522,En Uso
-Edificio 2,Piso 4,8842-2401,401,Depto,Depto Tipo A,62.5,0.011096,En Uso
-Edificio 1,Piso 3,8842-1302,302,Depto,Depto Tipo A,62.5,0.011096,En Uso
-Edificio 4,Piso 1,8842-4103,103,Depto,Depto Tipo B,48,0.008522,En Uso
-Edificio 4,Piso 3,8842-4304,304,Depto,Depto Tipo B,48,0.008522,En Uso
-Edificio 3,Piso 2,8842-3201,201,Depto,Depto Tipo A,62.5,0.011096,En Uso
-Edificio 5,Piso 4,8842-5404,404,Depto,Depto Tipo B,48,0.008522,En Uso
-Edificio 5,Piso 3,8842-5301,301,Depto,Depto Tipo A,62.5,0.011096,En Uso
-Edificio 2,Piso 3,8842-2302,302,Depto,Depto Tipo A,62.5,0.011096,En Uso
-Edificio 1,Piso 1,8842-1103,103,Depto,Depto Tipo B,48,0.008522,En Uso
-Edificio 4,Piso 4,8842-4404,404,Depto,Depto Tipo B,48,0.008522,En Uso
-Edificio 1,Piso 2,8842-1201,201,Depto,Depto Tipo A,62.5,0.011096,En Uso
-Edificio 3,Piso 4,8842-3401,401,Depto,Depto Tipo A,62.5,0.011096,En Uso
-Edificio 4,Piso 2,8842-4201,201,Depto,Depto Tipo A,62.5,0.011096,En Uso
-Edificio 4,Piso 1,8842-4101,101,Depto,Depto Tipo A,62.5,0.011096,En Uso
-Edificio 4,Piso 3,8842-4302,302,Depto,Depto Tipo A,62.5,0.011096,En Uso
-Edificio 2,Piso 3,8842-2301,301,Depto,Depto Tipo A,62.5,0.011096,En Uso
-Edificio 2,Piso 3,8842-2304,304,Depto,Depto Tipo B,48,0.008522,En Uso
-Edificio 1,Piso 2,8842-1203,203,Depto,Depto Tipo B,48,0.008522,En Uso
-Edificio 4,Piso 4,8842-4401,401,Depto,Depto Tipo A,62.5,0.011096,En Uso
-Edificio 1,Piso 3,8842-1301,301,Depto,Depto Tipo A,62.5,0.011096,En Uso
-Edificio 1,Piso 1,8842-1101,101,Depto,Depto Tipo A,62.5,0.011096,En Uso
-Edificio 3,Piso 3,8842-3303,303,Depto,Depto Tipo B,48,0.008522,En Uso
-Edificio 5,Piso 1,8842-5103,103,Depto,Depto Tipo B,48,0.008522,En Uso
-Edificio 2,Piso 2,8842-2203,203,Depto,Depto Tipo B,48,0.008522,En Uso
-Edificio 1,Piso 4,8842-1403,403,Depto,Depto Tipo B,48,0.008522,En Uso
-Edificio 5,Piso 2,8842-5202,202,Depto,Depto Tipo A,62.5,0.011096,En Uso
-Edificio 3,Piso 2,8842-3203,203,Depto,Depto Tipo B,48,0.008522,En Uso
-Edificio 2,Piso 2,8842-2204,204,Depto,Depto Tipo B,48,0.008522,En Uso
-Edificio 1,Piso 4,8842-1401,401,Depto,Depto Tipo A,62.5,0.011096,En Uso
-Edificio 4,Piso 3,8842-4301,301,Depto,Depto Tipo A,62.5,0.011096,En Uso
-Edificio 4,Piso 1,8842-4102,102,Depto,Depto Tipo A,62.5,0.011096,En Uso
-Edificio 2,Piso 1,8842-2102,102,Depto,Depto Tipo A,62.5,0.011096,En Uso
-Edificio 4,Piso 4,8842-4402,402,Depto,Depto Tipo A,62.5,0.011096,En Uso
-Edificio 5,Piso 2,8842-5203,203,Depto,Depto Tipo B,48,0.008522,En Uso
-Edificio 4,Piso 1,8842-4104,104,Depto,Depto Tipo B,48,0.008522,En Uso
-Edificio 2,Piso 3,8842-2303,303,Depto,Depto Tipo B,48,0.008522,En Uso
-Edificio 3,Piso 2,8842-3202,202,Depto,Depto Tipo A,62.5,0.011096,En Arriendo
-Edificio 3,Piso 1,8842-3104,104,Depto,Depto Tipo B,48,0.008522,En Arriendo
-Edificio 3,Piso 1,8842-3102,102,Depto,Depto Tipo A,62.5,0.011096,En Arriendo
-Edificio 3,Piso 1,8842-3103,103,Depto,Depto Tipo B,48,0.008522,En Arriendo
-Edificio 1,Piso 2,8842-1204,204,Depto,Depto Tipo B,48,0.008522,En Arriendo
-Edificio 4,Piso 2,8842-4203,203,Depto,Depto Tipo B,48,0.008522,En Arriendo
-Edificio 5,Piso 3,8842-5304,304,Depto,Depto Tipo B,48,0.008522,En Arriendo
-Edificio 1,Piso 2,8842-1202,202,Depto,Depto Tipo A,62.5,0.011096,En Arriendo
-Edificio 3,Piso 2,8842-3204,204,Depto,Depto Tipo B,48,0.008522,En Arriendo
-Edificio 2,Piso 2,8842-2202,202,Depto,Depto Tipo A,62.5,0.011096,En Arriendo
-Edificio 3,Piso 3,8842-3301,301,Depto,Depto Tipo A,62.5,0.011096,En Arriendo
-Edificio 3,Piso 3,8842-3304,304,Depto,Depto Tipo B,48,0.008522,En Arriendo
-Edificio 3,Piso 4,8842-3403,403,Depto,Depto Tipo B,48,0.008522,En Arriendo
-Edificio 1,Piso 3,8842-1303,303,Depto,Depto Tipo B,48,0.008522,En Arriendo
-Edificio 5,Piso 1,8842-5104,104,Depto,Depto Tipo B,48,0.008522,En Arriendo
-Edificio 2,Piso 1,8842-2104,104,Depto,Depto Tipo B,48,0.008522,En Arriendo
-Edificio 3,Piso 4,8842-3402,402,Depto,Depto Tipo A,62.5,0.011096,En Arriendo
-Edificio 3,Piso 4,8842-3404,404,Depto,Depto Tipo B,48,0.008522,En Arriendo
-Edificio 1,Piso 3,8842-1304,304,Depto,Depto Tipo B,48,0.008522,En Arriendo
-Edificio 2,Piso 4,8842-2402,402,Depto,Depto Tipo A,62.5,0.011096,En Arriendo
-Edificio 5,Piso 4,8842-5401,401,Depto,Depto Tipo A,62.5,0.011096,En Arriendo
-Edificio 2,Piso 1,8842-2103,103,Depto,Depto Tipo B,48,0.008522,En Arriendo
-Edificio 5,Piso 1,8842-5102,102,Depto,Depto Tipo A,62.5,0.011096,En Arriendo
-Edificio 4,Piso 2,8842-4204,204,Depto,Depto Tipo B,48,0.008522,En Arriendo
-Edificio 5,Piso 4,8842-5402,402,Depto,Depto Tipo A,62.5,0.011096,En Arriendo
-Edificio 4,Piso 4,8842-4403,403,Depto,Depto Tipo B,48,0.008522,En Arriendo
-Edificio 5,Piso 2,8842-5201,201,Depto,Depto Tipo A,62.5,0.011096,En Arriendo
-Edificio 2,Piso 4,8842-2403,403,Depto,Depto Tipo B,48,0.008522,En Arriendo
-Edificio 4,Piso 3,8842-4303,303,Depto,Depto Tipo B,48,0.008522,En Arriendo
-Edificio 1,Piso 1,8842-1102,102,Depto,Depto Tipo A,62.5,0.011096,En Arriendo
-Edificio 5,Piso 3,8842-5303,303,Depto,Depto Tipo B,48,0.008522,En Arriendo
-Edificio 3,Piso 3,8842-3302,302,Depto,Depto Tipo A,62.5,0.011096,En Arriendo
-Edificio 5,Piso 1,8842-5101,101,Depto,Depto Tipo A,62.5,0.011096,Vacante
-Edificio 1,Piso 4,8842-1402,402,Depto,Depto Tipo A,62.5,0.011096,Vacante
-Edificio 2,Piso 2,8842-2201,201,Depto,Depto Tipo A,62.5,0.011096,Vacante
-Edificio 4,Piso 2,8842-4202,202,Depto,Depto Tipo A,62.5,0.011096,En Venta
-Edificio 1,Piso 1,8842-1104,104,Depto,Depto Tipo B,48,0.008522,En Venta
-Edificio 3,Piso 1,8842-3101,101,Depto,Depto Tipo A,62.5,0.011096,En Venta
-Edificio 5,Piso 3,8842-5302,302,Depto,Depto Tipo A,62.5,0.011096,En Mantención
-Edificio 2,Piso 1,8842-2101,101,Depto,Depto Tipo A,62.5,0.011096,En Mantención
-Sector Comercial,Calle,8842-9001,L-01,Local,Local Comercial A (Grande),120,0.021305,En Uso
-Sector Comercial,Calle,8842-9002,L-02,Local,Local Comercial B (Estándar),60,0.010652,En Uso
-Sector Comercial,Calle,8842-9003,L-03,Local,Local Comercial B (Estándar),60,0.010652,En Venta
-Sector Comercial,Calle,8842-9004,L-04,Local,Local Comercial B (Estándar),60,0.010652,En Arriendo
-Estacionamientos,Superficie,8842-8001,E-001,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Superficie,8842-8002,E-002,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Superficie,8842-8003,E-003,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Superficie,8842-8004,E-004,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Superficie,8842-8005,E-005,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Superficie,8842-8006,E-006,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Superficie,8842-8007,E-007,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Superficie,8842-8008,E-008,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Superficie,8842-8009,E-009,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Superficie,8842-8010,E-010,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Superficie,8842-8011,E-011,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Superficie,8842-8012,E-012,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Superficie,8842-8013,E-013,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,Vacante
-Estacionamientos,Superficie,8842-8014,E-014,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Superficie,8842-8015,E-015,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Superficie,8842-8016,E-016,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Superficie,8842-8017,E-017,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Venta
-Estacionamientos,Superficie,8842-8018,E-018,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Superficie,8842-8019,E-019,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Mantención
-Estacionamientos,Superficie,8842-8020,E-020,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Subterráneo -1,8842-8021,E-021,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Subterráneo -1,8842-8022,E-022,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Subterráneo -1,8842-8023,E-023,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Subterráneo -1,8842-8024,E-024,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Subterráneo -1,8842-8025,E-025,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Subterráneo -1,8842-8026,E-026,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,Vacante
-Estacionamientos,Subterráneo -1,8842-8027,E-027,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Subterráneo -1,8842-8028,E-028,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Subterráneo -1,8842-8029,E-029,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Subterráneo -1,8842-8030,E-030,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Subterráneo -1,8842-8031,E-031,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Subterráneo -1,8842-8032,E-032,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Subterráneo -1,8842-8033,E-033,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Subterráneo -1,8842-8034,E-034,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Venta
-Estacionamientos,Subterráneo -1,8842-8035,E-035,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Subterráneo -1,8842-8036,E-036,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Subterráneo -1,8842-8037,E-037,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Subterráneo -1,8842-8038,E-038,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Mantención
-Estacionamientos,Subterráneo -1,8842-8039,E-039,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,Vacante
-Estacionamientos,Subterráneo -1,8842-8040,E-040,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Subterráneo -1,8842-8041,E-041,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Subterráneo -1,8842-8042,E-042,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Subterráneo -1,8842-8043,E-043,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Subterráneo -1,8842-8044,E-044,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Subterráneo -1,8842-8045,E-045,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Subterráneo -1,8842-8046,E-046,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Subterráneo -1,8842-8047,E-047,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Subterráneo -2,8842-8048,E-048,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Subterráneo -2,8842-8049,E-049,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Subterráneo -2,8842-8050,E-050,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Subterráneo -2,8842-8051,E-051,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Venta
-Estacionamientos,Subterráneo -2,8842-8052,E-052,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,Vacante
-Estacionamientos,Subterráneo -2,8842-8053,E-053,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Subterráneo -2,8842-8054,E-054,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Subterráneo -2,8842-8055,E-055,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Subterráneo -2,8842-8056,E-056,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Subterráneo -2,8842-8057,E-057,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Mantención
-Estacionamientos,Subterráneo -2,8842-8058,E-058,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Subterráneo -2,8842-8059,E-059,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Subterráneo -2,8842-8060,E-060,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Subterráneo -2,8842-8061,E-061,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Subterráneo -2,8842-8062,E-062,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Subterráneo -2,8842-8063,E-063,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Subterráneo -2,8842-8064,E-064,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Subterráneo -2,8842-8065,E-065,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,Vacante
-Estacionamientos,Subterráneo -2,8842-8066,E-066,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Subterráneo -2,8842-8067,E-067,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Subterráneo -2,8842-8068,E-068,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Venta
-Estacionamientos,Subterráneo -2,8842-8069,E-069,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Subterráneo -2,8842-8070,E-070,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Subterráneo -2,8842-8071,E-071,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Subterráneo -2,8842-8072,E-072,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
-Estacionamientos,Subterráneo -2,8842-8073,E-073,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso
+﻿macro_sector,micro_sector,rol_sii,numero,etiqueta,tipo_unidad,metraje,prorrateo,estado_ocupacion,agua_cliente,agua_medidor,luz_cliente,luz_medidor,gas_cliente,gas_medidor
+Edificio 5,Piso 4,8842-5403,403,Depto,Depto Tipo B,48,0.008522,En Uso,C-AG-88425403,M-AG-88425403,C-LZ-88425403,M-LZ-88425403,,
+Edificio 2,Piso 4,8842-2404,404,Depto,Depto Tipo B,48,0.008522,En Uso,C-AG-88422404,M-AG-88422404,C-LZ-88422404,M-LZ-88422404,,
+Edificio 1,Piso 4,8842-1404,404,Depto,Depto Tipo B,48,0.008522,En Uso,C-AG-88421404,M-AG-88421404,C-LZ-88421404,M-LZ-88421404,,
+Edificio 5,Piso 2,8842-5204,204,Depto,Depto Tipo B,48,0.008522,En Uso,C-AG-88425204,M-AG-88425204,C-LZ-88425204,M-LZ-88425204,,
+Edificio 2,Piso 4,8842-2401,401,Depto,Depto Tipo A,62.5,0.011096,En Uso,C-AG-88422401,M-AG-88422401,C-LZ-88422401,M-LZ-88422401,,
+Edificio 1,Piso 3,8842-1302,302,Depto,Depto Tipo A,62.5,0.011096,En Uso,C-AG-88421302,M-AG-88421302,C-LZ-88421302,M-LZ-88421302,,
+Edificio 4,Piso 1,8842-4103,103,Depto,Depto Tipo B,48,0.008522,En Uso,C-AG-88424103,M-AG-88424103,C-LZ-88424103,M-LZ-88424103,,
+Edificio 4,Piso 3,8842-4304,304,Depto,Depto Tipo B,48,0.008522,En Uso,C-AG-88424304,M-AG-88424304,C-LZ-88424304,M-LZ-88424304,,
+Edificio 3,Piso 2,8842-3201,201,Depto,Depto Tipo A,62.5,0.011096,En Uso,C-AG-88423201,M-AG-88423201,C-LZ-88423201,M-LZ-88423201,,
+Edificio 5,Piso 4,8842-5404,404,Depto,Depto Tipo B,48,0.008522,En Uso,C-AG-88425404,M-AG-88425404,C-LZ-88425404,M-LZ-88425404,,
+Edificio 5,Piso 3,8842-5301,301,Depto,Depto Tipo A,62.5,0.011096,En Uso,C-AG-88425301,M-AG-88425301,C-LZ-88425301,M-LZ-88425301,,
+Edificio 2,Piso 3,8842-2302,302,Depto,Depto Tipo A,62.5,0.011096,En Uso,C-AG-88422302,M-AG-88422302,C-LZ-88422302,M-LZ-88422302,,
+Edificio 1,Piso 1,8842-1103,103,Depto,Depto Tipo B,48,0.008522,En Uso,C-AG-88421103,M-AG-88421103,C-LZ-88421103,M-LZ-88421103,,
+Edificio 4,Piso 4,8842-4404,404,Depto,Depto Tipo B,48,0.008522,En Uso,C-AG-88424404,M-AG-88424404,C-LZ-88424404,M-LZ-88424404,,
+Edificio 1,Piso 2,8842-1201,201,Depto,Depto Tipo A,62.5,0.011096,En Uso,C-AG-88421201,M-AG-88421201,C-LZ-88421201,M-LZ-88421201,,
+Edificio 3,Piso 4,8842-3401,401,Depto,Depto Tipo A,62.5,0.011096,En Uso,C-AG-88423401,M-AG-88423401,C-LZ-88423401,M-LZ-88423401,,
+Edificio 4,Piso 2,8842-4201,201,Depto,Depto Tipo A,62.5,0.011096,En Uso,C-AG-88424201,M-AG-88424201,C-LZ-88424201,M-LZ-88424201,,
+Edificio 4,Piso 1,8842-4101,101,Depto,Depto Tipo A,62.5,0.011096,En Uso,C-AG-88424101,M-AG-88424101,C-LZ-88424101,M-LZ-88424101,,
+Edificio 4,Piso 3,8842-4302,302,Depto,Depto Tipo A,62.5,0.011096,En Uso,C-AG-88424302,M-AG-88424302,C-LZ-88424302,M-LZ-88424302,,
+Edificio 2,Piso 3,8842-2301,301,Depto,Depto Tipo A,62.5,0.011096,En Uso,C-AG-88422301,M-AG-88422301,C-LZ-88422301,M-LZ-88422301,,
+Edificio 2,Piso 3,8842-2304,304,Depto,Depto Tipo B,48,0.008522,En Uso,C-AG-88422304,M-AG-88422304,C-LZ-88422304,M-LZ-88422304,,
+Edificio 1,Piso 2,8842-1203,203,Depto,Depto Tipo B,48,0.008522,En Uso,C-AG-88421203,M-AG-88421203,C-LZ-88421203,M-LZ-88421203,,
+Edificio 4,Piso 4,8842-4401,401,Depto,Depto Tipo A,62.5,0.011096,En Uso,C-AG-88424401,M-AG-88424401,C-LZ-88424401,M-LZ-88424401,,
+Edificio 1,Piso 3,8842-1301,301,Depto,Depto Tipo A,62.5,0.011096,En Uso,C-AG-88421301,M-AG-88421301,C-LZ-88421301,M-LZ-88421301,,
+Edificio 1,Piso 1,8842-1101,101,Depto,Depto Tipo A,62.5,0.011096,En Uso,C-AG-88421101,M-AG-88421101,C-LZ-88421101,M-LZ-88421101,,
+Edificio 3,Piso 3,8842-3303,303,Depto,Depto Tipo B,48,0.008522,En Uso,C-AG-88423303,M-AG-88423303,C-LZ-88423303,M-LZ-88423303,,
+Edificio 5,Piso 1,8842-5103,103,Depto,Depto Tipo B,48,0.008522,En Uso,C-AG-88425103,M-AG-88425103,C-LZ-88425103,M-LZ-88425103,,
+Edificio 2,Piso 2,8842-2203,203,Depto,Depto Tipo B,48,0.008522,En Uso,C-AG-88422203,M-AG-88422203,C-LZ-88422203,M-LZ-88422203,,
+Edificio 1,Piso 4,8842-1403,403,Depto,Depto Tipo B,48,0.008522,En Uso,C-AG-88421403,M-AG-88421403,C-LZ-88421403,M-LZ-88421403,,
+Edificio 5,Piso 2,8842-5202,202,Depto,Depto Tipo A,62.5,0.011096,En Uso,C-AG-88425202,M-AG-88425202,C-LZ-88425202,M-LZ-88425202,,
+Edificio 3,Piso 2,8842-3203,203,Depto,Depto Tipo B,48,0.008522,En Uso,C-AG-88423203,M-AG-88423203,C-LZ-88423203,M-LZ-88423203,,
+Edificio 2,Piso 2,8842-2204,204,Depto,Depto Tipo B,48,0.008522,En Uso,C-AG-88422204,M-AG-88422204,C-LZ-88422204,M-LZ-88422204,,
+Edificio 1,Piso 4,8842-1401,401,Depto,Depto Tipo A,62.5,0.011096,En Uso,C-AG-88421401,M-AG-88421401,C-LZ-88421401,M-LZ-88421401,,
+Edificio 4,Piso 3,8842-4301,301,Depto,Depto Tipo A,62.5,0.011096,En Uso,C-AG-88424301,M-AG-88424301,C-LZ-88424301,M-LZ-88424301,,
+Edificio 4,Piso 1,8842-4102,102,Depto,Depto Tipo A,62.5,0.011096,En Uso,C-AG-88424102,M-AG-88424102,C-LZ-88424102,M-LZ-88424102,,
+Edificio 2,Piso 1,8842-2102,102,Depto,Depto Tipo A,62.5,0.011096,En Uso,C-AG-88422102,M-AG-88422102,C-LZ-88422102,M-LZ-88422102,,
+Edificio 4,Piso 4,8842-4402,402,Depto,Depto Tipo A,62.5,0.011096,En Uso,C-AG-88424402,M-AG-88424402,C-LZ-88424402,M-LZ-88424402,,
+Edificio 5,Piso 2,8842-5203,203,Depto,Depto Tipo B,48,0.008522,En Uso,C-AG-88425203,M-AG-88425203,C-LZ-88425203,M-LZ-88425203,,
+Edificio 4,Piso 1,8842-4104,104,Depto,Depto Tipo B,48,0.008522,En Uso,C-AG-88424104,M-AG-88424104,C-LZ-88424104,M-LZ-88424104,,
+Edificio 2,Piso 3,8842-2303,303,Depto,Depto Tipo B,48,0.008522,En Uso,C-AG-88422303,M-AG-88422303,C-LZ-88422303,M-LZ-88422303,,
+Edificio 3,Piso 2,8842-3202,202,Depto,Depto Tipo A,62.5,0.011096,En Arriendo,C-AG-88423202,M-AG-88423202,C-LZ-88423202,M-LZ-88423202,,
+Edificio 3,Piso 1,8842-3104,104,Depto,Depto Tipo B,48,0.008522,En Arriendo,C-AG-88423104,M-AG-88423104,C-LZ-88423104,M-LZ-88423104,,
+Edificio 3,Piso 1,8842-3102,102,Depto,Depto Tipo A,62.5,0.011096,En Arriendo,C-AG-88423102,M-AG-88423102,C-LZ-88423102,M-LZ-88423102,,
+Edificio 3,Piso 1,8842-3103,103,Depto,Depto Tipo B,48,0.008522,En Arriendo,C-AG-88423103,M-AG-88423103,C-LZ-88423103,M-LZ-88423103,,
+Edificio 1,Piso 2,8842-1204,204,Depto,Depto Tipo B,48,0.008522,En Arriendo,C-AG-88421204,M-AG-88421204,C-LZ-88421204,M-LZ-88421204,,
+Edificio 4,Piso 2,8842-4203,203,Depto,Depto Tipo B,48,0.008522,En Arriendo,C-AG-88424203,M-AG-88424203,C-LZ-88424203,M-LZ-88424203,,
+Edificio 5,Piso 3,8842-5304,304,Depto,Depto Tipo B,48,0.008522,En Arriendo,C-AG-88425304,M-AG-88425304,C-LZ-88425304,M-LZ-88425304,,
+Edificio 1,Piso 2,8842-1202,202,Depto,Depto Tipo A,62.5,0.011096,En Arriendo,C-AG-88421202,M-AG-88421202,C-LZ-88421202,M-LZ-88421202,,
+Edificio 3,Piso 2,8842-3204,204,Depto,Depto Tipo B,48,0.008522,En Arriendo,C-AG-88423204,M-AG-88423204,C-LZ-88423204,M-LZ-88423204,,
+Edificio 2,Piso 2,8842-2202,202,Depto,Depto Tipo A,62.5,0.011096,En Arriendo,C-AG-88422202,M-AG-88422202,C-LZ-88422202,M-LZ-88422202,,
+Edificio 3,Piso 3,8842-3301,301,Depto,Depto Tipo A,62.5,0.011096,En Arriendo,C-AG-88423301,M-AG-88423301,C-LZ-88423301,M-LZ-88423301,,
+Edificio 3,Piso 3,8842-3304,304,Depto,Depto Tipo B,48,0.008522,En Arriendo,C-AG-88423304,M-AG-88423304,C-LZ-88423304,M-LZ-88423304,,
+Edificio 3,Piso 4,8842-3403,403,Depto,Depto Tipo B,48,0.008522,En Arriendo,C-AG-88423403,M-AG-88423403,C-LZ-88423403,M-LZ-88423403,,
+Edificio 1,Piso 3,8842-1303,303,Depto,Depto Tipo B,48,0.008522,En Arriendo,C-AG-88421303,M-AG-88421303,C-LZ-88421303,M-LZ-88421303,,
+Edificio 5,Piso 1,8842-5104,104,Depto,Depto Tipo B,48,0.008522,En Arriendo,C-AG-88425104,M-AG-88425104,C-LZ-88425104,M-LZ-88425104,,
+Edificio 2,Piso 1,8842-2104,104,Depto,Depto Tipo B,48,0.008522,En Arriendo,C-AG-88422104,M-AG-88422104,C-LZ-88422104,M-LZ-88422104,,
+Edificio 3,Piso 4,8842-3402,402,Depto,Depto Tipo A,62.5,0.011096,En Arriendo,C-AG-88423402,M-AG-88423402,C-LZ-88423402,M-LZ-88423402,,
+Edificio 3,Piso 4,8842-3404,404,Depto,Depto Tipo B,48,0.008522,En Arriendo,C-AG-88423404,M-AG-88423404,C-LZ-88423404,M-LZ-88423404,,
+Edificio 1,Piso 3,8842-1304,304,Depto,Depto Tipo B,48,0.008522,En Arriendo,C-AG-88421304,M-AG-88421304,C-LZ-88421304,M-LZ-88421304,,
+Edificio 2,Piso 4,8842-2402,402,Depto,Depto Tipo A,62.5,0.011096,En Arriendo,C-AG-88422402,M-AG-88422402,C-LZ-88422402,M-LZ-88422402,,
+Edificio 5,Piso 4,8842-5401,401,Depto,Depto Tipo A,62.5,0.011096,En Arriendo,C-AG-88425401,M-AG-88425401,C-LZ-88425401,M-LZ-88425401,,
+Edificio 2,Piso 1,8842-2103,103,Depto,Depto Tipo B,48,0.008522,En Arriendo,C-AG-88422103,M-AG-88422103,C-LZ-88422103,M-LZ-88422103,,
+Edificio 5,Piso 1,8842-5102,102,Depto,Depto Tipo A,62.5,0.011096,En Arriendo,C-AG-88425102,M-AG-88425102,C-LZ-88425102,M-LZ-88425102,,
+Edificio 4,Piso 2,8842-4204,204,Depto,Depto Tipo B,48,0.008522,En Arriendo,C-AG-88424204,M-AG-88424204,C-LZ-88424204,M-LZ-88424204,,
+Edificio 5,Piso 4,8842-5402,402,Depto,Depto Tipo A,62.5,0.011096,En Arriendo,C-AG-88425402,M-AG-88425402,C-LZ-88425402,M-LZ-88425402,,
+Edificio 4,Piso 4,8842-4403,403,Depto,Depto Tipo B,48,0.008522,En Arriendo,C-AG-88424403,M-AG-88424403,C-LZ-88424403,M-LZ-88424403,,
+Edificio 5,Piso 2,8842-5201,201,Depto,Depto Tipo A,62.5,0.011096,En Arriendo,C-AG-88425201,M-AG-88425201,C-LZ-88425201,M-LZ-88425201,,
+Edificio 2,Piso 4,8842-2403,403,Depto,Depto Tipo B,48,0.008522,En Arriendo,C-AG-88422403,M-AG-88422403,C-LZ-88422403,M-LZ-88422403,,
+Edificio 4,Piso 3,8842-4303,303,Depto,Depto Tipo B,48,0.008522,En Arriendo,C-AG-88424303,M-AG-88424303,C-LZ-88424303,M-LZ-88424303,,
+Edificio 1,Piso 1,8842-1102,102,Depto,Depto Tipo A,62.5,0.011096,En Arriendo,C-AG-88421102,M-AG-88421102,C-LZ-88421102,M-LZ-88421102,,
+Edificio 5,Piso 3,8842-5303,303,Depto,Depto Tipo B,48,0.008522,En Arriendo,C-AG-88425303,M-AG-88425303,C-LZ-88425303,M-LZ-88425303,,
+Edificio 3,Piso 3,8842-3302,302,Depto,Depto Tipo A,62.5,0.011096,En Arriendo,C-AG-88423302,M-AG-88423302,C-LZ-88423302,M-LZ-88423302,,
+Edificio 5,Piso 1,8842-5101,101,Depto,Depto Tipo A,62.5,0.011096,Vacante,C-AG-88425101,M-AG-88425101,C-LZ-88425101,M-LZ-88425101,,
+Edificio 1,Piso 4,8842-1402,402,Depto,Depto Tipo A,62.5,0.011096,Vacante,C-AG-88421402,M-AG-88421402,C-LZ-88421402,M-LZ-88421402,,
+Edificio 2,Piso 2,8842-2201,201,Depto,Depto Tipo A,62.5,0.011096,Vacante,C-AG-88422201,M-AG-88422201,C-LZ-88422201,M-LZ-88422201,,
+Edificio 4,Piso 2,8842-4202,202,Depto,Depto Tipo A,62.5,0.011096,En Venta,C-AG-88424202,M-AG-88424202,C-LZ-88424202,M-LZ-88424202,,
+Edificio 1,Piso 1,8842-1104,104,Depto,Depto Tipo B,48,0.008522,En Venta,C-AG-88421104,M-AG-88421104,C-LZ-88421104,M-LZ-88421104,,
+Edificio 3,Piso 1,8842-3101,101,Depto,Depto Tipo A,62.5,0.011096,En Venta,C-AG-88423101,M-AG-88423101,C-LZ-88423101,M-LZ-88423101,,
+Edificio 5,Piso 3,8842-5302,302,Depto,Depto Tipo A,62.5,0.011096,En Mantención,C-AG-88425302,M-AG-88425302,C-LZ-88425302,M-LZ-88425302,,
+Edificio 2,Piso 1,8842-2101,101,Depto,Depto Tipo A,62.5,0.011096,En Mantención,C-AG-88422101,M-AG-88422101,C-LZ-88422101,M-LZ-88422101,,
+Sector Comercial,Calle,8842-9001,L-01,Local,Local Comercial A (Grande),120,0.021305,En Uso,C-AG-88429001,M-AG-88429001,,,,
+Sector Comercial,Calle,8842-9002,L-02,Local,Local Comercial B (Estándar),60,0.010652,En Uso,C-AG-88429002,M-AG-88429002,,,,
+Sector Comercial,Calle,8842-9003,L-03,Local,Local Comercial B (Estándar),60,0.010652,En Venta,C-AG-88429003,M-AG-88429003,,,,
+Sector Comercial,Calle,8842-9004,L-04,Local,Local Comercial B (Estándar),60,0.010652,En Arriendo,C-AG-88429004,M-AG-88429004,,,,
+Estacionamientos,Superficie,8842-8001,E-001,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Superficie,8842-8002,E-002,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Superficie,8842-8003,E-003,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Superficie,8842-8004,E-004,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Superficie,8842-8005,E-005,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Superficie,8842-8006,E-006,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Superficie,8842-8007,E-007,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Superficie,8842-8008,E-008,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Superficie,8842-8009,E-009,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Superficie,8842-8010,E-010,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Superficie,8842-8011,E-011,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Superficie,8842-8012,E-012,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Superficie,8842-8013,E-013,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,Vacante,,,,,,
+Estacionamientos,Superficie,8842-8014,E-014,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Superficie,8842-8015,E-015,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Superficie,8842-8016,E-016,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Superficie,8842-8017,E-017,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Venta,,,,,,
+Estacionamientos,Superficie,8842-8018,E-018,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Superficie,8842-8019,E-019,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Mantención,,,,,,
+Estacionamientos,Superficie,8842-8020,E-020,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Subterráneo -1,8842-8021,E-021,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Subterráneo -1,8842-8022,E-022,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Subterráneo -1,8842-8023,E-023,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Subterráneo -1,8842-8024,E-024,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Subterráneo -1,8842-8025,E-025,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Subterráneo -1,8842-8026,E-026,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,Vacante,,,,,,
+Estacionamientos,Subterráneo -1,8842-8027,E-027,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Subterráneo -1,8842-8028,E-028,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Subterráneo -1,8842-8029,E-029,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Subterráneo -1,8842-8030,E-030,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Subterráneo -1,8842-8031,E-031,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Subterráneo -1,8842-8032,E-032,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Subterráneo -1,8842-8033,E-033,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Subterráneo -1,8842-8034,E-034,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Venta,,,,,,
+Estacionamientos,Subterráneo -1,8842-8035,E-035,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Subterráneo -1,8842-8036,E-036,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Subterráneo -1,8842-8037,E-037,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Subterráneo -1,8842-8038,E-038,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Mantención,,,,,,
+Estacionamientos,Subterráneo -1,8842-8039,E-039,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,Vacante,,,,,,
+Estacionamientos,Subterráneo -1,8842-8040,E-040,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Subterráneo -1,8842-8041,E-041,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Subterráneo -1,8842-8042,E-042,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Subterráneo -1,8842-8043,E-043,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Subterráneo -1,8842-8044,E-044,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Subterráneo -1,8842-8045,E-045,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Subterráneo -1,8842-8046,E-046,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Subterráneo -1,8842-8047,E-047,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Subterráneo -2,8842-8048,E-048,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Subterráneo -2,8842-8049,E-049,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Subterráneo -2,8842-8050,E-050,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Subterráneo -2,8842-8051,E-051,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Venta,,,,,,
+Estacionamientos,Subterráneo -2,8842-8052,E-052,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,Vacante,,,,,,
+Estacionamientos,Subterráneo -2,8842-8053,E-053,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Subterráneo -2,8842-8054,E-054,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Subterráneo -2,8842-8055,E-055,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Subterráneo -2,8842-8056,E-056,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Subterráneo -2,8842-8057,E-057,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Mantención,,,,,,
+Estacionamientos,Subterráneo -2,8842-8058,E-058,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Subterráneo -2,8842-8059,E-059,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Subterráneo -2,8842-8060,E-060,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Subterráneo -2,8842-8061,E-061,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Subterráneo -2,8842-8062,E-062,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Subterráneo -2,8842-8063,E-063,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Subterráneo -2,8842-8064,E-064,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Subterráneo -2,8842-8065,E-065,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,Vacante,,,,,,
+Estacionamientos,Subterráneo -2,8842-8066,E-066,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Subterráneo -2,8842-8067,E-067,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Subterráneo -2,8842-8068,E-068,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Venta,,,,,,
+Estacionamientos,Subterráneo -2,8842-8069,E-069,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Subterráneo -2,8842-8070,E-070,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Subterráneo -2,8842-8071,E-071,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Subterráneo -2,8842-8072,E-072,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,
+Estacionamientos,Subterráneo -2,8842-8073,E-073,Estacionamiento,Estacionamiento Estándar,12.5,0.002219,En Uso,,,,,,

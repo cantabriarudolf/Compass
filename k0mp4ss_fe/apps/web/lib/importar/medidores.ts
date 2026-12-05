@@ -25,6 +25,11 @@ import type { Prisma, PrismaClient } from "@prisma/client"
 import { z } from "zod"
 import { serializarCsv, type FilaCsv } from "@/lib/importar/csv"
 import {
+  CAMPOS_MEDIDORES,
+  leerMedidoresDeFila,
+  type ServiciosUnidad,
+} from "@/lib/importar/medidores-fila"
+import {
   MENSAJE_FILA_EJEMPLO,
   columnaFilaEjemplo,
   type AccionFila,
@@ -35,15 +40,7 @@ import {
 } from "@/lib/importar/estructura"
 
 /** Encabezados canónicos del bloque medidores: fuente única de la plantilla. */
-export const ENCABEZADOS_MEDIDORES = [
-  "rol_sii",
-  "agua_cliente",
-  "agua_medidor",
-  "luz_cliente",
-  "luz_medidor",
-  "gas_cliente",
-  "gas_medidor",
-] as const
+export const ENCABEZADOS_MEDIDORES = ["rol_sii", ...CAMPOS_MEDIDORES] as const
 
 export type EncabezadoMedidores = (typeof ENCABEZADOS_MEDIDORES)[number]
 
@@ -74,28 +71,9 @@ const textoObligatorio = z.string({
   invalid_type_error: "es obligatorio.",
 })
 
-const textoOpcional = z
-  .string()
-  .trim()
-  .max(120, "no puede superar los 120 caracteres.")
-  .transform((v) => (v === "" ? undefined : v))
-
 const FilaMedidoresSchema = z.object({
   rol_sii: textoObligatorio,
-  agua_cliente: textoOpcional,
-  agua_medidor: textoOpcional,
-  luz_cliente: textoOpcional,
-  luz_medidor: textoOpcional,
-  gas_cliente: textoOpcional,
-  gas_medidor: textoOpcional,
 })
-
-export type ServicioMedidor = { cliente: string; medidor: string }
-export type ServiciosUnidad = {
-  agua?: ServicioMedidor
-  luz?: ServicioMedidor
-  gas?: ServicioMedidor
-}
 
 export interface DatosFilaMedidores {
   unidadId: string
@@ -119,12 +97,6 @@ export interface FilaMedidoresValidada {
   datos: DatosFilaMedidores | null
   errores: ErrorFila[]
 }
-
-const SERVICIOS = [
-  { clave: "agua", cliente: "agua_cliente", medidor: "agua_medidor" },
-  { clave: "luz", cliente: "luz_cliente", medidor: "luz_medidor" },
-  { clave: "gas", cliente: "gas_cliente", medidor: "gas_medidor" },
-] as const
 
 /** Valida cada fila: unidad existente, pares completos y al menos uno. */
 export function validarFilasMedidores(
@@ -175,37 +147,22 @@ export function validarFilasMedidores(
       })
     }
 
-    const servicios: ServiciosUnidad = {}
-    let paresCompletos = 0
-    for (const servicio of SERVICIOS) {
-      const cliente = v[servicio.cliente]
-      const medidor = v[servicio.medidor]
-      if (cliente === undefined && medidor === undefined) continue
-      if (cliente === undefined || medidor === undefined) {
-        errores.push({
-          columna: cliente === undefined ? servicio.cliente : servicio.medidor,
-          mensaje: "el cliente y el medidor van juntos: completa los dos o deja el par vacío.",
-        })
-        continue
-      }
-      servicios[servicio.clave] = { cliente, medidor }
-      paresCompletos++
-    }
-
-    if (paresCompletos === 0 && errores.length === 0) {
+    const medicion = leerMedidoresDeFila(fila.valores)
+    if (medicion.servicios === null && medicion.errores.length === 0) {
       errores.push({
         columna: "rol_sii",
         mensaje: "la fila no trae ningún medidor: completa al menos un par cliente + medidor.",
       })
     }
+    errores.push(...medicion.errores)
 
-    if (!unidad || errores.length > 0) {
+    if (!unidad || !medicion.servicios || errores.length > 0) {
       return { linea: fila.linea, datos: null, errores }
     }
 
     return {
       linea: fila.linea,
-      datos: { unidadId: unidad.id, rolSii, servicios },
+      datos: { unidadId: unidad.id, rolSii, servicios: medicion.servicios },
       errores: [],
     }
   })

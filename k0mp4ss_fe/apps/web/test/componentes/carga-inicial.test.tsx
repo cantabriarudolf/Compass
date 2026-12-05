@@ -409,7 +409,7 @@ describe("pantalla Carga inicial", () => {
     expect(orden).toHaveTextContent(/este no es un orden sugerido/i)
     expect(orden).toHaveTextContent(/orden que el sistema necesita/i)
     expect(orden).toHaveTextContent(
-      /estructura → medidores → personas → personal → vínculos → egresos e ingresos → saldos de apertura/i
+      /estructura → personas → personal → vínculos → egresos e ingresos → saldos de apertura/i
     )
     expect(orden).toHaveTextContent(
       /emite el gasto común del período antes de subir los pagos históricos/i

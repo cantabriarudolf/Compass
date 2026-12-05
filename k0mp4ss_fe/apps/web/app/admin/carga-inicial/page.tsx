@@ -102,7 +102,7 @@ const BLOQUES = [
     slug: "medidores",
     titulo: "Medidores",
     descripcion:
-      "Agua, luz y gas de cada unidad (Rol SII). Completa los servicios de una unidad que ya existe: este bloque no crea unidades. Cada servicio va con su cliente y su medidor; si falta uno, la fila falla. No borra los medidores que no trae.",
+      "Agua, luz y gas de cada unidad (Rol SII). Es opcional si tu planilla de estructura ya trae las columnas de medidores; sirve para actualizarlos o para una comunidad que ya tiene la estructura. No crea unidades y no borra los medidores que la fila no trae.",
     icono: IconGauge,
   },
   {
@@ -904,8 +904,10 @@ export default function CargaInicialPage() {
           <strong className="font-semibold text-foreground">
             Este no es un orden sugerido: es el orden que el sistema necesita.
           </strong>{" "}
-          Estructura → Medidores → Personas → Personal → Vínculos → Egresos e
-          Ingresos → Saldos de apertura. Si subes un bloque antes que el suyo,
+          Estructura → Personas → Personal → Vínculos → Egresos e Ingresos →
+          Saldos de apertura. Los medidores pueden venir en la planilla de
+          estructura; el bloque Medidores queda para actualizarlos o para una
+          comunidad que ya tiene la estructura. Si subes un bloque antes que el suyo,
           todas sus filas fallan
           con el motivo y no se escribe nada. Y la secuencia financiera tiene un
           paso que no es de esta pantalla:{" "}

@@ -210,6 +210,9 @@ describe("Set 2 de carga — las planillas pasan la validación del importador",
     const conError = validadas.filter((fila) => fila.errores.length > 0)
     expect(conError).toEqual([])
     expect(validadas).toHaveLength(UNIDADES.length)
+    // La planilla de estructura trae los medidores opcionales en la misma fila:
+    // 84 unidades con servicios (80 deptos + 4 locales).
+    expect(validadas.filter((fila) => fila.datos?.medidores !== null)).toHaveLength(84)
   })
 
   it("02-personas: todas las filas son válidas y el RUT es único", () => {

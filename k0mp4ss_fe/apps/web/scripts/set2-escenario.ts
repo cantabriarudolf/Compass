@@ -400,6 +400,8 @@ export interface MedidorEscenario {
  * estacionamientos no tienen suministro. Los deptos llevan agua y luz; los
  * locales, sólo agua (el caso de una fila con un par y otro vacío).
  */
+const medidoresPorRolSii = new Map<string, MedidorEscenario>()
+
 export const MEDIDORES: MedidorEscenario[] = UNIDADES.filter(
   (unidad) => unidad.categoria !== "estacionamiento",
 ).map((unidad) => {
@@ -413,6 +415,8 @@ export const MEDIDORES: MedidorEscenario[] = UNIDADES.filter(
   }
   return medidor
 })
+
+for (const medidor of MEDIDORES) medidoresPorRolSii.set(medidor.rolSii, medidor)
 
 // ────────────────────────────────────────────────────────────────────────────
 // Dueños, arrendatarios, ocupantes y personal
@@ -1041,6 +1045,12 @@ export const ENCABEZADOS = {
     "metraje",
     "prorrateo",
     "estado_ocupacion",
+    "agua_cliente",
+    "agua_medidor",
+    "luz_cliente",
+    "luz_medidor",
+    "gas_cliente",
+    "gas_medidor",
   ],
   personas: ["rut", "nombres", "apellidos", "email", "telefono", "roles"],
   vinculos: ["rut_persona", "rol_sii_unidad", "rol", "fecha_inicio", "permite_ver_finanzas"],
@@ -1085,6 +1095,7 @@ function serializar(encabezados: readonly string[], filas: readonly Record<strin
 }
 
 function filaEstructura(unidad: UnidadEscenario): Record<string, string> {
+  const medidor = medidoresPorRolSii.get(unidad.rolSii)
   return {
     macro_sector: unidad.macroSector,
     micro_sector: unidad.microSector,
@@ -1095,6 +1106,12 @@ function filaEstructura(unidad: UnidadEscenario): Record<string, string> {
     metraje: String(unidad.metraje),
     prorrateo: String(unidad.prorrateo),
     estado_ocupacion: unidad.estadoOcupacion,
+    agua_cliente: medidor?.agua?.cliente ?? "",
+    agua_medidor: medidor?.agua?.medidor ?? "",
+    luz_cliente: medidor?.luz?.cliente ?? "",
+    luz_medidor: medidor?.luz?.medidor ?? "",
+    gas_cliente: "",
+    gas_medidor: "",
   }
 }
 

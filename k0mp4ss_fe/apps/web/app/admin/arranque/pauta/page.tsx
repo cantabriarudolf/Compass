@@ -301,8 +301,9 @@ export default function PautaMigracionPage() {
         <ul className="list-disc space-y-2 pl-5">
           <li>
             <strong>Medidores</strong>: agua, luz y gas de una unidad que ya existe, con cliente y
-            medidor. Se sube <strong>después de Estructura</strong>; no crea unidades ni borra los
-            servicios que la fila no trae.
+            medidor. Es <strong>opcional si la planilla de estructura ya trae las columnas</strong>;
+            si no, se sube después de Estructura. No crea unidades ni borra los servicios que la fila
+            no trae.
           </li>
           <li>
             <strong>Personal (ficha laboral)</strong>: carga masiva por CSV. Se sube{" "}

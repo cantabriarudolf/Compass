@@ -19,15 +19,21 @@
  * distinguir mayúsculas ni acentos). Si el nombre no existe es **error de
  * fila**; el importador nunca inventa maestros.
  *
- * El CSV no trae la etiqueta visual de los sectores (Torre/Piso/Nivel) ni
- * los medidores de servicios: al crear un sector se fija la etiqueta
- * constante ETIQUETA_SECTOR y los `servicios` de la unidad quedan vacíos
- * ({}); al actualizar una unidad existente esos dos campos no se tocan.
+ * El CSV trae opcionalmente seis columnas de medidores (agua, luz y gas). Si
+ * vienen, se escriben/actualizan en `servicios`; si no vienen (o vienen vacías),
+ * los servicios existentes no se tocan. La etiqueta visual de los sectores se
+ * sigue fijando en ETIQUETA_SECTOR; el CSV no la trae.
  */
 import { createHash } from "node:crypto"
 import type { Prisma, PrismaClient } from "@prisma/client"
 import { z } from "zod"
 import { serializarCsv, type FilaCsv } from "@/lib/importar/csv"
+import {
+  CAMPOS_MEDIDORES,
+  leerMedidoresDeFila,
+  type CampoMedidor,
+  type ServiciosUnidad,
+} from "@/lib/importar/medidores-fila"
 
 /** Encabezados canónicos del bloque estructura: fuente única de la plantilla. */
 export const ENCABEZADOS_ESTRUCTURA = [
@@ -43,6 +49,18 @@ export const ENCABEZADOS_ESTRUCTURA = [
 ] as const
 
 export type EncabezadoEstructura = (typeof ENCABEZADOS_ESTRUCTURA)[number]
+
+/**
+ * Encabezados de la plantilla: los 9 obligatorios + las 6 columnas opcionales
+ * de medidores. El parser exige los 9; las columnas de medidores se leen si
+ * están y, si no, la fila no toca los servicios que ya tenga la unidad.
+ */
+export const ENCABEZADOS_ESTRUCTURA_PLANTILLA = [
+  ...ENCABEZADOS_ESTRUCTURA,
+  ...CAMPOS_MEDIDORES,
+] as const
+
+type EncabezadoPlantillaEstructura = EncabezadoEstructura | CampoMedidor
 
 /** Prefijo que marca las claves de las filas de ejemplo de la plantilla. */
 export const PREFIJO_EJEMPLO = "EJEMPLO-"
@@ -63,7 +81,7 @@ export function columnaFilaEjemplo(
 }
 
 /** Filas de ejemplo de la plantilla descargable (valores realistas del dominio). */
-export const FILAS_EJEMPLO_ESTRUCTURA: Record<EncabezadoEstructura, string>[] = [
+export const FILAS_EJEMPLO_ESTRUCTURA: Record<EncabezadoPlantillaEstructura, string>[] = [
   {
     macro_sector: "EJEMPLO-Torre A",
     micro_sector: "EJEMPLO-Piso 1",
@@ -74,6 +92,12 @@ export const FILAS_EJEMPLO_ESTRUCTURA: Record<EncabezadoEstructura, string>[] = 
     metraje: "55.5",
     prorrateo: "0.0125",
     estado_ocupacion: "Vacante",
+    agua_cliente: "C-AG-1101",
+    agua_medidor: "M-AG-1101",
+    luz_cliente: "C-LZ-1101",
+    luz_medidor: "M-LZ-1101",
+    gas_cliente: "",
+    gas_medidor: "",
   },
   {
     macro_sector: "EJEMPLO-Estacionamientos",
@@ -85,6 +109,12 @@ export const FILAS_EJEMPLO_ESTRUCTURA: Record<EncabezadoEstructura, string>[] = 
     metraje: "12.5",
     prorrateo: "0.005",
     estado_ocupacion: "En Uso",
+    agua_cliente: "",
+    agua_medidor: "",
+    luz_cliente: "",
+    luz_medidor: "",
+    gas_cliente: "",
+    gas_medidor: "",
   },
   {
     macro_sector: "EJEMPLO-Centro Comercial",
@@ -96,6 +126,12 @@ export const FILAS_EJEMPLO_ESTRUCTURA: Record<EncabezadoEstructura, string>[] = 
     metraje: "60",
     prorrateo: "0.025",
     estado_ocupacion: "En Arriendo",
+    agua_cliente: "C-AG-L01",
+    agua_medidor: "M-AG-L01",
+    luz_cliente: "",
+    luz_medidor: "",
+    gas_cliente: "",
+    gas_medidor: "",
   },
 ]
 
@@ -138,6 +174,11 @@ const FilaEstructuraSchema = z.object({
 
 export type DatosFilaEstructura = z.infer<typeof FilaEstructuraSchema>
 
+/** Los 9 campos obligatorios + los medidores que trajo la fila (o null). */
+export type DatosFilaEstructuraConMedidores = DatosFilaEstructura & {
+  medidores: ServiciosUnidad | null
+}
+
 export interface ErrorFila {
   columna: string
   mensaje: string
@@ -145,7 +186,7 @@ export interface ErrorFila {
 
 export interface FilaValidada {
   linea: number
-  datos: DatosFilaEstructura | null
+  datos: DatosFilaEstructuraConMedidores | null
   errores: ErrorFila[]
 }
 
@@ -168,7 +209,15 @@ export function validarFilasEstructura(filas: FilaCsv[]): FilaValidada[] {
     }
     const parsed = FilaEstructuraSchema.safeParse(fila.valores)
     if (parsed.success) {
-      return { linea: fila.linea, datos: parsed.data, errores: [] }
+      const medicion = leerMedidoresDeFila(fila.valores)
+      if (medicion.errores.length > 0) {
+        return { linea: fila.linea, datos: null, errores: medicion.errores }
+      }
+      return {
+        linea: fila.linea,
+        datos: { ...parsed.data, medidores: medicion.servicios },
+        errores: [],
+      }
     }
     const errores = parsed.error.issues.map((issue) => ({
       columna: String(issue.path[0] ?? ""),
@@ -219,6 +268,10 @@ interface DatosUnidad {
   metraje: number
   prorrateo: number
   estadoId: string
+  /** Estado final de `servicios` (el previo + los medidores de la fila). */
+  servicios: Record<string, unknown>
+  /** `true` si la fila trajo medidores; si no, un cambio de servicios no cuenta. */
+  medidoresNuevos: boolean
 }
 
 /** Id determinista por contenido: dos corridas con los mismos datos reutilizan el id. */
@@ -242,8 +295,21 @@ function normalizaNombre(nombre: string): string {
 
 const EPSILON = 1e-9
 
+/** JSON con claves ordenadas: compara dos `servicios` sin depender del orden. */
+function estable(valor: unknown): string {
+  if (Array.isArray(valor)) return `[${valor.map(estable).join(",")}]`
+  if (typeof valor === "object" && valor !== null) {
+    const objeto = valor as Record<string, unknown>
+    return `{${Object.keys(objeto)
+      .sort()
+      .map((clave) => `${JSON.stringify(clave)}:${estable(objeto[clave])}`)
+      .join(",")}}`
+  }
+  return JSON.stringify(valor)
+}
+
 function unidadesIguales(a: DatosUnidad, b: DatosUnidad): boolean {
-  return (
+  const camposIguales =
     a.numero === b.numero &&
     a.etiqueta === b.etiqueta &&
     a.microSectorId === b.microSectorId &&
@@ -251,7 +317,10 @@ function unidadesIguales(a: DatosUnidad, b: DatosUnidad): boolean {
     a.estadoId === b.estadoId &&
     Math.abs(a.metraje - b.metraje) < EPSILON &&
     Math.abs(a.prorrateo - b.prorrateo) < EPSILON
-  )
+  if (!camposIguales) return false
+  // Sin medidores en la fila, los servicios existentes no cuentan como cambio.
+  if (!b.medidoresNuevos) return true
+  return estable(a.servicios) === estable(b.servicios)
 }
 
 /**
@@ -298,6 +367,7 @@ export async function importarEstructura({
         prorrateo: true,
         estadoId: true,
         rolSii: true,
+        servicios: true,
       },
     }),
   ])
@@ -326,6 +396,11 @@ export async function importarEstructura({
         metraje: u.metraje,
         prorrateo: u.prorrateo,
         estadoId: u.estadoId,
+        servicios:
+          typeof u.servicios === "object" && u.servicios !== null && !Array.isArray(u.servicios)
+            ? (u.servicios as Record<string, unknown>)
+            : {},
+        medidoresNuevos: false,
       },
     })
   }
@@ -390,6 +465,9 @@ export async function importarEstructura({
       }
 
       if (tipoId && estadoId) {
+        const existente = unidadPorRolSii.get(v.rol_sii.trim())
+        const serviciosPrevios = existente?.datos.servicios ?? {}
+        const medidoresNuevos = v.medidores !== null
         datos = {
           numero: v.numero,
           etiqueta: v.etiqueta,
@@ -398,8 +476,9 @@ export async function importarEstructura({
           metraje: v.metraje,
           prorrateo: v.prorrateo,
           estadoId,
+          servicios: medidoresNuevos ? { ...serviciosPrevios, ...v.medidores } : serviciosPrevios,
+          medidoresNuevos,
         }
-        const existente = unidadPorRolSii.get(v.rol_sii.trim())
         if (!existente) {
           accion = "crear"
           idUnidad = idDeterminista("imp-u-", comunidadId, v.rol_sii)
@@ -452,18 +531,37 @@ export async function importarEstructura({
       }
       for (const e of filasProcesadas) {
         if (e.conError || !e.datos) continue
+        const {
+          numero,
+          etiqueta,
+          microSectorId,
+          tipoUnidadId,
+          metraje,
+          prorrateo,
+          estadoId,
+          servicios,
+        } = e.datos
+        const datosPrisma = {
+          numero,
+          etiqueta,
+          microSectorId,
+          tipoUnidadId,
+          metraje,
+          prorrateo,
+          estadoId,
+          servicios: servicios as Prisma.InputJsonValue,
+        }
         if (e.accion === "crear") {
           await tx.unidad.create({
             data: {
               id: e.id,
               comunidadId,
               rolSii: e.rolSii,
-              ...e.datos,
-              servicios: {},
+              ...datosPrisma,
             },
           })
         } else if (e.accion === "actualizar") {
-          await tx.unidad.update({ where: { id: e.id }, data: { ...e.datos } })
+          await tx.unidad.update({ where: { id: e.id }, data: datosPrisma })
         }
       }
     })
@@ -499,8 +597,8 @@ export async function importarEstructura({
 /** Arma el contenido de la plantilla descargable: encabezados + filas de ejemplo. */
 export function construirPlantillaEstructura(): string {
   const ejemplos = FILAS_EJEMPLO_ESTRUCTURA.map((fila) =>
-    ENCABEZADOS_ESTRUCTURA.map((h) => fila[h])
+    ENCABEZADOS_ESTRUCTURA_PLANTILLA.map((h) => fila[h] ?? "")
   )
   // BOM al inicio: Excel abre el UTF-8 sin corromper los caracteres.
-  return `\ufeff${serializarCsv([[...ENCABEZADOS_ESTRUCTURA], ...ejemplos])}\r\n`
+  return `\ufeff${serializarCsv([[...ENCABEZADOS_ESTRUCTURA_PLANTILLA], ...ejemplos])}\r\n`
 }

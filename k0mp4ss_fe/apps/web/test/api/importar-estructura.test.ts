@@ -300,6 +300,82 @@ describe("POST /api/importar/estructura — carga inicial por CSV (U1)", () => {
     expect((await pedir("sin-sesion", CSV_VALIDO)).status).toBe(401)
   })
 
+  it("acepta medidores opcionales en la misma fila y no los borra al re-subir sin columnas", async () => {
+    const conMedidores = [
+      `${ENCABEZADOS},agua_cliente,agua_medidor,luz_cliente,luz_medidor,gas_cliente,gas_medidor`,
+      "Torre M,Piso 1,imp-u1-med-1,1101,Depto,Depto Tipo A,55.5,0.0125,Vacante,C-AG-M1,M-AG-M1,C-LZ-M1,M-LZ-M1,,",
+    ].join("\n")
+    const primera = await pedir("administrador", conMedidores)
+    expect(primera.status).toBe(200)
+    const unidad = await prisma.unidad.findFirst({
+      where: { comunidadId: COMUNIDAD, rolSii: "imp-u1-med-1" },
+      select: { servicios: true, metraje: true },
+    })
+    expect(unidad?.servicios).toEqual({
+      agua: { cliente: "C-AG-M1", medidor: "M-AG-M1" },
+      luz: { cliente: "C-LZ-M1", medidor: "M-LZ-M1" },
+    })
+
+    // Misma planilla: sin-cambios (los medidores también cuentan).
+    const segunda = await pedir("administrador", conMedidores)
+    const jSegunda = (await segunda.json()) as Reporte
+    expect(jSegunda.filas[0]!.accion).toBe("sin-cambios")
+
+    // Re-subir la estructura SIN las columnas de medidores no borra los servicios.
+    const sinMedidores = [
+      ENCABEZADOS,
+      "Torre M,Piso 1,imp-u1-med-1,1101,Depto,Depto Tipo A,60,0.0125,Vacante",
+    ].join("\n")
+    const tercera = await pedir("administrador", sinMedidores)
+    expect(tercera.status).toBe(200)
+    const actualizada = await prisma.unidad.findFirst({
+      where: { comunidadId: COMUNIDAD, rolSii: "imp-u1-med-1" },
+      select: { servicios: true, metraje: true },
+    })
+    expect(actualizada?.metraje).toBe(60)
+    expect(actualizada?.servicios).toEqual({
+      agua: { cliente: "C-AG-M1", medidor: "M-AG-M1" },
+      luz: { cliente: "C-LZ-M1", medidor: "M-LZ-M1" },
+    })
+  })
+
+  it("subir Medidores después de Estructura sólo actualiza los pares que trae", async () => {
+    const { parsearCsv } = await import("@/lib/importar/csv")
+    const { importarMedidores } = await import("@/lib/importar/medidores")
+
+    // El 01 dejó agua y luz en imp-u1-med-1. El 09 trae sólo agua distinta:
+    // actualiza agua, conserva luz y no toca la unidad.
+    const csv = [
+      "rol_sii,agua_cliente,agua_medidor,luz_cliente,luz_medidor,gas_cliente,gas_medidor",
+      "imp-u1-med-1,C-AG-NUEVO,M-AG-NUEVO,,,,",
+    ].join("\n")
+    const reporte = await importarMedidores({
+      prisma,
+      comunidadId: COMUNIDAD,
+      filas: parsearCsv(csv).filas,
+      dryRun: false,
+    })
+    expect(reporte.filas[0]!.accion).toBe("actualizar")
+
+    const unidad = await prisma.unidad.findFirst({
+      where: { comunidadId: COMUNIDAD, rolSii: "imp-u1-med-1" },
+      select: { servicios: true },
+    })
+    expect(unidad?.servicios).toEqual({
+      agua: { cliente: "C-AG-NUEVO", medidor: "M-AG-NUEVO" },
+      luz: { cliente: "C-LZ-M1", medidor: "M-LZ-M1" },
+    })
+
+    // La misma fila otra vez: sin-cambios (no duplica ni vuelve a escribir).
+    const otra = await importarMedidores({
+      prisma,
+      comunidadId: COMUNIDAD,
+      filas: parsearCsv(csv).filas,
+      dryRun: false,
+    })
+    expect(otra.filas[0]!.accion).toBe("sin-cambios")
+  })
+
   it("acepta multipart/form-data con el campo «archivo»", async () => {
     const csv = [
       ENCABEZADOS,
@@ -409,18 +485,21 @@ describe("GET /api/importar/estructura/plantilla — plantilla descargable (S1)"
     const lineas = cuerpo.replace(/\r/g, "").split("\n").filter((l) => l !== "")
     expect(lineas).toHaveLength(4)
     expect(lineas[0]).toBe(
-      "macro_sector,micro_sector,rol_sii,numero,etiqueta,tipo_unidad,metraje,prorrateo,estado_ocupacion"
+      "macro_sector,micro_sector,rol_sii,numero,etiqueta,tipo_unidad,metraje,prorrateo,estado_ocupacion,agua_cliente,agua_medidor,luz_cliente,luz_medidor,gas_cliente,gas_medidor"
     )
-    // Las filas de ejemplo trae valores en todas las columnas (nada vacío).
-    expect(lineas[1]!.split(",").every((c) => c.length > 0)).toBe(true)
+    // Las filas de ejemplo traen valores en las 9 columnas obligatorias; los
+    // medidores son opcionales y pueden quedar vacíos.
+    expect(
+      lineas[1]!.split(",").filter((_, indice) => indice < 9).every((c) => c.length > 0)
+    ).toBe(true)
     expect(lineas).toContain(
-      "EJEMPLO-Torre A,EJEMPLO-Piso 1,EJEMPLO-12345-1101,1101,Depto,Depto Tipo A,55.5,0.0125,Vacante"
+      "EJEMPLO-Torre A,EJEMPLO-Piso 1,EJEMPLO-12345-1101,1101,Depto,Depto Tipo A,55.5,0.0125,Vacante,C-AG-1101,M-AG-1101,C-LZ-1101,M-LZ-1101,,"
     )
     expect(lineas).toContain(
-      "EJEMPLO-Estacionamientos,EJEMPLO-Subterráneo -1,EJEMPLO-12345-2105,E-021,Estacionamiento,Estacionamiento Estándar,12.5,0.005,En Uso"
+      "EJEMPLO-Estacionamientos,EJEMPLO-Subterráneo -1,EJEMPLO-12345-2105,E-021,Estacionamiento,Estacionamiento Estándar,12.5,0.005,En Uso,,,,,,"
     )
     expect(lineas).toContain(
-      "EJEMPLO-Centro Comercial,EJEMPLO-Calle,EJEMPLO-999-101,L-01,Local,Local Comercial B (Estándar),60,0.025,En Arriendo"
+      "EJEMPLO-Centro Comercial,EJEMPLO-Calle,EJEMPLO-999-101,L-01,Local,Local Comercial B (Estándar),60,0.025,En Arriendo,C-AG-L01,M-AG-L01,,,,"
     )
   })
 
