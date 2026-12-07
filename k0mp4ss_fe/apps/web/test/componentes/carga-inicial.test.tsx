@@ -186,6 +186,34 @@ describe("pantalla Carga inicial", () => {
     expect(screen.getByRole("button", { name: /limpiar datos/i })).toBeTruthy()
   })
 
+  it("medidores es opcional y dice cuando ya está cubierto", async () => {
+    estadoFalso = { estructura: 157, medidores: 84 }
+    renderizarConFondos()
+
+    const medidores = bloque("Medidores")
+    await waitFor(() => {
+      expect(medidores.getByTestId("cobertura-medidores")).toHaveTextContent(
+        /cubierto: 84 unidades con servicios/i,
+      )
+    })
+    expect(medidores.getByText("Opcional")).toBeTruthy()
+  })
+
+  it("medidores sin cargar avisa que puede venir en la planilla de estructura", async () => {
+    estadoFalso = { estructura: 157, medidores: 0 }
+    renderizarConFondos()
+
+    const medidores = bloque("Medidores")
+    await waitFor(() => {
+      expect(medidores.getByTestId("cobertura-medidores")).toHaveTextContent(
+        /todavía no hay unidades con servicios cargados/i,
+      )
+    })
+    expect(medidores.getByTestId("cobertura-medidores")).toHaveTextContent(
+      /planilla de estructura/i,
+    )
+  })
+
   it("arrastrar un CSV lo deja listo para la vista previa", async () => {
     const user = userEvent.setup()
     fetchFalso.mockResolvedValueOnce(

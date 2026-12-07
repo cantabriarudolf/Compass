@@ -65,8 +65,9 @@ vuelve a subir completo: la carga es idempotente y no duplica.
 
 **El `01` del escenario ya trae los medidores** en las seis columnas opcionales (`agua_cliente`,
 `agua_medidor`, `luz_cliente`, `luz_medidor`, `gas_cliente`, `gas_medidor`). Por eso el `09` es
-**opcional**: si lo subís igual, es idempotente y sólo actualiza los pares que trae; no crea
-unidades ni duplica.
+**opcional**: aparece al final, en **«Bloques opcionales»**, con el badge **«Opcional»**; si el `01`
+ya los cargó, la tarjeta dice **«Cubierto: 84 unidades con servicios»** y no hace falta subirla. Si
+la subís igual, es idempotente y sólo actualiza los pares que trae; no crea unidades ni duplica.
 
 **Dos ordenes que no son el número del archivo**:
 

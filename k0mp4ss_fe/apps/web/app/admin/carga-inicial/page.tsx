@@ -99,13 +99,6 @@ const BLOQUES = [
     icono: IconBuildingSkyscraper,
   },
   {
-    slug: "medidores",
-    titulo: "Medidores",
-    descripcion:
-      "Agua, luz y gas de cada unidad (Rol SII). Es opcional si tu planilla de estructura ya trae las columnas de medidores; sirve para actualizarlos o para una comunidad que ya tiene la estructura. No crea unidades y no borra los medidores que la fila no trae.",
-    icono: IconGauge,
-  },
-  {
     slug: "personas",
     titulo: "Personas",
     descripcion:
@@ -173,6 +166,16 @@ const BLOQUES = [
     descripcion:
       "La deuda que cada unidad ya tenía a la fecha de corte (rol SII, fecha y monto). Se imputa al fondo de gasto común activo y se rechaza si la comunidad ya emitió gasto común para ese período o uno anterior: contaría dos veces el mismo mes.",
     icono: IconWallet,
+  },
+  // Opcionales: al final, fuera del camino obligatorio. El de medidores puede
+  // venir ya cubierto por las columnas opcionales de Estructura.
+  {
+    slug: "medidores",
+    titulo: "Medidores",
+    descripcion:
+      "Agua, luz y gas de cada unidad (Rol SII). Es opcional si tu planilla de estructura ya trae las columnas de medidores; sirve para actualizarlos o para una comunidad que ya tiene la estructura. No crea unidades y no borra los medidores que la fila no trae.",
+    icono: IconGauge,
+    opcional: true,
   },
 ] as const
 
@@ -414,6 +417,7 @@ function BloqueImportador({
   const Icono = bloque.icono
   const router = useRouter()
   const [sustantivo, plural] = ETIQUETA_CONTEO[bloque.slug] ?? ["registro", "registros"]
+  const esOpcional = "opcional" in bloque && bloque.opcional === true
 
   const [archivo, setArchivo] = React.useState<File | null>(null)
   const [arrastrando, setArrastrando] = React.useState(false)
@@ -528,6 +532,11 @@ function BloqueImportador({
           <CardTitle className="flex flex-wrap items-center gap-2 text-base">
             <Icono className="size-5 text-primary" />
             {bloque.titulo}
+            {esOpcional && (
+              <Badge variant="outline" className="text-[10px]">
+                Opcional
+              </Badge>
+            )}
             {cargados !== undefined && (
               <Badge
                 variant={cargados > 0 ? "outline" : "secondary"}
@@ -544,6 +553,20 @@ function BloqueImportador({
             )}
           </CardTitle>
           <CardDescription>{bloque.descripcion}</CardDescription>
+          {esOpcional && cargados !== undefined && (
+            <p
+              className={
+                cargados > 0
+                  ? "rounded-md border border-emerald-500/30 bg-emerald-500/10 p-2 text-xs text-emerald-700 dark:text-emerald-300"
+                  : "rounded-md border border-muted-foreground/20 bg-muted/40 p-2 text-xs text-muted-foreground"
+              }
+              data-testid={`cobertura-${bloque.slug}`}
+            >
+              {cargados > 0
+                ? `Cubierto: ${cargados} ${cargados === 1 ? sustantivo : plural}. No necesitas subir este archivo; si lo subes, sólo actualiza los pares que traiga.`
+                : `Todavía no hay ${plural} cargados. Puedes cargarlos en la planilla de estructura o acá.`}
+            </p>
+          )}
         </CardHeader>
         <CardContent className="space-y-4">
           {/* Avisos permanentes del bloque (S1 / decisión CSV-not-XLSX). */}
@@ -971,7 +994,7 @@ export default function CargaInicialPage() {
           <AvisoFondos />
           <AvisoDatosComunidad />
           <div className="space-y-6">
-            {BLOQUES.map((bloque) => (
+            {BLOQUES.filter((bloque) => !("opcional" in bloque && bloque.opcional)).map((bloque) => (
               <BloqueImportador
                 key={bloque.slug}
                 bloque={bloque}
@@ -980,6 +1003,27 @@ export default function CargaInicialPage() {
               />
             ))}
           </div>
+          {BLOQUES.some((bloque) => "opcional" in bloque && bloque.opcional) && (
+            <div className="space-y-3">
+              <div>
+                <h2 className="text-lg font-semibold tracking-tight">Bloques opcionales</h2>
+                <p className="text-sm text-muted-foreground">
+                  Puedes omitirlos si la planilla de estructura ya los cubre. Si ya
+                  están cargados, la tarjeta lo dice y no hace falta subirlos.
+                </p>
+              </div>
+              <div className="space-y-6">
+                {BLOQUES.filter((bloque) => "opcional" in bloque && bloque.opcional).map((bloque) => (
+                  <BloqueImportador
+                    key={bloque.slug}
+                    bloque={bloque}
+                    cargados={estado?.[bloque.slug]}
+                    alImportar={() => void refrescar()}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
           <Card data-testid="cierre-carga" className="border-muted-foreground/10 shadow-none">
             <CardHeader>
               <CardTitle className="text-base">Terminar la carga inicial</CardTitle>
@@ -1031,6 +1075,23 @@ export default function CargaInicialPage() {
               ningún dato.
             </DialogDescription>
           </DialogHeader>
+          {BLOQUES.some((bloque) => "opcional" in bloque && bloque.opcional) && (
+            <div className="rounded-md border border-muted-foreground/20 bg-muted/40 p-3 text-sm">
+              <p className="font-medium text-foreground">Bloques opcionales</p>
+              <ul className="mt-1 list-disc space-y-0.5 pl-5 text-muted-foreground">
+                {BLOQUES.filter((bloque) => "opcional" in bloque && bloque.opcional).map(
+                  (bloque) => (
+                    <li key={bloque.slug}>
+                      {bloque.titulo}: {estado?.[bloque.slug] ?? 0} cargados
+                    </li>
+                  ),
+                )}
+              </ul>
+              <p className="mt-1 text-xs text-muted-foreground">
+                No bloquean el cierre: si te falta alguno, puedes reabrir la carga.
+              </p>
+            </div>
+          )}
           {errorAccion && (
             <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
               {errorAccion}

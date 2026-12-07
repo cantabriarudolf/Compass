@@ -62,6 +62,10 @@ Lo que se ve:
 - Cada tarjeta muestra **«En la base: N»** con lo que hay cargado en ese bloque. Es una medición
   de la base, no un estado guardado: al cambiar de menú y volver, el número sigue ahí; si el dato se
   borra, baja.
+- Los bloques **opcionales** (hoy, Medidores) van al final, en una sección **«Bloques opcionales»**.
+  La tarjeta dice **«Opcional»** y, si ya hay datos, **«Cubierto: N»**; si no, avisa que puede venir
+  en la planilla de estructura. Si ya está cubierto, **no hace falta subir el archivo**; si se sube
+  igual, sólo actualiza los pares que trae.
 
 Cada bloque usa **su propio archivo**: no se puede mezclar todo en una sola planilla.
 
