@@ -498,7 +498,7 @@ primeros(deptosResidenciales, CANTIDADES.copropietarios).forEach((depto, i) => {
 })
 
 // Personal de servicio: 1 administrador, 3 conserjes por turno y 1 nochero de
-// domingo. La ficha laboral entra por la planilla `08-personal.csv`; las
+// domingo. La ficha laboral entra por la planilla `03-personal.csv`; las
 // nóminas y los cargos de directiva los siembra el seed de complementos.
 //
 // **El administrador es también propietario**: no se crea una segunda persona
@@ -1026,12 +1026,12 @@ export const PAGOS: PagoEscenario[] = (() => {
 export type ArchivoCarga =
   | "01-estructura.csv"
   | "02-personas.csv"
-  | "03-vinculos.csv"
-  | "04-egresos.csv"
-  | "05-ingresos.csv"
-  | "06-saldos.csv"
-  | "07-pagos-historicos.csv"
-  | "08-personal.csv"
+  | "03-personal.csv"
+  | "04-vinculos.csv"
+  | "05-egresos.csv"
+  | "06-ingresos.csv"
+  | "07-saldos.csv"
+  | "08-pagos-historicos.csv"
   | "09-medidores.csv"
 
 export const ENCABEZADOS = {
@@ -1164,10 +1164,10 @@ export function csvsDelEscenario(): Record<ArchivoCarga, string> {
   return {
     "01-estructura.csv": serializar(ENCABEZADOS.estructura, UNIDADES.map(filaEstructura)),
     "02-personas.csv": serializar(ENCABEZADOS.personas, PERSONAS.map(filaPersona)),
-    "03-vinculos.csv": serializar(ENCABEZADOS.vinculos, VINCULOS.map(filaVinculo)),
-    "04-egresos.csv": serializar(ENCABEZADOS.egresos, EGRESOS.map(filaMovimiento)),
-    "05-ingresos.csv": serializar(ENCABEZADOS.ingresos, INGRESOS.map(filaMovimiento)),
-    "06-saldos.csv": serializar(
+    "04-vinculos.csv": serializar(ENCABEZADOS.vinculos, VINCULOS.map(filaVinculo)),
+    "05-egresos.csv": serializar(ENCABEZADOS.egresos, EGRESOS.map(filaMovimiento)),
+    "06-ingresos.csv": serializar(ENCABEZADOS.ingresos, INGRESOS.map(filaMovimiento)),
+    "07-saldos.csv": serializar(
       ENCABEZADOS.saldos,
       SALDOS.map((saldo) => ({
         unidad: saldo.rolSii,
@@ -1175,7 +1175,7 @@ export function csvsDelEscenario(): Record<ArchivoCarga, string> {
         monto: saldo.monto.toFixed(2),
       })),
     ),
-    "07-pagos-historicos.csv": serializar(
+    "08-pagos-historicos.csv": serializar(
       ENCABEZADOS.pagos,
       PAGOS.map((pago) => ({
         unidad: pago.rolSii,
@@ -1184,7 +1184,7 @@ export function csvsDelEscenario(): Record<ArchivoCarga, string> {
         medio: pago.medio,
       })),
     ),
-    "08-personal.csv": serializar(ENCABEZADOS.personal, PERSONAL.map(filaPersonal)),
+    "03-personal.csv": serializar(ENCABEZADOS.personal, PERSONAL.map(filaPersonal)),
     "09-medidores.csv": serializar(
       ENCABEZADOS.medidores,
       MEDIDORES.map((medidor) => ({

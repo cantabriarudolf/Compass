@@ -600,29 +600,30 @@ Patrones de id de portería: `vis-<AAAA-MM-DD>-NN`, `enc-<AAAA-MM-DD>-NN`. La fe
 |-------|---------|
 | **Fuente única** | `k0mp4ss_fe/apps/web/scripts/set2-escenario.ts` — define unidades, personas, vínculos, movimientos, saldos, pagos y personal. No toca la base ni el disco. |
 | **Generador** | `npm run set2:csv` (`scripts/generar-set2-carga.ts`) escribe los nueve archivos en `k0mp4ss_fe/apps/web/data/set2-carga/` (versionados). |
-| **Complementos** | `npm run set2:complementos` (`scripts/seed-set2-complementos.ts`) corre **después** de la carga: nóminas en borrador, cargos de la directiva y enlace de las cuentas TEST con su ficha. La ficha laboral ya entra por `08-personal.csv`. |
+| **Complementos** | `npm run set2:complementos` (`scripts/seed-set2-complementos.ts`) corre **después** de la carga: nóminas en borrador, cargos de la directiva y enlace de las cuentas TEST con su ficha. La ficha laboral ya entra por `03-personal.csv`. |
 | **Guardián** | `test/set2-carga.test.ts` (15 casos): escenario pedido, cada fila pasa la validación real del importador y los CSV versionados coinciden byte a byte con el generador. |
-| **Documentación operativa** | Manual **44** (checklist del administrador, versionado) y `odd/pruebas-manuales/00-LEEME.md` (guía local: orden, conteos y trampas). |
+| **Documentación operativa** | `data/set2-carga/00-LEEME.md` (índice de los archivos y su orden), manual **44** (checklist del administrador) y `odd/pruebas-manuales/00-LEEME.md` (guía local: orden, conteos y trampas). |
 
 | Archivo | Filas | Contenido |
 |---------|-------|-----------|
 | `01-estructura.csv` | 157 | 80 departamentos (5 edificios × 4 pisos × 4 deptos), 4 locales en un mismo sector, 73 estacionamientos privados. Incluye las seis columnas opcionales de medidores (84 unidades con servicios). Prorrateo = metraje / metraje total. |
 | `02-personas.csv` | 114 | 73 dueños, 33 arrendatarios, 4 ocupantes y 4 personas de servicio nuevas. El administrador es una de las 73 personas dueñas (roles `propietario|residente|personal`): una sola ficha, un solo RUT. |
-| `03-vinculos.csv` | 198 | 157 propietarios (uno por unidad), 33 arrendatarios, 4 copropietarios y 4 ocupantes. |
-| `04-egresos.csv` | 57 | Gastos 2026-06 a 2026-11: mantención, servicios básicos, aseo, jardinería, seguros y amenities, imputados a los tres fondos. |
-| `05-ingresos.csv` | 25 | Recaudación, arriendos, multas, intereses y un reembolso del seguro. |
-| `06-saldos.csv` | 28 | Deuda de apertura al 2026-10-15 (24 deptos, 2 locales, 2 estacionamientos). Crea un `CobroFI` por unidad. |
-| `07-pagos-historicos.csv` | 16 | Pagos de octubre de 2026 que se anexan al cobro de saldo de apertura. La mitad paga completo; el resto abona una parte. |
-| `08-personal.csv` | 5 | Ficha laboral (cargo, fecha de ingreso, contrato, AFP, previsión, jornada y sueldo) del administrador, el nochero de domingo y los tres conserjes. Se sube después de `02-personas`. |
+| `03-personal.csv` | 5 | Ficha laboral (cargo, fecha de ingreso, contrato, AFP, previsión, jornada y sueldo) del administrador, el nochero de domingo y los tres conserjes. Se sube después de `02-personas`. |
+| `04-vinculos.csv` | 198 | 157 propietarios (uno por unidad), 33 arrendatarios, 4 copropietarios y 4 ocupantes. |
+| `05-egresos.csv` | 57 | Gastos 2026-06 a 2026-11: mantención, servicios básicos, aseo, jardinería, seguros y amenities, imputados a los tres fondos. |
+| `06-ingresos.csv` | 25 | Recaudación, arriendos, multas, intereses y un reembolso del seguro. |
+| `07-saldos.csv` | 28 | Deuda de apertura al 2026-10-15 (24 deptos, 2 locales, 2 estacionamientos). Crea un `CobroFI` por unidad. |
+| `08-pagos-historicos.csv` | 16 | Pagos de octubre de 2026 que se anexan al cobro de saldo de apertura. La mitad paga completo; el resto abona una parte. |
 | `09-medidores.csv` | 84 | Agua, luz y gas de las 80 unidades residenciales y los 4 locales (los estacionamientos no tienen suministro). **Opcional**: el `01` ya trae los medidores; este bloque sirve para actualizarlos o para una estructura ya cargada. |
 
 **Cómo se carga en Set 2** (después de `wipe` + `seed`, con el cliente de Prisma de Postgres):
 
-1. `/admin/carga-inicial` → subir las planillas: `01` (con medidores) → `02` → `08-personal` →
-   `03` → `07`. El `08` va después de personas porque la ficha laboral se cuelga de una persona del
-   padrón; los pagos históricos van después de los saldos de apertura porque el cobro al que se
-   anexan es el que crea el saldo (una base limpia no tiene emisión de gasto común: la emisión exige
-   versión del reglamento). El `09-medidores` es opcional: el `01` ya trae los medidores.
+1. `/admin/carga-inicial` → subir las planillas: `01` (con medidores) → `02` → `03` → `04` →
+   `05` → `06` → `07` → `08`. El `03` va después de personas porque la ficha laboral se cuelga de
+   una persona del padrón; los pagos históricos van después de los saldos de apertura porque el
+   cobro al que se anexan es el que crea el saldo (una base limpia no tiene emisión de gasto común:
+   la emisión exige versión del reglamento). El `09-medidores` es opcional: el `01` ya trae los
+   medidores.
 2. `npm run set2:complementos` → nóminas en borrador, cargos de directiva y enlace de cuentas TEST.
 3. Verificar los conteos de la tabla de arriba; el detalle operativo y las trampas están en
    `odd/pruebas-manuales/00-LEEME.md` (guía local).
@@ -630,7 +631,7 @@ Patrones de id de portería: `vis-<AAAA-MM-DD>-NN`, `enc-<AAAA-MM-DD>-NN`. La fe
 **Personal de servicio**: el administrador (que además es propietario de una unidad: una sola
 persona con roles `propietario|residente|personal`), el nochero de domingo (jornada de 8 h,
 part-time, con salario) y tres conserjes (turno mañana, tarde y noche). La ficha laboral entra por
-`08-personal.csv`; las nóminas quedan en **borrador** para 2026-09, 2026-10 y 2026-11.
+`03-personal.csv`; las nóminas quedan en **borrador** para 2026-09, 2026-10 y 2026-11.
 
 **Reparto de la estructura**: los 73 estacionamientos son privados y se asignan uno por dueño; los
 4 locales son dos operados por su dueño, uno en venta y uno arrendado. Los departamentos cubren

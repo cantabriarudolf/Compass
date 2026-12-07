@@ -154,18 +154,18 @@ const BLOQUES = [
     icono: IconCoins,
   },
   {
-    slug: "pagos-historicos",
-    titulo: "Pagos históricos",
-    descripcion:
-      "El detalle de lo que cada unidad ya pagó (rol SII, fecha, monto y medio). Se registra en los pagos del cobro de gasto común de ese período: el cobro tiene que existir antes de importar, porque este bloque no crea cobros ni asientos. Reimportar el mismo archivo no duplica.",
-    icono: IconCoin,
-  },
-  {
     slug: "saldos",
     titulo: "Saldos de apertura",
     descripcion:
       "La deuda que cada unidad ya tenía a la fecha de corte (rol SII, fecha y monto). Se imputa al fondo de gasto común activo y se rechaza si la comunidad ya emitió gasto común para ese período o uno anterior: contaría dos veces el mismo mes.",
     icono: IconWallet,
+  },
+  {
+    slug: "pagos-historicos",
+    titulo: "Pagos históricos",
+    descripcion:
+      "El detalle de lo que cada unidad ya pagó (rol SII, fecha, monto y medio). Se registra en los pagos del cobro de gasto común de ese período: el cobro tiene que existir antes de importar, porque este bloque no crea cobros ni asientos. Reimportar el mismo archivo no duplica.",
+    icono: IconCoin,
   },
   // Opcionales: al final, fuera del camino obligatorio. El de medidores puede
   // venir ya cubierto por las columnas opcionales de Estructura.

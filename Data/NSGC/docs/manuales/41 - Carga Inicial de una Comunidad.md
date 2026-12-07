@@ -9,25 +9,26 @@ subirlas al sistema para que la carga sea una vez y sin duplicados.
 Hay **nueve bloques** y se cargan en este orden, porque cada uno necesita el anterior:
 
 1. **Estructura**: los sectores (macro y micro) y las unidades con su Rol SII, metraje, prorrateo,
-   tipo y estado de ocupación.
-2. **Medidores**: agua, luz y gas de cada unidad que ya existe (por Rol SII). Cada servicio va con
-   su cliente y su medidor; el bloque no crea unidades y no borra los medidores que no trae.
-3. **Personas**: el padrón de gente (propietarios, residentes, personal, directiva, contratistas),
+   tipo y estado de ocupación. Puede traer los medidores en las seis columnas opcionales.
+2. **Personas**: el padrón de gente (propietarios, residentes, personal, directiva, contratistas),
    una fila por persona con su RUT.
-4. **Personal**: la ficha laboral del personal de servicio, por RUT. Necesita que la persona ya
+3. **Personal**: la ficha laboral del personal de servicio, por RUT. Necesita que la persona ya
    esté en el padrón (no crea personas), le suma el rol «personal» y resuelve AFP y previsión
    contra el catálogo del país. No genera nóminas.
-5. **Vínculos**: quién vive o trabaja en cada unidad. El vínculo necesita **la unidad ya cargada**
+4. **Vínculos**: quién vive o trabaja en cada unidad. El vínculo necesita **la unidad ya cargada**
    (la busca por Rol SII) y **la persona ya cargada** (la busca por RUT). Si lo subís antes, el
    sistema rechaza fila por fila con el motivo — no hay vuelta que darle.
-6. **Egresos**: los gastos históricos de la comunidad, un documento por fila.
-7. **Ingresos**: los ingresos históricos a los fondos, con el mismo formato que los egresos.
+5. **Egresos**: los gastos históricos de la comunidad, un documento por fila.
+6. **Ingresos**: los ingresos históricos a los fondos, con el mismo formato que los egresos.
+7. **Saldos de apertura**: la deuda anterior de cada unidad al día de corte. Crea un cobro por
+   unidad imputado al fondo de gasto común activo y **rechaza la importación entera** si ya hay una
+   emisión de gastos comunes del período del corte o de uno anterior — si no, el mes se cobraría dos
+   veces.
 8. **Pagos históricos**: lo que cada unidad ya pagó, comprobante por comprobante. Va después de que
    exista el cobro del período: se anexa a los pagos de ese cobro y **no crea** cobros ni asientos.
-9. **Saldos de apertura**: la deuda anterior de cada unidad al día de corte. Va **al final**: crea
-   un cobro por unidad imputado al fondo de gasto común activo y **rechaza la importación entera**
-   si ya hay una emisión de gastos comunes del período del corte o de uno anterior — si no, el mes
-   se cobraría dos veces.
+9. **Medidores** (opcional): agua, luz y gas de una unidad que ya existe. Sólo hace falta si la
+   planilla de estructura no trajo los medidores o si querés actualizarlos; no crea unidades y no
+   borra los pares que no trae.
 
 Los dos bloques del historial financiero van **después de los fondos**: el importador imputa a un
 fondo que ya existe **y está activo**, y **nunca lo crea**. Si el nombre del fondo no aparece, esa
@@ -109,8 +110,7 @@ unidad (quedan vacíos; se cargan por pantalla).
 
 Los **servicios de una unidad que ya existe**: agua, luz y gas. La plantilla es
 `plantilla-medidores.csv`. Se sube **después de Estructura**; el archivo del escenario se llama
-`09-medidores.csv` por el orden de los archivos preparados, pero la dependencia manda: la unidad
-tiene que existir.
+`09-medidores.csv` y es el último paso opcional: la unidad tiene que existir.
 
 > **Es opcional si la planilla de estructura ya trae las columnas de medidores.** Este bloque queda
 > para **actualizar** medidores de una comunidad que ya tiene la estructura, o para cargarlos cuando
@@ -147,8 +147,7 @@ El nombre completo se arma solo (`nombres` + espacio + `apellidos`); no hay colu
 ### Bloque Personal (9 columnas)
 
 La **ficha laboral** del personal de servicio. La plantilla es `plantilla-personal.csv`. Se sube
-**después de Personas** (el archivo del escenario se llama `08-personal.csv` por el orden de los
-archivos preparados; el número no manda sobre la dependencia).
+**después de Personas** (el archivo del escenario se llama `03-personal.csv`).
 
 | Encabezado | Qué es | Ejemplo de valor |
 | --- | --- | --- |

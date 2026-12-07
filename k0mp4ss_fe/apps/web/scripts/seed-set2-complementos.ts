@@ -3,7 +3,7 @@
  * seed-set2-complementos — completa el Set 2 después de subir las planillas.
  *
  * Las planillas de carga inicial ya cubren el padrón, la ficha laboral
- * (`08-personal.csv`) y los vínculos, pero no las nóminas ni los cargos de la
+ * (`03-personal.csv`) y los vínculos, pero no las nóminas ni los cargos de la
  * directiva. Este seed los siembra resolviendo a las personas por su RUT, y
  * enlaza las cuentas TEST (`admin@test.cl`, `conserjeria@test.cl`, …) con la
  * ficha que les corresponde para que las pruebas se hagan con un residente real.

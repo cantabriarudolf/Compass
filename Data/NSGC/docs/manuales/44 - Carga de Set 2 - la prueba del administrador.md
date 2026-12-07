@@ -33,8 +33,9 @@ En un cliente real, esos datos son los pasos 1, 2 y 9 de la pauta
 
 ## 1. Carga masiva: las nueve planillas
 
-Los archivos de esta prueba están en `k0mp4ss_fe/apps/web/data/set2-carga/` (versionados). Para un
-cliente real, la plantilla vacía de cada bloque se descarga desde la misma tarjeta de
+Los archivos de esta prueba están en `k0mp4ss_fe/apps/web/data/set2-carga/` (versionados); el
+`00-LEEME.md` de esa carpeta es el índice con el nombre, las filas y la dependencia de cada uno. Para
+un cliente real, la plantilla vacía de cada bloque se descarga desde la misma tarjeta de
 `/admin/carga-inicial`.
 
 **Se suben en este orden**, porque cada bloque necesita el anterior. Los números de la columna
@@ -42,15 +43,15 @@ cliente real, la plantilla vacía de cada bloque se descarga desde la misma tarj
 
 | # | Bloque | Archivo | Filas | Depende de |
 |---|---|---|---|---|
-| 1 | Estructura | `01-estructura.csv` | 157 | tipos y estados de ocupación |
-| — | Medidores (opcional) | `09-medidores.csv` | 84 | estructura (la unidad ya existe) |
-| 3 | Personas | `02-personas.csv` | 114 | — |
-| 4 | Personal | `08-personal.csv` | 5 | personas (el RUT ya tiene que existir) |
-| 5 | Vínculos | `03-vinculos.csv` | 198 | estructura y personas |
-| 6 | Egresos | `04-egresos.csv` | 57 | fondos |
-| 7 | Ingresos | `05-ingresos.csv` | 25 | fondos |
-| 8 | Saldos de apertura | `06-saldos.csv` | 28 | estructura y fondo de gasto común |
-| 9 | Pagos históricos | `07-pagos-historicos.csv` | 16 | saldos (crean el cobro de octubre) |
+| 1 | Estructura | `01-estructura.csv` | 157 | tipos y estados de ocupación (ya trae medidores) |
+| 2 | Personas | `02-personas.csv` | 114 | — |
+| 3 | Personal | `03-personal.csv` | 5 | personas (el RUT ya tiene que existir) |
+| 4 | Vínculos | `04-vinculos.csv` | 198 | estructura y personas |
+| 5 | Egresos | `05-egresos.csv` | 57 | fondos |
+| 6 | Ingresos | `06-ingresos.csv` | 25 | fondos |
+| 7 | Saldos de apertura | `07-saldos.csv` | 28 | estructura y fondo de gasto común |
+| 8 | Pagos históricos | `08-pagos-historicos.csv` | 16 | saldos (crean el cobro de octubre) |
+| 9 | Medidores (**opcional**) | `09-medidores.csv` | 84 | estructura (sólo si el 01 no los trajo) |
 
 **Cómo se sube cada una**: `/admin/carga-inicial` → tarjeta del bloque → **arrastra el CSV** a la
 zona o búscalo con el selector → «Ver vista previa» → revisar que «Con error» sea **0** →
@@ -69,12 +70,10 @@ vuelve a subir completo: la carga es idempotente y no duplica.
 ya los cargó, la tarjeta dice **«Cubierto: 84 unidades con servicios»** y no hace falta subirla. Si
 la subís igual, es idempotente y sólo actualiza los pares que trae; no crea unidades ni duplica.
 
-**Dos ordenes que no son el número del archivo**:
-
-- El **09-medidores**, si lo usás, se sube **después de 01-estructura**: los medidores se cuelgan de
-  una unidad que ya existe. El importador no crea unidades.
-- El **08-personal** se sube **después de 02-personas**: la ficha laboral se cuelga de una persona
-  que ya existe en el padrón. El importador no crea personas.
+**El nombre del archivo es el paso de la carga.** Se suben en el orden `01` → `08`; el `09` es el
+único opcional y va al final. El **03-personal** necesita el `02-personas` (la ficha se cuelga de una
+persona del padrón) y el **07-saldos** va antes del **08-pagos** (los pagos se anexan al cobro que
+crea el saldo).
 - Los **pagos históricos** van **después de los saldos de apertura**: no crean cobros. En una base
   limpia el cobro al que se anexan es el que crea el saldo de apertura (octubre de 2026), así que
   van fechados en octubre. Si se suben antes, fallan con «no existe el cobro del período».
@@ -88,7 +87,7 @@ CSV ni plantilla.
 
 ### 2.1 Ficha laboral: ya viene en la planilla
 
-No se completa a mano: la carga `08-personal.csv` (después de `02-personas`) deja las cinco fichas
+No se completa a mano: la carga `03-personal.csv` (después de `02-personas`) deja las cinco fichas
 con cargo, fecha de ingreso, AFP, previsión, jornada y sueldo. El bloque **no crea personas**: usa
 el RUT que ya está en el padrón y le suma el rol «personal» sin borrarle los roles que tenía.
 
@@ -202,14 +201,14 @@ No es parte de la carga de este escenario, pero es lo que falta para emitir gast
       usuarios; pendientes estructura, personas y vínculos.
 - [ ] Subir `01-estructura.csv` (157, con medidores) y verificar el conteo en
       `/inventario/estructura` y una unidad con sus medidores.
-- [ ] (Opcional) Subir `09-medidores.csv` (84) sólo si querés actualizar los medidores; no duplica.
 - [ ] Subir `02-personas.csv` (114) y verificar en `/personas/residentes`.
-- [ ] Subir `08-personal.csv` (5) y verificar en `/personas/personal` que las cinco fichas
+- [ ] Subir `03-personal.csv` (5) y verificar en `/personas/personal` que las cinco fichas
       tengan cargo y sueldo (el administrador conserva además su unidad como propietario).
-- [ ] Subir `03-vinculos.csv` (198) y verificar una unidad con su propietario.
-- [ ] Subir `04-egresos.csv` (57) y `05-ingresos.csv` (25).
-- [ ] Subir `06-saldos.csv` (28).
-- [ ] Subir `07-pagos-historicos.csv` (16).
+- [ ] Subir `04-vinculos.csv` (198) y verificar una unidad con su propietario.
+- [ ] Subir `05-egresos.csv` (57) y `06-ingresos.csv` (25).
+- [ ] Subir `07-saldos.csv` (28).
+- [ ] Subir `08-pagos-historicos.csv` (16).
+- [ ] (Opcional) Subir `09-medidores.csv` (84) sólo si querés actualizar los medidores; no duplica.
 - [ ] Cargar los parámetros legales (2.2) y generar las 5 nóminas de 2026-11 (2.3).
 - [ ] Registrar el período de directiva con los tres cargos (2.4).
 - [ ] Revisar en `/admin/arranque` que el paso «Configuración de la comunidad» diga
@@ -232,7 +231,7 @@ No es parte de la carga de este escenario, pero es lo que falta para emitir gast
 | Cobros de apertura | `/finanzas/gastos-comunes` → Morosidad | **28** cobros (16 con pago aplicado) |
 | Nóminas en borrador | `/finanzas/remuneraciones` | **5** (una por trabajador del período 2026-11) |
 | Directiva | `/comunidad/directiva` | **3** cargos en el período vigente |
-| Fichas laborales | `/personas/personal` | **5**, cargadas por `08-personal`; ninguna «Sin ficha laboral» |
+| Fichas laborales | `/personas/personal` | **5**, cargadas por `03-personal`; ninguna «Sin ficha laboral» |
 | Firmante | `/admin/arranque` → Configuración | «Configuración creada · firmante designado» |
 
 Si una de estas cifras no coincide, el error está en el bloque que la produce: se corrige el archivo
@@ -249,4 +248,4 @@ hasta que la cifra cierre.
 - No reemplaza la pauta de migración: la fecha de corte, la ventana de congelamiento y el orden
   general están en `/admin/arranque/pauta` y en el manual 43.
 
-*Última actualización: 03 de Diciembre 2026 — incluye la ficha laboral en bloque (`08-personal`), los medidores (`09-medidores`) y el administrador propietario.*
+*Última actualización: 07 de Diciembre 2026 — incluye la ficha laboral en bloque (`03-personal`), los medidores (`09-medidores` opcional) y el administrador propietario.*

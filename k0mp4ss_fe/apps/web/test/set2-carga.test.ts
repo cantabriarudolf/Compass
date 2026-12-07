@@ -235,7 +235,7 @@ describe("Set 2 de carga — las planillas pasan la validación del importador",
     expect(validadas).toHaveLength(84)
   })
 
-  it("08-personal: todas las filas son válidas y el administrador es propietario", () => {
+  it("03-personal: todas las filas son válidas y el administrador es propietario", () => {
     const personasDelPadron = new Map<string, PersonaDelPadron>(
       PERSONAS.map((persona) => [
         claveDocumento(persona.rut),
@@ -257,7 +257,7 @@ describe("Set 2 de carga — las planillas pasan la validación del importador",
       ["Isapre Vida Tres", "isapre"],
     ])
 
-    const { parseado } = leerCsv("08-personal.csv", ENCABEZADOS_PERSONAL)
+    const { parseado } = leerCsv("03-personal.csv", ENCABEZADOS_PERSONAL)
     const validadas = validarFilasPersonal(parseado.filas, {
       resolverPersona: (rut) => personasDelPadron.get(claveDocumento(rut)) ?? null,
       resolverAfp: (referencia) =>
@@ -282,17 +282,17 @@ describe("Set 2 de carga — las planillas pasan la validación del importador",
     expect(DIRECTIVA.map((cargo) => cargo.cargoDirectiva)).toEqual(["presidente", "tesorero", "secretario"])
   })
 
-  it("03-vinculos: todas las filas son válidas", () => {
-    const { parseado } = leerCsv("03-vinculos.csv", ENCABEZADOS_VINCULOS)
+  it("04-vinculos: todas las filas son válidas", () => {
+    const { parseado } = leerCsv("04-vinculos.csv", ENCABEZADOS_VINCULOS)
     const validadas = validarFilasVinculos(parseado.filas)
     expect(validadas.filter((fila) => fila.errores.length > 0)).toEqual([])
     expect(validadas).toHaveLength(VINCULOS.length)
   })
 
-  it("04-egresos y 05-ingresos: todas las filas son válidas", () => {
+  it("05-egresos y 06-ingresos: todas las filas son válidas", () => {
     for (const [archivo, bloque] of [
-      ["04-egresos.csv", "egresos"],
-      ["05-ingresos.csv", "ingresos"],
+      ["05-egresos.csv", "egresos"],
+      ["06-ingresos.csv", "ingresos"],
     ] as const) {
       const { parseado } = leerCsv(archivo, ENCABEZADOS_FINANZAS)
       const validadas = parseado.filas.map((fila) =>
@@ -310,8 +310,8 @@ describe("Set 2 de carga — las planillas pasan la validación del importador",
     }
   })
 
-  it("06-saldos: todas las filas son válidas", () => {
-    const { parseado } = leerCsv("06-saldos.csv", ENCABEZADOS_SALDOS)
+  it("07-saldos: todas las filas son válidas", () => {
+    const { parseado } = leerCsv("07-saldos.csv", ENCABEZADOS_SALDOS)
     const validadas = parseado.filas.map((fila) =>
       validarFilaSaldos(fila, {
         hoy: HOY,
@@ -322,8 +322,8 @@ describe("Set 2 de carga — las planillas pasan la validación del importador",
     expect(validadas).toHaveLength(SALDOS.length)
   })
 
-  it("07-pagos-historicos: todas las filas son válidas", () => {
-    const { parseado } = leerCsv("07-pagos-historicos.csv", ENCABEZADOS_PAGOS_HISTORICOS)
+  it("08-pagos-historicos: todas las filas son válidas", () => {
+    const { parseado } = leerCsv("08-pagos-historicos.csv", ENCABEZADOS_PAGOS_HISTORICOS)
     const validadas = parseado.filas.map((fila) =>
       validarFilaPagos(fila, {
         resolverUnidad: (rolSii) => unidadesFalsas.get(rolSii) ?? null,

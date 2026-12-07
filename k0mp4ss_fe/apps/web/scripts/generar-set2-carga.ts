@@ -28,12 +28,12 @@ import {
 const ORDEN: ArchivoCarga[] = [
   "01-estructura.csv",
   "02-personas.csv",
-  "03-vinculos.csv",
-  "04-egresos.csv",
-  "05-ingresos.csv",
-  "06-saldos.csv",
-  "07-pagos-historicos.csv",
-  "08-personal.csv",
+  "03-personal.csv",
+  "04-vinculos.csv",
+  "05-egresos.csv",
+  "06-ingresos.csv",
+  "07-saldos.csv",
+  "08-pagos-historicos.csv",
   "09-medidores.csv",
 ]
 
@@ -79,7 +79,7 @@ function main(): void {
   }
   console.table(resumen)
   console.log(
-    "[set2-carga] siguiente paso: 01 (ya trae medidores) → 02 → 08 (después de Personas) → 03 … 07; el 09 es opcional para actualizar medidores. Después correr `npm run set2:complementos`.",
+    "[set2-carga] siguiente paso: 01 (ya trae medidores) → 02 → 03 → 04 → 05 → 06 → 07 → 08; el 09 es opcional para actualizar medidores. Después correr `npm run set2:complementos`.",
   )
 }
 
